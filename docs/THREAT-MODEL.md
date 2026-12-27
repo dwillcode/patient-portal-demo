@@ -1,0 +1,19 @@
+# Threat model (STRIDE)
+
+Drafted with an AI pass screen by screen, then reviewed by the engineer. Each kept threat maps to a control and, where a front end can test it, a test.
+
+| Area | Threat | Type | Control in demo | Production control |
+|---|---|---|---|---|
+| Sign-in | Guessing the one-time code | Spoofing | 6 digits, 5 tries then lockout, constant-time check | Server-side rate limits, passkeys |
+| Sign-in | Session left open on a shared computer | Information disclosure | Idle sign-out with warning; state discarded on sign-out | Short server sessions, refresh token rotation |
+| Messages | Script injection through message text | Tampering / elevation | Text rendered as text only, control characters stripped, length capped | Same, plus server-side validation and output encoding |
+| Messages | Malicious attachment | Tampering | Type and size allowlist; files never uploaded in demo | Malware scanning, content-type sniffing, isolated storage |
+| Messages | Draft readable after sign-out | Information disclosure | Drafts encrypted with an in-memory key that's dropped at sign-out | Same pattern, or no local persistence |
+| Test results | Preliminary, corrupted or mis-coded data shown to a patient as final | Integrity | FHIR parser shows only final, numeric, LOINC-coded results; bad references are dropped; tests cover each case | Same, plus server-side validation against FHIR profiles |
+| Health summary | Shoulder-surfing identifiers | Information disclosure | Masked by default, reveal logged and auto-hidden | Same |
+| Audit log | Covering tracks by editing the log | Repudiation / tampering | SHA-256 hash chain with verification | Write-once storage, separate audit service |
+| Whole app | Third-party script leaking data | Information disclosure | No analytics or trackers; strict CSP in `_headers` and `vercel.json` | Same, plus subresource integrity |
+| Whole app | Clickjacking | Tampering | `frame-ancestors 'none'` in production headers | Same |
+| Billing | Card data passing through the portal | Information disclosure | Payments disabled | Hosted payment page from a PCI-compliant processor |
+
+Out of scope for a front-end demo: server compromise, insider access, backups, and the administrative safeguards a covered entity must run.

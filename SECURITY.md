@@ -1,0 +1,25 @@
+# Security design
+
+This demo shows how a patient portal's front end carries its share of the HIPAA Security Rule's technical safeguards (45 CFR §164.312). It uses synthetic data only.
+
+## Safeguards and where they live
+
+| Safeguard | In this demo | Code | Production adds |
+|---|---|---|---|
+| Access control §164.312(a) | Unique demo user, 6-digit second factor, lockout after 5 wrong codes, automatic sign-out after inactivity with a 30-second warning, PHI cleared from memory on sign-out | `security/mfa.ts`, `security/idle.ts`, `App.tsx` | OIDC with PKCE via the organization's identity provider, WebAuthn passkeys, server-enforced roles on every API call |
+| Audit controls §164.312(b) | Every sign-in step, page view, identifier reveal, message, booking, cancellation and refill is logged | `security/audit.ts` | Server-side, write-once audit storage kept 6 years, with alerting |
+| Integrity §164.312(c) | Each log entry carries the SHA-256 of the one before it; editing or deleting an entry is detected. Free text is normalised, stripped of control and direction-override characters, and length-capped | `security/audit.ts`, `security/sanitize.ts` | Signed API responses, database checksums, record versioning |
+| Person or entity authentication §164.312(d) | Random code from `crypto.getRandomValues`, constant-time comparison | `security/mfa.ts` | Identity proofing at enrollment, step-up checks for sensitive actions |
+| Transmission security §164.312(e) | HTTPS only, no third-party scripts or analytics, attachments never leave the browser | `public/_headers`, `vercel.json` | TLS 1.2+, HSTS preload, short-lived signed download links |
+
+## Other controls
+
+- **Minimum necessary display.** Date of birth, record number, phone, address and member ID are masked. Showing one is logged and it re-hides after 10 seconds.
+- **Encrypted drafts.** Unsent messages are saved to `sessionStorage` as AES-GCM 256 ciphertext with a fresh IV each time. The key is non-extractable, lives only in memory, and is dropped at sign-out, which also clears the stored ciphertext.
+- **No HTML rendering of user text.** Messages render through React text nodes; nothing uses `dangerouslySetInnerHTML`.
+- **Attachment allowlist.** PDF, JPG and PNG only; extension and declared type must agree; 5 MB cap; empty files refused.
+- **Headers.** `public/_headers` (Netlify, Cloudflare Pages) and `vercel.json` (Vercel) ship the same strict Content Security Policy, HSTS, `nosniff`, `no-referrer`, a locked-down Permissions-Policy and `no-store` caching. GitHub Pages can't send these headers.
+
+## Tests
+
+`npm test` covers the hash chain (intact, concurrent writes, edited entry, deleted entry), code generation and comparison, masking, text cleaning and attachment rules.

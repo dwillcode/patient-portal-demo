@@ -1,0 +1,44 @@
+# Changes on Dec 27, 2026
+
+Changes to the patient portal demo after its first version (Dec 17, 2026).
+
+New
+- `vercel.json`: the same seven security headers as `public/_headers`, plus build command and output folder, so they apply on Vercel.
+
+Edited
+- `public/_headers`: comment now points to `vercel.json` and notes that GitHub Pages can't send headers. Header values unchanged.
+- `src/views/About.tsx` ("How it was built" page): removed "An automated security review runs on every change" and "Nothing merges without a human read of the diff". The last step is now "Engineer owns the decisions". Test claims now name what is actually tested (audit log, second factor, masking, input checks, and a smoke test of every screen).
+- `docs/AI-WORKFLOW.md`, `docs/CASE-STUDY.md`: same wording changes.
+- `README.md`, `SECURITY.md`, `docs/THREAT-MODEL.md`: mention `vercel.json` next to `_headers`.
+
+Not changed: all code that the tests touch. Tests were not re-run here (they passed on Dec 17); run `npm test` and `npm run build` once the files are merged.
+
+# Changes on Dec 27, 2026 (second round): plain-language test results
+
+- `src/views/Results.tsx` ("Test results" screen): rebuilt on FHIR-style data. Each result now shows a plain-language note (what the test measures, where the number falls against the lab's range, what to do next), says when a doctor hasn't reviewed the report yet, has a "Book a follow-up" button that opens the normal booking form, and a tracker (released, booked, visit done) that stays open until the visit is done. A "Your follow-ups" card lists every open one.
+- New `src/data/fhir-bundle.ts`: synthetic FHIR R4 Bundle of LOINC-coded Observation and DiagnosticReport resources. Replaces the old lab lists in `src/data/patient.ts`. The lipid panel is unreviewed on purpose, to show the "seen before your doctor" case.
+- New `src/fhir/`: types, a defensive parser (shows only final, numeric, LOINC-coded results), the plain-language notes and follow-up tracking, with 15 new unit tests in `fhir.test.ts`.
+- `src/views/Appointments.tsx`: booking form can be opened from a result with the visit type, reason and linked result filled in; visits show which result they follow up on. Cancelling one reopens the follow-up.
+- `src/views/Home.tsx`: results tile counts reports and open follow-ups from the FHIR data.
+- Audit log gets a "Follow-up done" event; viewing a report is logged as `DiagnosticReport/<id>`.
+- `src/smoke.test.tsx`: second smoke test opens the unreviewed lipid panel, checks the plain-language note, books a follow-up and marks it done.
+- Docs: README (new "Test results in plain language" section), `docs/CASE-STUDY.md`, `docs/THREAT-MODEL.md` (new row for bad FHIR data), "How it was built" page.
+- Results: `npm test` 30 passed (3 files); `npm run build` succeeded.
+
+# Changes on Dec 27, 2026 (third round): WCAG 2.1 AA pass
+
+Found and fixed
+- Contrast: white text on the orange accent was 3.4:1 (hero button, unread count, skip link). Added a darker `--accent-bg` (5.2:1). The red "Yes, cancel" button was 2.3:1 in dark mode; now a fixed `--danger-bg` (6.5:1). Form-field, time-slot and outline-button borders were 1.3:1; now `--field` (3.9:1 light, 4.2:1 dark).
+- Structure: sign-in page had no main landmark; top bar is now a banner; each report's expand button sits inside an `h2` and each result name is an `h3`; the page title changes with each screen.
+- Keyboard and focus: the timeout dialog now keeps focus inside it, the page behind it is inert, and Escape means "Stay signed in"; accordion focus rings were clipped by the card edge; the file-attach button had no visible focus; the access log and headers tables scroll, so their scroll areas are now keyboard-focusable regions.
+- Screen readers: masked identifiers read as "hidden" instead of a string of bullets; the unread count reads "1 unread"; the session timer reads "Automatic sign-out in 4:32"; invalid message fields are marked `aria-invalid`.
+- Reflow: below 900 px the side navigation is a Menu button that opens a wrapping grid, instead of a sideways-scrolling strip.
+- Hidden radio inputs for time slots no longer inherit a 44 px height.
+
+Added
+- `src/a11y.test.tsx`: axe-core (WCAG 2.0/2.1 A and AA plus best practice) on every screen and the main form and error states, and a check that axe catches a known failure.
+- `src/contrast.test.ts`: contrast from the CSS tokens in both themes.
+- `docs/ACCESSIBILITY.md`: accessibility statement with what was checked, how, and known gaps. Mentioned in README, `docs/CASE-STUDY.md` and the "How it was built" page.
+- Dev dependencies: `axe-core` 4.10.3, `@types/node` 22.18.0.
+
+Results: `npm test` 36 passed (5 files); `npm run build` succeeded.

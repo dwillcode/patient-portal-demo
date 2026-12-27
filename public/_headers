@@ -1,0 +1,12 @@
+# Security headers for Netlify or Cloudflare Pages. Vercel reads the same values
+# from vercel.json at the project root; keep the two files in step. GitHub Pages
+# can't send custom headers at all. For other hosts (Azure Static Web Apps,
+# nginx), copy these values into that host's config.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cache-Control: no-store
