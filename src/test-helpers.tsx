@@ -1,6 +1,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { expect } from 'vitest'
+import { afterAll, expect } from 'vitest'
+import { clearToastTimers } from './store'
 import App from './App'
 import { setLangForTests } from './i18n'
 
@@ -20,6 +21,7 @@ let host: HTMLElement
 
 /** Mounts a fresh app at #root, unmounting any earlier one. */
 export async function mount({ keepStorage = false } = {}) {
+  clearToastTimers()
   if (root) await act(async () => root!.unmount())
   if (!keepStorage) { sessionStorage.clear(); localStorage.clear() }
   setLangForTests((sessionStorage.getItem('ppd.lang') as 'en' | 'es' | null) ?? 'en')
@@ -35,6 +37,13 @@ export async function mount({ keepStorage = false } = {}) {
   await act(async () => { root!.render(<App />) })
   return host
 }
+
+// Cancel timers and unmount before jsdom is torn down, so nothing fires into a closed window.
+afterAll(async () => {
+  clearToastTimers()
+  if (root) await act(async () => root!.unmount())
+  root = null
+})
 
 export const $ = () => host
 export const byText = (sel: string, text: string) =>

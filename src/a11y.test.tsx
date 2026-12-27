@@ -10,6 +10,10 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import axe from 'axe-core'
 import App, { routes } from './App'
+import { clearToastTimers } from './store'
+import { afterAll } from 'vitest'
+let appRoot: ReturnType<typeof createRoot> | null = null
+afterAll(async () => { clearToastTimers(); if (appRoot) await act(async () => appRoot!.unmount()) })
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 ;(globalThis as any).ResizeObserver ??= class { observe() {} disconnect() {} }
@@ -47,7 +51,8 @@ describe('accessibility (axe, WCAG 2.1 A and AA)', () => {
     const root = document.createElement('div')
     root.id = 'root'
     document.body.appendChild(root)
-    await act(async () => { createRoot(root).render(<App />) })
+    appRoot = createRoot(root)
+    await act(async () => { appRoot!.render(<App />) })
 
     await check('sign-in')
     await click(byText('button', 'Continue as Jordan Rivera'))

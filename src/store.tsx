@@ -11,6 +11,10 @@ type ByRecord<T> = Record<string, T>
 
 const results = new Map<string, ReturnType<typeof readBundle>>()
 /** Each record's FHIR bundle, read once through the same parser a live feed would use. */
+/** Pending toast dismissals, so they can be cancelled when the app (or a test) shuts down. */
+const toastTimers = new Set<number>()
+export function clearToastTimers() { toastTimers.forEach(h => clearTimeout(h)); toastTimers.clear() }
+
 export function resultsFor(recordId: string) {
   if (!results.has(recordId)) results.set(recordId, readBundle(records[recordId].bundle))
   return results.get(recordId)!
@@ -40,7 +44,8 @@ function usePortalState(persona: Persona) {
   const toast = (text: string) => {
     const id = Date.now() + Math.random()
     setToasts(t => [...t, { id, text }])
-    window.setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 4500)
+    const h = window.setTimeout(() => { toastTimers.delete(h); setToasts(t => t.filter(x => x.id !== id)) }, 4500)
+    toastTimers.add(h)
   }
 
   const scoped = <T,>(set: (fn: (all: ByRecord<T>) => ByRecord<T>) => void) => (v: SetStateAction<T>) =>
