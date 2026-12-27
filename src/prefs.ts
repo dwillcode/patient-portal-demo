@@ -47,6 +47,7 @@ export function savePrefs(userId: string, p: Prefs) {
 export function applyPrefs(p: Prefs) {
   const root = document.documentElement
   root.style.setProperty('--text-scale', String(p.textScale))
+  root.dataset.textScale = String(p.textScale)
   root.classList.toggle('hc', p.contrast)
   root.classList.toggle('reduce-motion', p.reduceMotion)
   root.classList.toggle('big-targets', p.bigTargets)

@@ -26,6 +26,7 @@ export async function mount({ keepStorage = false } = {}) {
   document.documentElement.className = ''
   history.replaceState(null, '', location.pathname)
   document.documentElement.removeAttribute('style')
+  delete document.documentElement.dataset.textScale
   document.getElementById('root')?.remove()
   host = document.createElement('div')
   host.id = 'root'

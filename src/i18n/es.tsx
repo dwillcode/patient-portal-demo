@@ -222,7 +222,7 @@ const es: Dict = {
     language: 'Idioma', languageHint: 'Cambia las palabras, las fechas y los números del portal. Los mensajes del equipo de atención se muestran en el idioma en que se escribieron.',
     display: 'Pantalla', textSize: 'Tamaño del texto', textSizeHint: 'Agranda todo el texto, hasta el doble del tamaño normal.',
     contrast: 'Alto contraste', contrastHint: 'Colores más fuertes, líneas más oscuras y enlaces subrayados.',
-    motion: 'Reducir movimiento', motionHint: 'Quita las animaciones. Se activa solo si su dispositivo pide menos movimiento.',
+    motion: 'Reducir movimiento', motionHint: 'Quita las animaciones y el movimiento. Viene activado si su dispositivo pide menos movimiento.',
     targets: 'Botones y enlaces más grandes', targetsHint: 'Hace los botones, los enlaces y los campos más grandes y fáciles de tocar.',
     easyRead: 'Notas de resultados de lectura fácil', easyReadHint: 'Muestra una nota más corta y sencilla con cada resultado.',
     session: 'Sesión', timeout: 'Cerrar sesión si no hay actividad',
