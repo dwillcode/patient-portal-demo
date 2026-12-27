@@ -24,7 +24,7 @@ const headers = [
 const label: Record<string, string> = {
   SIGN_IN_STARTED: 'Sign-in started', MFA_SUCCESS: 'Second factor passed', MFA_FAILED: 'Wrong code', MFA_LOCKED: 'Locked after wrong codes',
   VIEW: 'Viewed', PHI_REVEAL: 'Revealed', MESSAGE_SENT: 'Message sent', APPOINTMENT_BOOKED: 'Visit booked',
-  APPOINTMENT_CANCELLED: 'Visit cancelled', FOLLOWUP_COMPLETED: 'Follow-up done', REFILL_REQUESTED: 'Refill requested', ATTACHMENT_REJECTED: 'Attachment blocked',
+  APPOINTMENT_CANCELLED: 'Visit cancelled', FOLLOWUP_COMPLETED: 'Follow-up done', RECORD_SWITCHED: 'Opened record', REFILL_REQUESTED: 'Refill requested', ATTACHMENT_REJECTED: 'Attachment blocked',
   SESSION_EXTENDED: 'Session extended', SESSION_TIMEOUT: 'Timed out', SIGN_OUT: 'Signed out',
 }
 
@@ -122,7 +122,7 @@ export function Security() {
 
       <Card title="Response headers for a production deploy">
         <div className="scroll" tabIndex={0} role="region" aria-label="Production response headers"><table><tbody>{headers.map(([k, v]) => <tr key={k}><th scope="row" className="nowrap">{k}</th><td className="mono">{v}</td></tr>)}</tbody></table></div>
-        <p className="muted small">Shipped with the source as a ready-to-use headers file.</p>
+        <p className="muted small">Shipped with the source for Netlify, Cloudflare Pages and Vercel. The live demo runs on GitHub Pages, which can't send response headers, so there only the Content Security Policy applies, as a meta tag, and it can't block other sites from framing the page.</p>
       </Card>
     </>
   )

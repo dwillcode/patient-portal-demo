@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { clinic, patient } from './data/patient'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { clinic } from './data/patient'
+import { personaById, records, type Persona } from './data/households'
 import { audit } from './security/audit'
 import { useIdleTimeout } from './security/idle'
 import { closeVault, openVault } from './security/vault'
@@ -14,7 +15,7 @@ import { Billing } from './views/Billing'
 import { Record } from './views/Record'
 import { Security } from './views/Security'
 import { About } from './views/About'
-import { cx } from './lib'
+import { cx, fmtDate } from './lib'
 
 export const routes = [
   { id: 'home', label: 'Home', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', View: Home },
@@ -38,12 +39,66 @@ function Icon({ d }: { d: string }) {
   return <svg viewBox="0 0 24 24" className="icon" aria-hidden="true"><path d={d} /></svg>
 }
 
+/** Shows whose record is open and lets the account holder open another one they have access to. */
+function RecordSwitcher() {
+  const { persona, recordId, switchRecord, unreadBy } = usePortal()
+  const [pick, setPick] = useState(recordId)
+  useEffect(() => setPick(recordId), [recordId])
+  if (persona.access.length < 2) return null
+  const submit = (e: FormEvent) => { e.preventDefault(); switchRecord(pick) }
+  return (
+    <form className="switcher" onSubmit={submit}>
+      <label htmlFor="record-switch">Record</label>
+      <select id="record-switch" value={pick} onChange={e => setPick(e.target.value)}>
+        {persona.access.map(a => (
+          <option key={a.recordId} value={a.recordId}>
+            {records[a.recordId].patient.name} ({a.label}{a.level === 'limited' ? ', limited' : ''}){unreadBy[a.recordId] ? `, ${unreadBy[a.recordId]} new` : ''}
+          </option>
+        ))}
+      </select>
+      <button className="btn sm primary" disabled={pick === recordId}>Open record</button>
+    </form>
+  )
+}
+
+/** A line under the top bar that says plainly whose record this is and on what authority. */
+function WhoseRecord() {
+  const { access, data, self, persona } = usePortal()
+  if (self && persona.access.length < 2) return null
+  return (
+    <section className={cx('whose', !self && 'proxy', access.level === 'limited' && 'limited')} aria-label="Whose record is open">
+      {self ? (
+        <p>You're viewing <strong>your own record</strong>.</p>
+      ) : (
+        <>
+          <p>You're viewing <strong>{data.patient.name}'s record</strong> ({access.label.toLowerCase()}) with {access.relation === 'caregiver' ? 'caregiver' : 'parent'} access{access.grantedBy && access.relation === 'caregiver' ? `, granted by ${access.grantedBy} on ${fmtDate(access.grantedOn!)}` : ''}.</p>
+          {access.level === 'limited' && <p className="small">Limited access. {access.limitNote}</p>}
+        </>
+      )}
+    </section>
+  )
+}
+
+function Restricted({ label }: { label: string }) {
+  const { access, data } = usePortal()
+  return (
+    <>
+      <header className="page-head"><div><h1 tabIndex={-1} id="page-title">{label}</h1></div></header>
+      <section className="card">
+        <h2>This part of {data.patient.preferred}'s record is private</h2>
+        <p>{access.limitNote}</p>
+        <p className="muted">{data.patient.preferred} can see it with their own account. For anything urgent, call the clinic.</p>
+      </section>
+    </>
+  )
+}
+
 function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void }) {
-  const { log, toasts, timeoutMin, threads } = usePortal()
+  const { log, toasts, timeoutMin, unreadBy, recordId, persona, canSee } = usePortal()
   const [route, setRoute] = useState<RouteId>(readHash)
   const [menuOpen, setMenuOpen] = useState(false)
   const modalRef = useRef<HTMLDivElement>(null)
-  const unread = threads.filter(t => t.unread).length
+  const unread = unreadBy[recordId] ?? 0
 
   useEffect(() => {
     const on = () => setRoute(readHash())
@@ -52,12 +107,12 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
   }, [])
 
   useEffect(() => {
-    log('VIEW', route)
+    if (canSee(route)) log('VIEW', route)
     setMenuOpen(false)
-    document.title = `${routes.find(r => r.id === route)!.label} · Patient portal demo`
+    document.title = `${routes.find(r => r.id === route)!.label} · ${records[recordId].patient.name} · Patient portal demo`
     document.getElementById('page-title')?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
-  }, [route]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [route, recordId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const idle = useIdleTimeout({
     timeoutMs: timeoutMin * 60_000, warnMs: 30_000, enabled: true,
@@ -65,7 +120,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
   })
   const mins = Math.max(0, Math.floor(idle.remaining / 60000))
   const secs = Math.max(0, Math.floor((idle.remaining % 60000) / 1000))
-  const { View } = routes.find(r => r.id === route)!
+  const { View, label } = routes.find(r => r.id === route)!
   const stay = () => { idle.extend(); log('SESSION_EXTENDED', 'session') }
 
   // Keep keyboard focus inside the timeout dialog while it's open (WCAG 2.1.2 / 2.4.3).
@@ -91,7 +146,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
           <button className="btn sm menu-btn" aria-expanded={menuOpen} aria-controls="portal-nav" onClick={() => setMenuOpen(o => !o)}>{menuOpen ? 'Close menu' : 'Menu'}</button>
         </div>
         <nav aria-label="Portal sections" className={cx('nav', menuOpen && 'open')} id="portal-nav">
-          {routes.map(r => (
+          {routes.filter(r => canSee(r.id)).map(r => (
             <a key={r.id} href={`#${r.id}`} className={cx('nav-item', route === r.id && 'on')} aria-current={route === r.id ? 'page' : undefined}>
               <Icon d={r.icon} /> <span>{r.label}</span>
               {r.id === 'messages' && unread > 0 && <span className="count"><span aria-hidden="true">{unread}</span><span className="sr">, {unread} unread</span></span>}
@@ -104,7 +159,8 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
       <div className="main-col" inert={idle.warning || undefined}>
         <header className="topbar">
           <span className="demo-pill">Demo</span>
-          <span className="who-top">Signed in as <strong>{patient.name}</strong></span>
+          <span className="who-top">Signed in as <strong>{persona.user.name}</strong></span>
+          <RecordSwitcher />
           <span className="timer" title="Session ends after inactivity">
             <svg viewBox="0 0 24 24" className="icon sm" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" /></svg>
             <span className="sr">Automatic sign-out in </span>
@@ -112,7 +168,8 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
           </span>
           <button className="btn ghost sm" onClick={() => onSignOut('user')}>Sign out</button>
         </header>
-        <main id="main" className="content"><View /></main>
+        <WhoseRecord />
+        <main id="main" className="content" key={recordId}>{canSee(route) ? <View /> : <Restricted label={label} />}</main>
       </div>
 
       {idle.warning && (
@@ -136,27 +193,29 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
 }
 
 export default function App() {
-  const [signedIn, setSignedIn] = useState(false)
+  const [persona, setPersona] = useState<Persona | null>(null)
   const [notice, setNotice] = useState('')
   const [epoch, setEpoch] = useState(0)
+  const personaRef = useRef<Persona | null>(null)
+  personaRef.current = persona
 
-  const signIn = useCallback(async () => {
+  const signIn = useCallback(async (personaId: string) => {
     await openVault()
     setNotice('')
-    setSignedIn(true)
+    setPersona(personaById(personaId))
   }, [])
 
   const signOut = useCallback(async (reason: 'user' | 'timeout') => {
-    await audit.record(patient.id, reason === 'timeout' ? 'SESSION_TIMEOUT' : 'SIGN_OUT', 'session')
+    await audit.record(personaRef.current?.user.id ?? 'unknown', reason === 'timeout' ? 'SESSION_TIMEOUT' : 'SIGN_OUT', 'session')
     closeVault()
-    setSignedIn(false)
+    setPersona(null)
     setEpoch(e => e + 1) // remount the portal so no PHI stays in React state
     setNotice(reason === 'timeout' ? 'You were signed out after a period of inactivity.' : 'You have signed out.')
     document.title = 'Sign in · Patient portal demo'
     try { history.replaceState(null, '', location.pathname + location.search) } catch { location.hash = '' }
   }, [])
 
-  return signedIn
-    ? <PortalProvider key={epoch}><Portal onSignOut={signOut} /></PortalProvider>
+  return persona
+    ? <PortalProvider key={epoch} persona={persona}><Portal onSignOut={signOut} /></PortalProvider>
     : <SignIn onSignedIn={signIn} notice={notice} />
 }

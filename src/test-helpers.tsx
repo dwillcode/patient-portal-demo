@@ -1,0 +1,65 @@
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { expect } from 'vitest'
+import App from './App'
+
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+;(globalThis as any).ResizeObserver ??= class { observe() {} disconnect() {} }
+window.scrollTo = () => {}
+
+export const wait = (ms = 0) => new Promise(r => setTimeout(r, ms))
+
+/** Waits (inside act) until check() is true, so slow test machines don't cause false failures. */
+export async function until(check: () => boolean, ms = 4000) {
+  const end = Date.now() + ms
+  while (!check() && Date.now() < end) await act(async () => { await wait(25) })
+}
+let root: Root | null = null
+let host: HTMLElement
+
+/** Mounts a fresh app at #root, unmounting any earlier one. */
+export async function mount() {
+  if (root) await act(async () => root!.unmount())
+  document.getElementById('root')?.remove()
+  host = document.createElement('div')
+  host.id = 'root'
+  document.body.appendChild(host)
+  root = createRoot(host)
+  await act(async () => { root!.render(<App />) })
+  return host
+}
+
+export const $ = () => host
+export const byText = (sel: string, text: string) =>
+  [...host.querySelectorAll(sel)].find(b => b.textContent?.includes(text)) as HTMLElement | undefined
+export async function click(el?: Element | null) {
+  expect(el).toBeTruthy()
+  await act(async () => { (el as HTMLElement).click(); await wait(20) })
+}
+export async function go(id: string) {
+  await act(async () => { location.hash = id; window.dispatchEvent(new HashChangeEvent('hashchange')); await wait(20) })
+}
+export async function setValue(el: HTMLInputElement | HTMLSelectElement, v: string) {
+  const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(el, v)
+    el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }))
+  })
+}
+
+/** Picks a demo account, passes the one-time code, and lands on Home. */
+export async function signIn(personaId: 'single' | 'caregiver' | 'parent') {
+  await click(host.querySelector(`input[name="persona"][value="${personaId}"]`))
+  await click(byText('button', 'Continue as'))
+  const code = host.querySelector('.code-demo strong')!.textContent!
+  await setValue(host.querySelector<HTMLInputElement>('#otp')!, code)
+  await act(async () => { host.querySelector('form')!.requestSubmit() })
+  await until(() => !!host.querySelector('.shell'))
+  expect(host.querySelector('.shell'), `signed in as ${personaId}`).not.toBeNull()
+}
+
+/** Opens another record from the switcher in the top bar. */
+export async function openRecord(recordId: string) {
+  await setValue(host.querySelector<HTMLSelectElement>('#record-switch')!, recordId)
+  await act(async () => { (host.querySelector('.switcher') as HTMLFormElement).requestSubmit(); await wait(30) })
+}

@@ -50,7 +50,7 @@ describe('accessibility (axe, WCAG 2.1 A and AA)', () => {
     await act(async () => { createRoot(root).render(<App />) })
 
     await check('sign-in')
-    await click(byText('button', 'Continue as demo patient'))
+    await click(byText('button', 'Continue as Jordan Rivera'))
     await check('one-time code')
 
     // A wrong code shows an error, which must also pass.
@@ -61,11 +61,13 @@ describe('accessibility (axe, WCAG 2.1 A and AA)', () => {
     }
     const code = host().querySelector('.code-demo strong')!.textContent!
     await act(async () => { setVal(code === '000000' ? '111111' : '000000') })
-    await act(async () => { host().querySelector('form')!.requestSubmit(); await wait(450) })
+    await act(async () => { host().querySelector('form')!.requestSubmit() })
+    for (let i = 0; i < 160 && !host().textContent?.includes("That code didn't match"); i++) await act(async () => { await wait(25) })
     expect(host().textContent).toContain("That code didn't match")
     await check('wrong code')
     await act(async () => { setVal(code) })
-    await act(async () => { host().querySelector('form')!.requestSubmit(); await wait(450) })
+    await act(async () => { host().querySelector('form')!.requestSubmit() })
+    for (let i = 0; i < 160 && !host().querySelector('.shell'); i++) await act(async () => { await wait(25) })
 
     for (const r of routes) {
       await go(r.id)

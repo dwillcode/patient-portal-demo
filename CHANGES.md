@@ -42,3 +42,14 @@ Added
 - Dev dependencies: `axe-core` 4.10.3, `@types/node` 22.18.0.
 
 Results: `npm test` 36 passed (5 files); `npm run build` succeeded.
+
+# Changes on Dec 27, 2026 (fourth round): caregiver, single-patient and parent accounts
+
+- Sign-in now starts with a choice of three demo accounts: Jordan Rivera (single patient), Marcus Bell (caregiver with proxy access to his mother Evelyn) and Alicia Moreno (parent of Sofia, 9, Mateo, 6, and Lucas, 15). New synthetic records for Marcus, Evelyn, Alicia and the three children, each with their own visits, messages, medications, bills, immunizations and FHIR lab results (`src/data/households.ts`).
+- Record switcher in the top bar, a banner that always names whose record is open and on what authority, and an access card on the health summary showing who granted access and when it ends. Switches are logged as `RECORD_SWITCHED`, and every audit entry now names the record (`Patient/evelyn/...`) under the account holder's id.
+- Lucas's record is limited under a teen privacy policy: messages, results and medications are hidden from the parent and show a plain explanation; visits, bills and immunizations stay visible.
+- Results, follow-up booking and messages work per record. Plain-language notes name whose result it is; messages sent on someone else's record are signed "Marcus Bell for Evelyn"; follow-ups book with that person's own doctor. New notes for hemoglobin and TSH.
+- The home screen leads with each person's own highlight; screens without data show empty states.
+- Sign-in screens now set their own page titles; the whose-record banner is a labelled region (found by axe).
+- Docs: README (new account table and a plain note that GitHub Pages can't send the response headers), SECURITY.md, threat model (new proxy-access row), case study, accessibility statement, and the "How it was built" page (proxy access moved from the roadmap to what's built).
+- Tests: `src/data/households.test.ts`, `src/personas.test.tsx` (each account end to end) and `src/a11y-personas.test.tsx` (axe on every screen of every record). `npm test` 52 passed (8 files); `npm run build` succeeded.

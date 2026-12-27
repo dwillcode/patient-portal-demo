@@ -13,7 +13,8 @@ Drafted with an AI pass screen by screen, then reviewed by the engineer. Each ke
 | Health summary | Shoulder-surfing identifiers | Information disclosure | Masked by default, reveal logged and auto-hidden | Same |
 | Audit log | Covering tracks by editing the log | Repudiation / tampering | SHA-256 hash chain with verification | Write-once storage, separate audit service |
 | Whole app | Third-party script leaking data | Information disclosure | No analytics or trackers; strict CSP in `_headers` and `vercel.json` | Same, plus subresource integrity |
-| Whole app | Clickjacking | Tampering | `frame-ancestors 'none'` in production headers | Same |
+| Whole app | Clickjacking | Tampering | `frame-ancestors 'none'` in production headers (not on the GitHub Pages demo, which can't send headers) | Same |
+| Proxy access | A caregiver or parent sees more than they're allowed, or acts on the wrong person's record | Information disclosure / repudiation | Access scoped per record; a teen record hides messages, results and medications; a banner always names whose record is open; switches and every view are logged with the record named | Same rules enforced server-side on every API call, consent forms on file, access that expires and is reviewed |
 | Billing | Card data passing through the portal | Information disclosure | Payments disabled | Hosted payment page from a PCI-compliant processor |
 
 Out of scope for a front-end demo: server compromise, insider access, backups, and the administrative safeguards a covered entity must run.

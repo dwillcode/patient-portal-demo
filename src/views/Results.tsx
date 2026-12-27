@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { A1C_LOINC, labResults, reports } from '../data/results'
 import { trendFor, rangeText, type LabResult } from '../fhir/results'
 import { explain } from '../fhir/explain'
 import { followUpFor, isOpen, trackerStep, type FollowUp } from '../fhir/followup'
@@ -48,7 +47,7 @@ export function Trend({ points, goal, label }: { points: { date: string; value: 
   )
 }
 
-export const a1cTrend = trendFor(labResults, A1C_LOINC)
+export const A1C_LOINC = '4548-4'
 
 function RangeBar({ r }: { r: LabResult }) {
   const lo = r.low ?? 0
@@ -108,13 +107,13 @@ function FollowUpStatus({ r, f, onBook }: { r: LabResult; f: FollowUp; onBook: (
 }
 
 function ResultItem({ r }: { r: LabResult }) {
-  const { appointments } = usePortal()
+  const { appointments, whose, self, data } = usePortal()
   const [booking, setBooking] = useState(false)
   const f = followUpFor(r.id, r.flag, appointments)
-  const e = explain(r)
+  const e = explain(r, whose)
   const preset: BookPreset = {
-    providerId: 'okafor', type: 'Results follow-up', resultIds: [r.id],
-    reason: `Go over my ${r.name} result from ${fmtDate(r.date)}`, title: `Book a follow-up for ${r.name}`,
+    providerId: data.patient.pcpId, type: 'Results follow-up', resultIds: [r.id],
+    reason: `Go over ${self ? 'my' : `${data.patient.preferred}'s`} ${r.name} result from ${fmtDate(r.date)}`, title: `Book a follow-up for ${r.name}`,
   }
   return (
     <li className="result">
@@ -138,7 +137,10 @@ function ResultItem({ r }: { r: LabResult }) {
 }
 
 export function Results() {
-  const { appointments, log } = usePortal()
+  const { appointments, log, results, whose, self, data } = usePortal()
+  const { reports, observations } = results
+  const doctor = self ? 'your doctor' : `${data.patient.preferred}'s doctor`
+  const a1cTrend = trendFor(observations, A1C_LOINC)
   const [open, setOpen] = useState(reports[0]?.id ?? '')
   const tracked = reports.flatMap(rep => rep.results.map(r => ({ r, f: followUpFor(r.id, r.flag, appointments) })))
     .filter(x => x.f.kind !== 'not-needed')
@@ -154,10 +156,14 @@ export function Results() {
     <>
       <PageHead
         title="Test results"
-        lead="Each result comes with a plain-language note on what it means. You may see results before your doctor has, and the page says so when that's the case."
+        lead={`Each result comes with a plain-language note on what it means. You may see results before ${doctor} has, and the page says so when that's the case.`}
       />
 
-      <Card title="Your follow-ups" aside={<Badge tone={openCount ? 'warn' : 'good'}>{openCount ? `${openCount} open` : 'All done'}</Badge>}>
+      {reports.length === 0 && (
+        <Card title="No results yet"><p>{whose} test results will show here once the lab releases them.</p></Card>
+      )}
+
+      {reports.length > 0 && <Card title={`${whose} follow-ups`} aside={<Badge tone={openCount ? 'warn' : 'good'}>{openCount ? `${openCount} open` : 'All done'}</Badge>}>
         {tracked.length ? (
           <ul className="list">
             {tracked.map(({ r, f }) => (
@@ -171,11 +177,13 @@ export function Results() {
           </ul>
         ) : <p className="muted">Nothing to follow up on.</p>}
         <p className="muted small">A follow-up stays open until the visit is done. Cancel the visit and it opens again.</p>
-      </Card>
+      </Card>}
 
-      <Card title="Hemoglobin A1c over time" aside={<Badge tone="good">Improving</Badge>}>
-        <Trend points={a1cTrend} goal={7} label="Hemoglobin A1c, %" />
-      </Card>
+      {a1cTrend.length > 1 && (
+        <Card title="Hemoglobin A1c over time" aside={<Badge tone="good">Improving</Badge>}>
+          <Trend points={a1cTrend} goal={7} label="Hemoglobin A1c, %" />
+        </Card>
+      )}
 
       {reports.map(rep => {
         const flagged = rep.results.filter(r => r.flag !== 'normal').length
@@ -185,7 +193,7 @@ export function Results() {
             <h2 className="panel-h"><button className="panel-head" aria-expanded={isOpenPanel} aria-controls={`panel-${rep.id}`} onClick={() => toggle(rep.id)}>
               <span>
                 <strong>{rep.name}</strong><span className="muted"> · {fmtDate(rep.date)}</span><br />
-                <span className="small muted">{rep.reviewedBy ? `Reviewed by ${rep.reviewedBy}` : 'Not reviewed by your doctor yet'}</span>
+                <span className="small muted">{rep.reviewedBy ? `Reviewed by ${rep.reviewedBy}` : `Not reviewed by ${doctor} yet`}</span>
               </span>
               {flagged ? <Badge tone="warn">{flagged} outside range</Badge> : <Badge tone="good">All in range</Badge>}
             </button></h2>
@@ -193,7 +201,7 @@ export function Results() {
               <div id={`panel-${rep.id}`} className="panel-body">
                 {rep.reviewedBy && rep.conclusion
                   ? <p className="note"><strong>Note from {rep.reviewedBy}:</strong> {rep.conclusion}</p>
-                  : <p className="note unreviewed"><strong>Your doctor hasn't reviewed these yet.</strong> The notes below explain each number in plain language in the meantime. Your care team will message you if anything needs action.</p>}
+                  : <p className="note unreviewed"><strong>{doctor[0].toUpperCase() + doctor.slice(1)} hasn't reviewed these yet.</strong> The notes below explain each number in plain language in the meantime. The care team will send a message if anything needs action.</p>}
                 <ul className="results">{rep.results.map(r => <ResultItem key={r.id} r={r} />)}</ul>
               </div>
             )}

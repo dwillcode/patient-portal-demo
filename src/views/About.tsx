@@ -16,6 +16,7 @@ const realVsDemo = [
   ['Encrypted drafts', 'Real AES-GCM via Web Crypto', 'Stored in this browser session'],
   ['Masking and reveal logging', 'Real', ''],
   ['Appointments, messages, refills', 'Working screens', 'No back end; resets when you sign out'],
+  ['Caregiver and parent accounts with a record switcher', 'Working', 'Access rules live in the browser; a live portal enforces them on the server too'],
   ['Plain-language results on FHIR data', 'Real parser and explanations', 'Reads a synthetic FHIR R4 Bundle instead of a live server'],
   ['Follow-up tracking from a result', 'Working', '"Mark visit done" stands in for the clinic closing the visit'],
   ['Payments', 'Turned off', 'Would hand off to a PCI-compliant processor'],
@@ -24,7 +25,7 @@ const realVsDemo = [
 const roadmap = [
   'A live FHIR R4 connection with SMART on FHIR launch, so the results screen reads from Epic, Cerner or athenahealth sandboxes as it reads the demo data now',
   'Sign-in through the health system\'s identity provider (OIDC with PKCE) plus passkeys',
-  'Proxy access so a parent or caregiver can manage a family member\'s care, with its own audit trail',
+  'Proxy rules enforced on the server, with signed consent forms on file and access reviews when it ends',
   'Server-side audit trail in write-once storage, hosted under a business associate agreement',
   'Spanish language support, and plain-language notes reviewed by the clinic\'s own clinicians',
 ]
@@ -54,7 +55,7 @@ export function About() {
       <Card title="Accessibility">
         <p>This demo targets WCAG 2.1 AA. What was checked:</p>
         <ul className="plain">
-          <li>Automated axe-core checks for WCAG 2.0 and 2.1 A and AA on every screen, plus the follow-up form, booking and message errors, and the wrong-code error at sign-in</li>
+          <li>Automated axe-core checks for WCAG 2.0 and 2.1 A and AA on every screen of every record that each of the three demo accounts can open, plus the follow-up form, booking and message errors, and the wrong-code error at sign-in</li>
           <li>Colour contrast worked out from the design tokens in light and dark themes: 4.5:1 for text, 3:1 for focus rings and field borders</li>
           <li>Code review of keyboard order, visible focus, headings and landmarks, labels and error messages, live announcements, the 30-second timeout warning, and layouts down to 320 pixels wide</li>
         </ul>

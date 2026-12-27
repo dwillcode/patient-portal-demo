@@ -4,8 +4,21 @@
  */
 export const clinic = { name: 'Oakridge Family Medicine', phone: '(555) 010-4400' }
 
-export const patient = {
-  id: 'pt-demo-001',
+export interface PatientInfo {
+  id: string; name: string; preferred: string; dob: string; mrn: string; phone: string; email: string
+  address: string; plan: string; memberId: string; pcp: string; pcpId: string
+}
+export interface ClinicalSummary {
+  conditions: string[]
+  allergies: { name: string; reaction: string; severity: string }[]
+  immunizations: { name: string; date: string }[]
+  vitals: { label: string; value: string; unit: string; date: string }[]
+  careGaps: { label: string; due: string }[]
+}
+
+// Jordan Rivera: the single-patient account.
+export const patient: PatientInfo = {
+  id: 'jordan',
   name: 'Jordan Rivera',
   preferred: 'Jordan',
   dob: '1984-03-14',
@@ -16,12 +29,14 @@ export const patient = {
   plan: 'Demo Health Plan PPO',
   memberId: 'DHP-77310-4821',
   pcp: 'Dr. Amara Okafor',
+  pcpId: 'okafor',
 }
 
 export interface Provider { id: string; name: string; role: string }
 export const providers: Provider[] = [
   { id: 'okafor', name: 'Dr. Amara Okafor', role: 'Family medicine, primary care' },
   { id: 'park', name: 'Dr. Lena Park', role: 'Endocrinology' },
+  { id: 'shah', name: 'Dr. Nina Shah', role: 'Pediatrics' },
   { id: 'nurse', name: 'Nurse triage team', role: 'Questions, refills, forms' },
   { id: 'billing', name: 'Billing office', role: 'Statements and insurance' },
 ]
@@ -42,6 +57,7 @@ export const appointments: Appointment[] = [
 export const openSlots: Record<string, string[]> = {
   okafor: ['2027-01-05T08:30', '2027-01-05T13:15', '2027-01-07T10:00', '2027-01-12T15:30'],
   park: ['2027-01-14T09:00', '2027-01-21T11:20', '2027-01-28T14:40'],
+  shah: ['2027-01-04T15:30', '2027-01-06T08:00', '2027-01-11T16:10', '2027-01-13T10:40'],
 }
 
 export interface Message { id: string; from: 'patient' | string; body: string; at: string }
@@ -78,7 +94,7 @@ export const medications: Medication[] = [
   { id: 'rx3', name: 'Atorvastatin', dose: '20 mg tablet', directions: 'Take 1 tablet by mouth at bedtime', prescriber: 'Dr. Amara Okafor', refillsLeft: 3, lastFilled: '2026-11-21', forCondition: 'High cholesterol' },
 ]
 
-export const record = {
+export const record: ClinicalSummary = {
   conditions: ['Type 2 diabetes, diagnosed 2023', 'High blood pressure', 'High cholesterol'],
   allergies: [{ name: 'Penicillin', reaction: 'Hives', severity: 'Moderate' }],
   immunizations: [

@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { clinic, patient } from '../data/patient'
+import { clinic } from '../data/patient'
+import { personaById, personas, records } from '../data/households'
 import { audit } from '../security/audit'
 import { codesMatch, MAX_ATTEMPTS, newCode } from '../security/mfa'
 import { maskTail } from '../security/mask'
 
-export function SignIn({ onSignedIn, notice }: { onSignedIn: () => void; notice?: string }) {
+export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string) => void; notice?: string }) {
+  const [personaId, setPersonaId] = useState<string>(personas[0].id)
+  const user = personaById(personaId).user
   const [step, setStep] = useState<'start' | 'code'>('start')
   const [code, setCode] = useState('')
   const [entry, setEntry] = useState('')
@@ -15,9 +18,10 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: () => void; notice?
   const locked = attempts >= MAX_ATTEMPTS
 
   useEffect(() => { if (step === 'code') input.current?.focus() }, [step])
+  useEffect(() => { document.title = `${step === 'code' ? 'Enter your code' : 'Sign in'} · Patient portal demo` }, [step])
 
   const start = () => {
-    audit.record(patient.id, 'SIGN_IN_STARTED', 'session')
+    audit.record(user.id, 'SIGN_IN_STARTED', 'session')
     setCode(newCode()); setEntry(''); setAttempts(0); setError(''); setStep('code')
   }
 
@@ -27,8 +31,8 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: () => void; notice?
     setBusy(true)
     await new Promise(r => setTimeout(r, 350)) // stands in for the server round trip
     if (codesMatch(entry, code)) {
-      await audit.record(patient.id, 'MFA_SUCCESS', 'session')
-      onSignedIn()
+      await audit.record(user.id, 'MFA_SUCCESS', 'session')
+      onSignedIn(personaId)
       return
     }
     const n = attempts + 1
@@ -36,10 +40,10 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: () => void; notice?
     setBusy(false)
     setEntry('')
     if (n >= MAX_ATTEMPTS) {
-      audit.record(patient.id, 'MFA_LOCKED', 'session')
+      audit.record(user.id, 'MFA_LOCKED', 'session')
       setError('Too many wrong codes. For your security, sign-in is paused. Start again to get a new code.')
     } else {
-      audit.record(patient.id, 'MFA_FAILED', 'session')
+      audit.record(user.id, 'MFA_FAILED', 'session')
       setError(`That code didn't match. ${MAX_ATTEMPTS - n} ${MAX_ATTEMPTS - n === 1 ? 'try' : 'tries'} left.`)
     }
   }
@@ -70,17 +74,28 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: () => void; notice?
           <>
             <h1>Sign in to your health record</h1>
             <p className="lead">See your visits, results, medications and bills, and message your care team.</p>
-            <dl className="who">
-              <div><dt>Demo patient</dt><dd>{patient.name}</dd></div>
-              <div><dt>Username</dt><dd className="mono">jrivera.demo</dd></div>
-            </dl>
-            <button className="btn primary wide" onClick={start}>Continue as demo patient</button>
+            <fieldset className="personas">
+              <legend>Choose a demo account</legend>
+              {personas.map(p => (
+                <label key={p.id} className="persona">
+                  <input type="radio" name="persona" value={p.id} checked={personaId === p.id} onChange={() => setPersonaId(p.id)} />
+                  <span>
+                    <strong>{p.user.name}</strong> <span className="badge info">{p.title}</span>
+                    <span className="persona-sum">{p.summary}</span>
+                    <span className="persona-recs muted small">
+                      {p.access.length > 1 ? `Can open ${p.access.length} records: ${p.access.map(a => records[a.recordId].patient.preferred).join(', ')}` : 'Own record only'} · <span className="mono">{p.user.username}</span>
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            <button className="btn primary wide" onClick={start}>Continue as {user.name}</button>
             <p className="fine">Next you'll confirm a one-time code, the second step every real sign-in would need.</p>
           </>
         ) : (
           <form onSubmit={verify} noValidate>
             <h1>Enter your 6-digit code</h1>
-            <p className="lead">We sent a code to the phone ending in {maskTail(patient.phone, 4).slice(-4)}.</p>
+            <p className="lead">We sent a code to the phone ending in {maskTail(user.phone, 4).slice(-4)}.</p>
             <div className="code-demo" role="note">
               <span>Demo text message</span>
               <strong className="mono">{code}</strong>

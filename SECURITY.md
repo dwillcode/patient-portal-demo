@@ -6,8 +6,8 @@ This demo shows how a patient portal's front end carries its share of the HIPAA 
 
 | Safeguard | In this demo | Code | Production adds |
 |---|---|---|---|
-| Access control §164.312(a) | Unique demo user, 6-digit second factor, lockout after 5 wrong codes, automatic sign-out after inactivity with a 30-second warning, PHI cleared from memory on sign-out | `security/mfa.ts`, `security/idle.ts`, `App.tsx` | OIDC with PKCE via the organization's identity provider, WebAuthn passkeys, server-enforced roles on every API call |
-| Audit controls §164.312(b) | Every sign-in step, page view, identifier reveal, message, booking, cancellation and refill is logged | `security/audit.ts` | Server-side, write-once audit storage kept 6 years, with alerting |
+| Access control §164.312(a) | Unique demo user per account, proxy and parent access scoped per record (full or limited, with who granted it and when it ends), a teen record that hides messages, results and medications from the parent, 6-digit second factor, lockout after 5 wrong codes, automatic sign-out after inactivity with a 30-second warning, PHI cleared from memory on sign-out | `security/mfa.ts`, `security/idle.ts`, `App.tsx` | OIDC with PKCE via the organization's identity provider, WebAuthn passkeys, server-enforced roles on every API call |
+| Audit controls §164.312(b) | Every sign-in step, record switch, page view, identifier reveal, message, booking, cancellation and refill is logged under the account holder, with the patient's record named in each entry | `security/audit.ts` | Server-side, write-once audit storage kept 6 years, with alerting |
 | Integrity §164.312(c) | Each log entry carries the SHA-256 of the one before it; editing or deleting an entry is detected. Free text is normalised, stripped of control and direction-override characters, and length-capped | `security/audit.ts`, `security/sanitize.ts` | Signed API responses, database checksums, record versioning |
 | Person or entity authentication §164.312(d) | Random code from `crypto.getRandomValues`, constant-time comparison | `security/mfa.ts` | Identity proofing at enrollment, step-up checks for sensitive actions |
 | Transmission security §164.312(e) | HTTPS only, no third-party scripts or analytics, attachments never leave the browser | `public/_headers`, `vercel.json` | TLS 1.2+, HSTS preload, short-lived signed download links |
@@ -18,7 +18,7 @@ This demo shows how a patient portal's front end carries its share of the HIPAA 
 - **Encrypted drafts.** Unsent messages are saved to `sessionStorage` as AES-GCM 256 ciphertext with a fresh IV each time. The key is non-extractable, lives only in memory, and is dropped at sign-out, which also clears the stored ciphertext.
 - **No HTML rendering of user text.** Messages render through React text nodes; nothing uses `dangerouslySetInnerHTML`.
 - **Attachment allowlist.** PDF, JPG and PNG only; extension and declared type must agree; 5 MB cap; empty files refused.
-- **Headers.** `public/_headers` (Netlify, Cloudflare Pages) and `vercel.json` (Vercel) ship the same strict Content Security Policy, HSTS, `nosniff`, `no-referrer`, a locked-down Permissions-Policy and `no-store` caching. GitHub Pages can't send these headers.
+- **Headers.** `public/_headers` (Netlify, Cloudflare Pages) and `vercel.json` (Vercel) ship the same strict Content Security Policy, HSTS, `nosniff`, `no-referrer`, a locked-down Permissions-Policy and `no-store` caching. **The live demo on GitHub Pages can't send any of these headers.** There, only the Content Security Policy applies, as a meta tag added at build time (`CSP_META=1`), and it can't set `frame-ancestors`, so framing isn't blocked. HSTS, `nosniff`, `no-referrer`, the Permissions-Policy and `no-store` apply only when the build is deployed to a host that reads `_headers` or `vercel.json`.
 
 ## Tests
 

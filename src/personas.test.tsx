@@ -1,0 +1,136 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest'
+import { $, byText, click, go, mount, openRecord, signIn } from './test-helpers'
+import { audit } from './security/audit'
+import { AuditLog } from './security/audit'
+
+/** Opens a report's panel if it isn't open already. */
+async function openPanel(name: string) {
+  const b = byText('.panel-head', name)!
+  if (b.getAttribute('aria-expanded') !== 'true') await click(b)
+}
+const whose = () => $().querySelector('.whose')?.textContent ?? ''
+const navLabels = () => [...$().querySelectorAll('.nav-item')].map(a => a.textContent?.replace(/\d+ unread/, '').replace(/[, ]+$/, '').trim())
+
+async function bookFirstFollowUp(reportName: string) {
+  await go('results')
+  await openPanel(reportName)
+  await click(byText('button', 'Book a follow-up'))
+  const form = byText('form', 'Book a follow-up for') as HTMLFormElement
+  await click(form.querySelector('input[name="slot"]'))
+  await click(byText('button', 'Book visit'))
+  expect($().textContent).toContain('Booked for')
+}
+
+describe('single patient (Jordan)', () => {
+  it('has no record switcher and sees only their own record', async () => {
+    await mount()
+    await go('home')
+    await signIn('single')
+    expect($().querySelector('#record-switch')).toBeNull()
+    expect($().querySelector('.who-top')?.textContent).toContain('Jordan Rivera')
+    expect($().querySelector('h1')?.textContent).toContain('A1c is down to 6.6%')
+    await go('messages')
+    expect($().textContent).toContain('Secure messages with your care team')
+    await bookFirstFollowUp('Lipid panel')
+  })
+})
+
+describe('caregiver with proxy access (Marcus for Evelyn)', () => {
+  it('switches to Evelyn, shows whose record is open, and logs the switch under Marcus', async () => {
+    await mount()
+    await go('home')
+    await signIn('caregiver')
+    expect(whose()).toContain('your own record')
+    await openRecord('evelyn')
+    expect(whose()).toContain("Evelyn Bell's record")
+    expect(whose()).toContain('caregiver access, granted by Evelyn Bell')
+    await go('home')
+    expect($().querySelector('h1')?.textContent).toContain("Evelyn has new results")
+    expect(document.title).toContain('Evelyn Bell')
+
+    const last = audit.list().filter(e => e.action === 'RECORD_SWITCHED').at(-1)!
+    expect(last.actor).toBe('usr-marcus')
+    expect(last.resource).toBe('Patient/evelyn')
+    expect(await AuditLog.verify(audit.list())).toBeNull()
+  })
+
+  it("explains Evelyn's results by name and books a follow-up on her record", async () => {
+    await go('results')
+    expect($().textContent).toContain("Not reviewed by Evelyn's doctor yet")
+    await openPanel('Blood count and thyroid')
+    expect($().textContent).toContain("Evelyn's result is 5.8 mIU/L, which is above the lab's normal range")
+    await click(byText('button', 'Book a follow-up'))
+    const form = byText('form', 'Book a follow-up for') as HTMLFormElement
+    expect(form.textContent).toContain('For Evelyn Bell')
+    await click(form.querySelector('input[name="slot"]'))
+    await click(byText('button', 'Book visit'))
+    expect($().textContent).toContain('Booked for')
+    const views = audit.list().filter(e => e.actor === 'usr-marcus' && e.resource.startsWith('Patient/evelyn/'))
+    expect(views.some(e => e.action === 'APPOINTMENT_BOOKED')).toBe(true)
+  })
+
+  it("signs messages as Marcus on Evelyn's behalf, and keeps Marcus's own record separate", async () => {
+    await go('messages')
+    await click(byText('.thread-btn', 'levothyroxine'))
+    expect($().textContent).toContain('Marcus Bell for Evelyn')
+    await openRecord('marcus')
+    await go('appointments')
+    expect($().textContent).not.toContain('thyroid check')
+    expect($().textContent).toContain('Annual physical')
+  })
+})
+
+describe('parent with several children (Alicia)', () => {
+  it('opens each child and keeps their data apart', async () => {
+    await mount()
+    await go('home')
+    await signIn('parent')
+    const options = [...$().querySelectorAll('#record-switch option')].map(o => o.textContent)
+    expect(options).toHaveLength(4)
+    expect(options.find(o => o?.includes('Lucas'))).toContain('limited')
+
+    await openRecord('sofia')
+    await go('home')
+    expect($().querySelector('h1')?.textContent).toContain('asthma plan')
+    await go('medications')
+    expect($().textContent).toContain('Albuterol')
+    await go('messages')
+    expect($().textContent).toContain('School asthma action plan')
+
+    await openRecord('mateo')
+    await go('medications')
+    expect($().textContent).toContain('No current prescriptions')
+    await go('results')
+    expect($().textContent).toContain('No results yet')
+  })
+
+  it("limits Lucas's record and says why", async () => {
+    await openRecord('lucas')
+    expect(whose()).toContain('Limited access')
+    expect(navLabels()).not.toContain('Messages')
+    expect(navLabels()).not.toContain('Test results')
+    expect(navLabels()).toContain('Appointments')
+    await go('messages')
+    expect($().textContent).toContain("This part of Lucas's record is private")
+    expect(audit.list().at(-1)?.resource).not.toBe('Patient/lucas/messages')
+    await go('record')
+    expect($().textContent).toContain('Immunizations')
+    expect($().textContent).not.toContain('Allergies')
+    await go('billing')
+    expect($().textContent).toContain('as the parent or guardian')
+  })
+
+  it('books a follow-up from a result on a child record', async () => {
+    await openRecord('sofia')
+    await go('results')
+    await openPanel('Hemoglobin check')
+    await click(byText('button', 'Book one anyway'))
+    const form = byText('form', 'Book a follow-up for') as HTMLFormElement
+    expect(form.textContent).toContain('For Sofia Moreno')
+    expect((form.querySelector('select') as HTMLSelectElement).value).toBe('shah')
+    await click(form.querySelector('input[name="slot"]'))
+    await click(byText('button', 'Book visit'))
+    expect($().textContent).toContain('Booked for')
+  })
+})

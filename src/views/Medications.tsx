@@ -1,10 +1,11 @@
-import { medications, type Medication } from '../data/patient'
+import type { Medication } from '../data/patient'
 import { usePortal } from '../store'
 import { Badge, Card, PageHead } from '../components/ui'
 import { fmtDate } from '../lib'
 
 export function Medications() {
-  const { refills, setRefills, log, toast } = usePortal()
+  const { refills, setRefills, log, toast, data, self } = usePortal()
+  const medications = data.medications
   const request = (m: Medication) => {
     setRefills(r => ({ ...r, [m.id]: new Date().toISOString() }))
     log('REFILL_REQUESTED', `medication/${m.id}`)
@@ -12,7 +13,8 @@ export function Medications() {
   }
   return (
     <>
-      <PageHead title="Medications" lead="Your current prescriptions from Oakridge Family Medicine. Tell your care team if anything here is wrong." />
+      <PageHead title="Medications" lead={`${self ? 'Your' : `${data.patient.preferred}'s`} current prescriptions. Tell the care team if anything here is wrong.`} />
+      {medications.length === 0 && <Card><p className="empty">No current prescriptions on file.</p></Card>}
       <div className="meds">
         {medications.map(m => (
           <Card key={m.id} className="med">

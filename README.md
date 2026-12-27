@@ -4,7 +4,7 @@
 
 A working front end for a secure patient portal, built with AI-driven development by an engineer with years of patient-engagement software experience. Every person, clinic and number in it is synthetic.
 
-**What a visitor can do:** sign in with a second-factor code, see upcoming visits, book or cancel one, read and send secure messages (with encrypted drafts and attachment checks), review lab results with a plain-language note on each one, book a follow-up straight from a result and track it until the visit is done, request refills, view statements, and open a Security page that shows the session's own tamper-evident access log.
+**What a visitor can do:** pick one of three demo accounts (a single patient, a caregiver with proxy access to a parent, or a parent of three children), sign in with a second-factor code, see upcoming visits, book or cancel one, read and send secure messages (with encrypted drafts and attachment checks), review lab results with a plain-language note on each one, book a follow-up straight from a result and track it until the visit is done, request refills, view statements, and open a Security page that shows the session's own tamper-evident access log.
 
 ## Run it
 
@@ -31,6 +31,16 @@ npm run build    # static build in dist/, deployable to any static host
 | `docs/ACCESSIBILITY.md` | Accessibility statement: what was checked against WCAG 2.1 AA, how, and the known gaps |
 | `docs/AI-WORKFLOW.md` | How the build used AI, and where the engineer's decisions sit |
 
+## Three kinds of account
+
+| Account | Who | Records it can open |
+|---|---|---|
+| Single patient | Jordan Rivera | Their own |
+| Caregiver with proxy access | Marcus Bell | His own, and his mother Evelyn's (full access granted by Evelyn, with an end date) |
+| Parent of three | Alicia Moreno | Her own, Sofia's (9) and Mateo's (6) in full, and Lucas's (15) with limited access |
+
+A record switcher in the top bar opens any record the account can see, and a banner under it always says whose record is open and on what authority. Every switch, and every page viewed afterwards, is written to the access log under the account holder's name with the patient's record named, for example `Patient/evelyn/results`. Lucas's record follows a typical teen privacy policy: a parent sees visits, bills and immunizations, while messages, results and medications stay between Lucas and the care team and show a plain explanation instead. Messages sent on someone else's record are signed "Marcus Bell for Evelyn". Results, follow-up booking and plain-language notes work on every record and name whose result it is ("Evelyn's result is 5.8 mIU/L…").
+
 ## Test results in plain language
 
 Patients often see lab results before their doctor does, and most portals still show the raw report written for clinicians. The Test results screen reads FHIR-shaped Observations and, for each result, says what the test measures, whether the number is in the lab's range, and what to do next. Reports a doctor hasn't reviewed yet say so. Any result can be booked for a follow-up through the normal appointments flow, and a tracker keeps it open (released, booked, visit done) until the visit is done; cancelling the visit reopens it. The parser skips anything that isn't a final, numeric, LOINC-coded result rather than show it wrong, and every explanation is rendered as plain text.
@@ -38,6 +48,10 @@ Patients often see lab results before their doctor does, and most portals still 
 ## Accessibility
 
 The demo targets WCAG 2.1 AA. The test suite runs axe-core on every screen and the main form and error states, and checks colour contrast from the design tokens in both themes. Keyboard, focus, timing and reflow were checked by code review. It hasn't had an independent audit or screen-reader testing yet; `docs/ACCESSIBILITY.md` lists what was and wasn't checked.
+
+## About the live demo's security headers
+
+The live demo runs on GitHub Pages, which can't send custom response headers. So the headers in `public/_headers` and `vercel.json` (HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` and `frame-ancestors`) do **not** apply there. Only the Content Security Policy applies, as a `<meta>` tag added at build time, and a meta tag can't stop other sites framing the page. Deploy the same build to Netlify, Cloudflare Pages or Vercel to get the full set.
 
 ## Real vs simulated
 

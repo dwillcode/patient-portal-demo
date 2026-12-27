@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { resultsBundle, observations } from '../data/fhir-bundle'
 import type { Appointment } from '../data/patient'
 import { explain } from './explain'
+import { records } from '../data/households'
 import { followUpFor, isOpen, trackerStep } from './followup'
 import { rangeText, readBundle, toLabResult, trendFor } from './results'
 import type { Observation } from './types'
@@ -62,14 +63,14 @@ describe('plain-language explanations', () => {
   it('says what the test measures and where the result falls', () => {
     const e = explain(get('obs-tg-2026-12'))
     expect(e.status).toBe('Higher than the normal range')
-    expect(e.meaning).toMatch(/fat in your blood/)
+    expect(e.meaning).toMatch(/fat in the blood/)
     expect(e.comparison).toBe("Your result is 162 mg/dL, which is above the lab's normal range of 149 mg/dL or lower.")
     expect(e.nextStep).toMatch(/book a follow-up/)
   })
 
   it('adds the diabetes goal for A1c, matched to the value', () => {
-    expect(explain(get('obs-a1c-2026-12')).context).toMatch(/yours is under that/)
-    expect(explain(get('obs-a1c-2026-04')).context).toMatch(/yours is above that/)
+    expect(explain(get('obs-a1c-2026-12')).context).toMatch(/this result is under that/)
+    expect(explain(get('obs-a1c-2026-04')).context).toMatch(/this result is above that/)
   })
 
   it('tells the patient nothing is needed when in range', () => {
@@ -79,8 +80,17 @@ describe('plain-language explanations', () => {
     expect(e.nextStep).toMatch(/Nothing to do/)
   })
 
-  it('has an explanation for every test in the demo data', () => {
-    for (const o of obs) expect(explain(o).meaning, o.name).not.toMatch(/Your care team can tell you/)
+  it('has an explanation for every test in every demo record', () => {
+    for (const [id, rec] of Object.entries(records)) {
+      for (const o of readBundle(rec.bundle).observations) expect(explain(o).meaning, `${id}: ${o.name}`).not.toMatch(/Your care team can tell you/)
+    }
+  })
+
+  it("names whose result it is on someone else's record", () => {
+    const e = explain(get('obs-tg-2026-12'), "Evelyn's")
+    expect(e.comparison).toMatch(/^Evelyn's result is 162 mg\/dL/)
+    expect(e.nextStep).toMatch(/with the doctor/)
+    expect(explain(get('obs-ldl-2026-12'), "Evelyn's").nextStep).toMatch(/unless the care team/)
   })
 
   it('handles an unknown test without guessing', () => {

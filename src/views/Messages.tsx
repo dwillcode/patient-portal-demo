@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { patient, providers } from '../data/patient'
+import { providers } from '../data/patient'
 import { usePortal } from '../store'
 import { Badge, Card, PageHead } from '../components/ui'
 import { cx, fmtDateTime, nowStamp } from '../lib'
 import { checkAttachment, cleanText, MAX_MESSAGE_LENGTH, validateMessage } from '../security/sanitize'
 import { loadDraft, saveDraft } from '../security/vault'
 
-const name = (id: string) => (id === 'patient' ? patient.name : providers.find(p => p.id === id)?.name ?? id)
+const providerName = (id: string) => providers.find(p => p.id === id)?.name ?? id
+
+/** Messages from 'patient' were sent by the account holder; on someone else's record, say on whose behalf. */
+function useSender() {
+  const { persona, self, data } = usePortal()
+  return (id: string) => (id === 'patient' ? (self ? persona.user.name : `${persona.user.name} for ${data.patient.preferred}`) : providerName(id))
+}
 
 export function Messages() {
-  const { threads, setThreads, log } = usePortal()
+  const { threads, setThreads, log, self, data } = usePortal()
+  const name = useSender()
   const [openId, setOpenId] = useState<string>('')
   const [composing, setComposing] = useState(false)
   const thread = threads.find(t => t.id === openId)
@@ -25,7 +32,9 @@ export function Messages() {
     <>
       <PageHead
         title="Messages"
-        lead="Secure messages with your care team. For an emergency, call 911. For anything urgent, call the clinic."
+        lead={self
+          ? 'Secure messages with your care team. For an emergency, call 911. For anything urgent, call the clinic.'
+          : `Secure messages with ${data.patient.preferred}'s care team. What you send is signed with your name, on ${data.patient.preferred}'s behalf. For an emergency, call 911.`}
         action={<button className="btn primary" onClick={() => { setComposing(true); setOpenId('') }}>New message</button>}
       />
       <div className="inbox">
@@ -110,7 +119,8 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
   const { setThreads, log, toast } = usePortal()
   const [to, setTo] = useState('')
   const [subject, setSubject] = useState('')
-  const [body, setBody] = useEncryptedDraft('compose')
+  const { recordId } = usePortal()
+  const [body, setBody] = useEncryptedDraft(`compose-${recordId}`)
   const [file, setFile] = useState<{ name: string; size: number } | null>(null)
   const [fileErr, setFileErr] = useState('')
   const [errors, setErrors] = useState<string[]>([])

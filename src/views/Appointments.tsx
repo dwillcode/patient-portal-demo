@@ -4,20 +4,19 @@ import { usePortal } from '../store'
 import { Badge, Card, Empty, PageHead } from '../components/ui'
 import { fmtDateTime, fmtDay, fmtTime } from '../lib'
 import { cleanText } from '../security/sanitize'
-import { labResults } from '../data/results'
 
 const visitTypes: Record<string, string[]> = {
   okafor: ['Follow-up visit', 'Results follow-up', 'Sick visit', 'Medication review'],
   park: ['Endocrinology follow-up', 'Results follow-up'],
+  shah: ['Well-child visit', 'Sick visit', 'Results follow-up', 'Sports physical'],
 }
 
 export interface BookPreset { providerId: string; type: string; reason: string; resultIds: string[]; title: string }
 
-const resultNames = (ids: string[]) =>
-  ids.map(id => labResults.find(r => r.id === id)?.name ?? 'a test result').join(', ')
-
 export function Appointments() {
-  const { appointments, setAppointments, log, toast } = usePortal()
+  const { appointments, setAppointments, log, toast, results, self, data } = usePortal()
+  const resultNames = (ids: string[]) =>
+    ids.map(id => results.observations.find(r => r.id === id)?.name ?? 'a test result').join(', ')
   const [booking, setBooking] = useState(false)
   const [confirmId, setConfirmId] = useState('')
   const upcoming = appointments.filter(a => a.status === 'Upcoming').sort((a, b) => a.start.localeCompare(b.start))
@@ -28,14 +27,14 @@ export function Appointments() {
     setAppointments(list => list.map(x => (x.id === a.id ? { ...x, status: 'Cancelled' } : x)))
     log('APPOINTMENT_CANCELLED', `appointment/${a.id}`)
     setConfirmId('')
-    toast(`Cancelled your ${a.type.toLowerCase()} on ${fmtDay(a.start)}.`)
+    toast(`Cancelled ${self ? 'your' : `${data.patient.preferred}'s`} ${a.type.toLowerCase()} on ${fmtDay(a.start)}.`)
   }
 
   return (
     <>
       <PageHead
         title="Appointments"
-        lead="Book, review or cancel visits. Cancel at least 24 hours ahead to avoid a fee."
+        lead={`Book, review or cancel ${self ? 'your' : `${data.patient.preferred}'s`} visits. Cancel at least 24 hours ahead to avoid a fee.`}
         action={!booking && <button className="btn primary" onClick={() => setBooking(true)}>Book a visit</button>}
       />
       {booking && <BookForm onDone={() => setBooking(false)} taken={appointments.map(a => a.start)} />}
@@ -85,9 +84,10 @@ export function Appointments() {
 }
 
 export function BookForm({ onDone, taken, preset }: { onDone: () => void; taken: string[]; preset?: BookPreset }) {
-  const { setAppointments, log, toast } = usePortal()
-  const [providerId, setProviderId] = useState(preset?.providerId ?? 'okafor')
-  const [type, setType] = useState(preset?.type ?? visitTypes[preset?.providerId ?? 'okafor'][0])
+  const { setAppointments, log, toast, data } = usePortal()
+  const first = preset?.providerId ?? data.patient.pcpId
+  const [providerId, setProviderId] = useState(first)
+  const [type, setType] = useState(preset?.type ?? visitTypes[first][0])
   const [slot, setSlot] = useState('')
   const [mode, setMode] = useState<Appointment['mode']>('In person')
   const [reason, setReason] = useState(preset?.reason ?? '')
@@ -100,7 +100,7 @@ export function BookForm({ onDone, taken, preset }: { onDone: () => void; taken:
     const id = `a${Date.now()}`
     setAppointments(list => [...list, {
       id, providerId, type, start: slot, minutes: 30, mode, status: 'Upcoming',
-      location: mode === 'Video visit' ? 'Video link opens 15 minutes before' : 'Oakridge Family Medicine, suite 210',
+      location: mode === 'Video visit' ? 'Video link opens 15 minutes before' : providerId === 'shah' ? 'Oakridge Pediatrics, suite 120' : 'Oakridge Family Medicine, suite 210',
       note: cleanText(reason, 280) || undefined,
       resultIds: preset?.resultIds,
     }])
@@ -111,7 +111,7 @@ export function BookForm({ onDone, taken, preset }: { onDone: () => void; taken:
 
   return (
     <form className="card form" onSubmit={submit} noValidate>
-      <div className="card-head"><h2>{preset?.title ?? 'Book a visit'}</h2></div>
+      <div className="card-head"><h2>{preset?.title ?? 'Book a visit'}</h2><span className="muted small">For {data.patient.name}</span></div>
       <div className="fields">
         <label>Who would you like to see?
           <select value={providerId} onChange={e => { setProviderId(e.target.value); const next = visitTypes[e.target.value]; setType(t => (next.includes(t) ? t : next[0])); setSlot('') }}>

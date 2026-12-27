@@ -16,7 +16,7 @@ describe('portal smoke test', () => {
     document.body.appendChild(host)
     await act(async () => { createRoot(host).render(<App />) })
 
-    const start = [...host.querySelectorAll('button')].find(b => b.textContent?.includes('Continue as demo patient'))!
+    const start = [...host.querySelectorAll('button')].find(b => b.textContent?.includes('Continue as Jordan Rivera'))!
     await act(async () => { start.click() })
     const code = host.querySelector('.code-demo strong')!.textContent!
     const input = host.querySelector<HTMLInputElement>('#otp')!
@@ -25,8 +25,8 @@ describe('portal smoke test', () => {
       set.call(input, code)
       input.dispatchEvent(new Event('input', { bubbles: true }))
     })
-    await act(async () => { host.querySelector('form')!.requestSubmit(); await wait(500) })
-    await act(async () => { await wait(50) })
+    await act(async () => { host.querySelector('form')!.requestSubmit() })
+    for (let i = 0; i < 160 && !host.querySelector('.shell'); i++) await act(async () => { await wait(25) })
     expect(host.querySelector('.shell')).not.toBeNull()
 
     const seen: string[] = []

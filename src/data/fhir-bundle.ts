@@ -3,21 +3,22 @@
  * would get back from GET [base]/DiagnosticReport?patient=...&_include=DiagnosticReport:result
  * Every value, name and identifier here is made up.
  */
-import { LOINC, UCUM, V3_INTERP, type Bundle, type DiagnosticReport, type Observation } from '../fhir/types'
+import { LOINC, UCUM, V3_INTERP, type Bundle, type DiagnosticReport, type Observation, type Reference } from '../fhir/types'
 
-const patientRef = { reference: 'Patient/pt-demo-001', display: 'Jordan Rivera' }
-const lab = { reference: 'Organization/oakridge-lab', display: 'Oakridge Lab Services' }
-const okafor = { reference: 'Practitioner/okafor', display: 'Dr. Amara Okafor' }
+const patientRef = { reference: 'Patient/jordan', display: 'Jordan Rivera' }
+export const lab = { reference: 'Organization/oakridge-lab', display: 'Oakridge Lab Services' }
+export const okafor = { reference: 'Practitioner/okafor', display: 'Dr. Amara Okafor' }
 
-function obs(
-  id: string, loinc: string, display: string, date: string, value: number, unit: string,
-  range: { low?: number; high?: number }, interp?: 'H' | 'L' | 'N',
-): Observation {
-  return {
+/** Builds a final, LOINC-coded lab Observation for one patient. */
+export function makeObs(subject: Reference) {
+  return (
+    id: string, loinc: string, display: string, date: string, value: number, unit: string,
+    range: { low?: number; high?: number }, interp?: 'H' | 'L' | 'N',
+  ): Observation => ({
     resourceType: 'Observation', id, status: 'final',
     category: [{ coding: [{ system: 'http://terminology.hl7.org/CodeSystem/observation-category', code: 'laboratory', display: 'Laboratory' }] }],
     code: { coding: [{ system: LOINC, code: loinc, display }], text: display },
-    subject: patientRef,
+    subject,
     effectiveDateTime: `${date}T07:45:00-05:00`,
     issued: `${date}T15:10:00-05:00`,
     valueQuantity: { value, unit, system: UCUM, code: unit },
@@ -26,8 +27,16 @@ function obs(
       ...(range.low !== undefined && { low: { value: range.low, unit, system: UCUM, code: unit } }),
       ...(range.high !== undefined && { high: { value: range.high, unit, system: UCUM, code: unit } }),
     }],
-  }
+  })
 }
+
+export const bundleOf = (resources: (DiagnosticReport | Observation)[]): Bundle => ({
+  resourceType: 'Bundle',
+  type: 'searchset',
+  entry: resources.map(r => ({ fullUrl: `urn:demo:${r.resourceType}/${r.id}`, resource: r })),
+})
+
+const obs = makeObs(patientRef)
 
 const A1C = '4548-4'
 export const observations: Observation[] = [
@@ -77,8 +86,4 @@ export const reports: DiagnosticReport[] = [
   },
 ]
 
-export const resultsBundle: Bundle = {
-  resourceType: 'Bundle',
-  type: 'searchset',
-  entry: [...reports, ...observations].map(r => ({ fullUrl: `urn:demo:${r.resourceType}/${r.id}`, resource: r })),
-}
+export const resultsBundle: Bundle = bundleOf([...reports, ...observations])
