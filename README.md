@@ -39,7 +39,7 @@ npm run build    # static build in dist/, deployable to any static host
 | Caregiver with proxy access | Marcus Bell | His own, and his mother Evelyn's (full access granted by Evelyn, with an end date) |
 | Parent of three | Alicia Moreno | Her own, Sofia's (9) and Mateo's (6) in full, Lucas's (15) with limited access, and her niece's, who is also named Sofia Moreno (4), as legal guardian |
 
-Each record has a profile photo, the kind a clinic takes at the new-patient visit; the demo uses simple illustrations, never photos of real people. A record switcher in the top bar opens any record the account can see and lists each person with their photo, name, date of birth and relationship, so the two Sofia Morenos can't be confused. A banner under it always repeats the photo, name and date of birth of the open record, and says on what authority it's open. Every switch, and every page viewed afterwards, is written to the access log under the account holder's name with the patient's record named, for example `Patient/evelyn/results`. Lucas's record follows a typical teen privacy policy: a parent sees visits, bills and immunizations, while messages, results and medications stay between Lucas and the care team and show a plain explanation instead. Messages sent on someone else's record are signed "Marcus Bell for Evelyn". Results, follow-up booking and plain-language notes work on every record and name whose result it is ("Evelyn's result is 5.8 mIU/L…").
+Each record has a profile photo, the kind a clinic takes at the new-patient visit; in the demo each one is an AI-generated picture of a person who doesn't exist, and all eight come from one image that's easy to swap (see Changing the profile photos below). A record switcher in the top bar opens any record the account can see and lists each person with their photo, name, date of birth and relationship, so the two Sofia Morenos can't be confused. A banner under it always repeats the photo, name and date of birth of the open record, and says on what authority it's open. Every switch, and every page viewed afterwards, is written to the access log under the account holder's name with the patient's record named, for example `Patient/evelyn/results`. Lucas's record follows a typical teen privacy policy: a parent sees visits, bills and immunizations, while messages, results and medications stay between Lucas and the care team and show a plain explanation instead. Messages sent on someone else's record are signed "Marcus Bell for Evelyn". Results, follow-up booking and plain-language notes work on every record and name whose result it is ("Evelyn's result is 5.8 mIU/L…").
 
 ## Test results in plain language
 
@@ -48,6 +48,23 @@ Patients often see lab results before their doctor does, and most portals still 
 ## Accessibility
 
 The demo targets WCAG 2.1 AA. The test suite runs axe-core on every screen and the main form and error states, and checks colour contrast from the design tokens in both themes. Keyboard, focus, timing and reflow were checked by code review. It hasn't had an independent audit or screen-reader testing yet; `docs/ACCESSIBILITY.md` lists what was and wasn't checked.
+
+## Image credits
+
+The profile photos are AI-generated pictures of fictional people who don't exist; any resemblance to a real person is coincidental. The current set is one image, `public/faces/patients.jpg`, whose embedded metadata says it was made with Google AI.
+
+## Changing the profile photos
+
+All eight photos come from that one image, a sprite: a grid of 4 columns and 2 rows separated by thin white lines. The page shows each person's cell with CSS, centred on the face and zoomed out a little, so the image itself never needs cropping or resizing.
+
+To change the faces, replace `public/faces/patients.jpg` with a new image in the same layout and in this order:
+
+| | Column 1 | Column 2 | Column 3 | Column 4 |
+|---|---|---|---|---|
+| Top row | Jordan Rivera | Marcus Bell | Evelyn Bell | Alicia Moreno |
+| Bottom row | Sofia Moreno (9) | Mateo Moreno | Lucas Moreno | Sofia Moreno (4) |
+
+If the new image differs in size, grid, line width or backdrop colour, change the `sprite` settings at the top of `src/data/photos.ts`. That's the only place they're set: `width`, `height`, `columns`, `rows`, `gutter` (white line width), `inset`, `focusY` (how far down the cell the face sits), `zoom`, `feather` and `background` (the backdrop grey that fills the sides). A face that sits higher or lower than the rest can get its own `focusY` in the `photos` list below it. Run `npm test` afterwards: one test checks that every crop stays inside its own cell.
 
 ## About the live demo's security headers
 

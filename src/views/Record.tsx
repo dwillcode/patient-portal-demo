@@ -54,7 +54,7 @@ export function Record() {
         <Card title={self ? 'About you' : `About ${patient.preferred}`}>
           <figure className="id-photo">
             <Avatar recordId={patient.id} size={96} />
-            <figcaption className="small muted">Photo taken at the new-patient visit on {fmtDate(photos[patient.id]?.takenOn ?? patient.dob)}. It helps staff and family confirm they have the right person. This demo uses an illustration.</figcaption>
+            <figcaption className="small muted">Photo taken at the new-patient visit on {fmtDate(photos[patient.id]?.takenOn ?? patient.dob)}. It helps staff and family confirm they have the right person. In this demo it's an AI-generated picture of someone who doesn't exist.</figcaption>
           </figure>
           <dl className="facts">
             <div><dt>Name</dt><dd>{patient.name}</dd></div>

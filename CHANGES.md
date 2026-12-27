@@ -62,3 +62,12 @@ Results: `npm test` 36 passed (5 files); `npm run build` succeeded.
 - New same-name case: Alicia is also legal guardian of her niece, Sofia Moreno (4), so the switcher has to tell two Sofia Morenos apart.
 - Date of birth: shown in full in the switcher and banner, only to the signed-in account holder and only for records they can open, because name plus date of birth is how clinics tell patients apart. It stays masked on the health summary. Written up in SECURITY.md; new threat-model row for picking the wrong dependent.
 - Tests: same-name and keyboard tests in `personas.test.tsx`; axe runs on every screen of the new record too. `npm test` 54 passed (8 files); `npm run build` succeeded.
+
+# Changes on Dec 27, 2026 (sixth round): AI-generated profile photos from one sprite
+
+- The drawn portraits are replaced with eight AI-generated pictures of fictional people, matched to each person's age, including the children. (A Leonardo AI set was tried first and replaced before it went live.)
+- All eight come from one image, `public/faces/patients.jpg` (1024 by 1024, 4 by 2 grid). The page shows each cell with CSS background-position, centred on the face and zoomed out, with the sides faded into the backdrop grey, so the image can be swapped without re-cropping. The grid layout is set in one place, `sprite` in `src/data/photos.ts`, and the README explains how to replace the image.
+- The image is served from the site itself, which the Content Security Policy requires.
+- Accessibility: decorative and hidden from screen readers next to a name; on the health summary, an image with the text alternative "Photo of Sofia Moreno, taken at the new-patient visit on Nov 14, 2025. AI-generated picture of a fictional person."
+- New test checks that every crop stays inside its own cell. One existing test sometimes checked the access log before the entry's hash finished; it now waits for it.
+- `npm test` 56 passed (9 files).

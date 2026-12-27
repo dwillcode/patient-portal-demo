@@ -17,7 +17,7 @@ const realVsDemo = [
   ['Masking and reveal logging', 'Real', ''],
   ['Appointments, messages, refills', 'Working screens', 'No back end; resets when you sign out'],
   ['Caregiver and parent accounts with a record switcher', 'Working', 'Access rules live in the browser; a live portal enforces them on the server too'],
-  ['Profile photo from the new-patient visit', 'Working', 'Illustrations stand in for real photos'],
+  ['Profile photo from the new-patient visit', 'Working', 'AI-generated pictures of fictional people, shown from one swappable image'],
   ['Plain-language results on FHIR data', 'Real parser and explanations', 'Reads a synthetic FHIR R4 Bundle instead of a live server'],
   ['Follow-up tracking from a result', 'Working', '"Mark visit done" stands in for the clinic closing the visit'],
   ['Payments', 'Turned off', 'Would hand off to a PCI-compliant processor'],

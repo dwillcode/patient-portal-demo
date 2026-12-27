@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { act } from 'react'
-import { $, byText, click, go, mount, openRecord, signIn } from './test-helpers'
+import { $, byText, click, go, mount, openRecord, signIn, until } from './test-helpers'
 import { audit } from './security/audit'
 import { AuditLog } from './security/audit'
 
@@ -67,8 +67,10 @@ describe('caregiver with proxy access (Marcus for Evelyn)', () => {
     await click(form.querySelector('input[name="slot"]'))
     await click(byText('button', 'Book visit'))
     expect($().textContent).toContain('Booked for')
-    const views = audit.list().filter(e => e.actor === 'usr-marcus' && e.resource.startsWith('Patient/evelyn/'))
-    expect(views.some(e => e.action === 'APPOINTMENT_BOOKED')).toBe(true)
+    // The access log hashes each entry before storing it, so wait for it.
+    const booked = () => audit.list().some(e => e.actor === 'usr-marcus' && e.resource.startsWith('Patient/evelyn/') && e.action === 'APPOINTMENT_BOOKED')
+    await until(booked)
+    expect(booked()).toBe(true)
   })
 
   it("signs messages as Marcus on Evelyn's behalf, and keeps Marcus's own record separate", async () => {
@@ -143,13 +145,16 @@ describe('parent with several children (Alicia)', () => {
     expect(sofias).toHaveLength(2)
     expect(sofias[0].textContent).toContain('DOB Jun 3, 2017')
     expect(sofias[1].textContent).toContain('DOB Feb 10, 2022')
-    expect(sofias.every(o => o.querySelector('svg.avatar'))).toBe(true)
+    expect(sofias.every(o => o.querySelector('.avatar[aria-hidden="true"]'))).toBe(true)
+    const cells = sofias.map(o => o.querySelector('.avatar')!.getAttribute('data-cell'))
+    expect(cells[0]).not.toBe(cells[1])
     await click($().querySelector('.sw-option[data-record="sofia-c"]'))
     expect(whose()).toContain('DOB Feb 10, 2022')
     expect($().querySelector('.sw-toggle')?.textContent).toContain('DOB Feb 10, 2022')
     await go('record')
     const photo = $().querySelector('.id-photo [role="img"]')
-    expect(photo?.getAttribute('aria-label')).toBe('Photo of Sofia Moreno, taken at the new-patient visit on Nov 14, 2025. Illustrated stand-in for this demo.')
+    expect(photo?.getAttribute('aria-label')).toBe('Photo of Sofia Moreno, taken at the new-patient visit on Nov 14, 2025. AI-generated picture of a fictional person.')
+    expect((photo!.querySelector('.avatar-face') as HTMLElement).style.backgroundImage).toContain('faces/patients.jpg')
   })
 
   it('closes the switcher with Escape and returns focus to its button', async () => {
