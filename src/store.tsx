@@ -1,10 +1,10 @@
-import { createContext, useContext, useState, type ReactNode, type SetStateAction } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode, type SetStateAction } from 'react'
 import { canOpen, records, type Access, type Persona, type RecordData, type Section } from './data/households'
 import type { Appointment, Thread } from './data/patient'
 import { readBundle } from './fhir/results'
 import { audit, type AuditAction } from './security/audit'
 import { tr, type Who } from './i18n'
-import { applyPrefs, loadPrefs, savePrefs, type Prefs } from './prefs'
+import { applyPrefs, loadPrefs, osPrefersReducedMotion, savePrefs, type Prefs } from './prefs'
 
 type Toast = { id: number; text: string }
 type ByRecord<T> = Record<string, T>
@@ -86,3 +86,21 @@ export function usePortal(): Portal {
 }
 
 export type { Access }
+
+/**
+ * Whether charts may animate: only when neither the device (prefers-reduced-motion)
+ * nor the portal's own Reduce motion setting asks for less motion. Follows
+ * either one changing while the page is open.
+ */
+export function useMotionOK(): boolean {
+  const { prefs } = usePortal()
+  const [osReduce, setOsReduce] = useState(osPrefersReducedMotion)
+  useEffect(() => {
+    let mq: MediaQueryList
+    try { mq = matchMedia('(prefers-reduced-motion: reduce)') } catch { return }
+    const on = () => setOsReduce(mq.matches)
+    mq.addEventListener?.('change', on)
+    return () => mq.removeEventListener?.('change', on)
+  }, [])
+  return !prefs.reduceMotion && !osReduce
+}

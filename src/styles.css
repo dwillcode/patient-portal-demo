@@ -396,3 +396,18 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .btn.sm{min-height:max(36px,1.9em)}
 :root[data-text-scale="1.5"] .topbar,:root[data-text-scale="1.75"] .topbar,:root[data-text-scale="2"] .topbar{position:static}
 .hc .topbar{background:var(--bg);backdrop-filter:none}
+
+/* ---------- Chart animation ----------
+   Only when the .animate class is set, which the code does only if neither the
+   device nor the portal's Reduce motion setting asks for less motion. Short (under
+   a second), one pass, no flashing. Without .animate the final chart shows at once. */
+@keyframes chart-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes chart-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes range-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes range-slide{from{left:0;opacity:0}}
+.trend.animate .line{stroke-dasharray:1;stroke-dashoffset:0;animation:chart-draw .8s ease-out both}
+.trend.animate .goal{animation:chart-in .4s ease-out both}
+.trend.animate .pt{animation:chart-in .35s ease-out both;animation-delay:calc(.15s + var(--i,0) * .12s);transform-box:fill-box;transform-origin:center}
+.range.animate .range-ok{transform-origin:left center;animation:range-grow .5s ease-out both}
+.range.animate .range-pt{animation:range-slide .7s ease-out .1s both}
+@media(prefers-reduced-motion:reduce){.trend.animate *,.range.animate *{animation:none!important}}

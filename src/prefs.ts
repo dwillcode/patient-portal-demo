@@ -52,3 +52,8 @@ export function applyPrefs(p: Prefs) {
   root.classList.toggle('reduce-motion', p.reduceMotion)
   root.classList.toggle('big-targets', p.bigTargets)
 }
+
+/** True when the device asks for less motion (prefers-reduced-motion), kept live. */
+export function osPrefersReducedMotion(): boolean {
+  try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false }
+}

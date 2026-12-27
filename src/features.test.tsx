@@ -256,3 +256,64 @@ describe('accessible names and roles', () => {
     await act(async () => {})
   })
 })
+
+describe('chart animation', () => {
+  const trend = () => $().querySelector<HTMLElement>('.trend')!
+
+  it('animates charts by default, with the full data in the label from the start', async () => {
+    await mount()
+    await signIn('single')
+    await go('results')
+    expect(trend().classList.contains('animate')).toBe(true)
+    expect($().querySelector('.range')!.classList.contains('animate')).toBe(true)
+    const label = trend().querySelector('svg')!.getAttribute('aria-label')!
+    expect(label).toMatch(/Hemoglobin A1c, %: .*6\.6$/)
+    expect(trend().querySelector('path.line')!.getAttribute('pathLength')).toBe('1')
+  })
+
+  it("shows the final chart at once when the portal's Reduce motion setting is on", async () => {
+    await mount()
+    await signIn('single')
+    await go('results')
+    const before = trend().querySelector('svg')!.getAttribute('aria-label')
+    await go('settings')
+    if (!html().classList.contains('reduce-motion')) await click($().querySelector('input[name="reduceMotion"]'))
+    await go('results')
+    expect(trend().classList.contains('animate')).toBe(false)
+    expect($().querySelector('.range.animate')).toBeNull()
+    expect(trend().querySelector('svg')!.getAttribute('aria-label')).toBe(before)
+    await go('home')
+    expect($().querySelector('.hero .trend.animate')).toBeNull()
+  })
+
+  it('stays still when the device asks for less motion, even with the portal setting off', async () => {
+    const original = window.matchMedia
+    window.matchMedia = ((q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} })) as any
+    try {
+      await mount()
+      await signIn('single')
+      await go('settings')
+      const sw = $().querySelector<HTMLInputElement>('input[name="reduceMotion"]')!
+      expect(sw.checked).toBe(true) // follows the device by default
+      await click(sw)
+      expect(sw.checked).toBe(false)
+      await go('results')
+      expect(trend().classList.contains('animate')).toBe(false)
+    } finally {
+      window.matchMedia = original
+    }
+  })
+
+  it('keeps every chart animation short, one pass, behind .animate and a reduced-motion guard', async () => {
+    const { readFileSync } = await import('node:fs')
+    const css = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8')
+    const rules = [...css.matchAll(/([^{}]+)\{[^{}]*animation:([^;}]+)/g)].filter(m => /chart|range-/.test(m[2]))
+    expect(rules.length).toBeGreaterThan(3)
+    for (const [, sel, anim] of rules) {
+      expect(sel, sel).toContain('.animate')
+      expect(anim).not.toMatch(/infinite/)
+      for (const d of anim.match(/([\d.]+)s/g) ?? []) expect(parseFloat(d)).toBeLessThan(1)
+    }
+    expect(css).toMatch(/@media\(prefers-reduced-motion:reduce\)\{\.trend\.animate \*,\.range\.animate \*\{animation:none!important\}\}/)
+  })
+})

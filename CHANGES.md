@@ -85,3 +85,10 @@ Results: `npm test` 36 passed (5 files); `npm run build` succeeded.
 - **Family view** on the account holder's Home: "Just me" or "Everyone in my care", a card per record built only from what the access allows (Lucas's private items show as private), logged per record, remembered for the session.
 - **Screen readers:** a manual test script for NVDA and VoiceOver in `docs/SCREEN-READER-TESTS.md`, and tests for names, roles and states. Real screen reader testing is still to do.
 - Tests: 77 passed (11 files), including axe on every screen of every account in Spanish.
+
+# Changes on Dec 27, 2026 (eighth round): animated charts that respect motion settings
+
+- The A1c trend (Home and Test results) draws its line, then fades in each point; each result's range bar grows and its marker slides into place. One pass, under a second each, no flashing (WCAG 2.3.1).
+- Charts animate only when both the device's prefers-reduced-motion setting and the portal's Reduce motion switch allow it, and follow either one changing while the page is open. Otherwise the finished chart shows at once. A CSS media query guards it a second time.
+- The chart's text alternative holds all its values from the first render, so screen readers don't wait.
+- Tests for both modes and for the CSS limits. `npm test` 81 passed (11 files).

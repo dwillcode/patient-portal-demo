@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { trendFor, rangeText, type LabResult } from '../fhir/results'
 import { explain, explainEasy, testName } from '../fhir/explain'
 import { followUpFor, isOpen, trackerStep, type FollowUp } from '../fhir/followup'
-import { usePortal } from '../store'
+import { useMotionOK, usePortal } from '../store'
 import { Badge, Card, PageHead, ReadAloud } from '../components/ui'
 import { useT } from '../i18n'
 import { BookForm, type BookPreset } from './Appointments'
@@ -13,6 +13,7 @@ import { localeTag } from '../i18n'
 export function Trend({ points, goal, label }: { points: { date: string; value: number }[]; goal?: number; label: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const { t } = useT()
+  const animate = useMotionOK()
   const [w, setW] = useState(320)
   useEffect(() => {
     const el = ref.current
@@ -29,7 +30,8 @@ export function Trend({ points, goal, label }: { points: { date: string; value: 
   const d = points.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p.value)}`).join('')
   const month = (s: string) => new Date(`${s}-01T00:00`).toLocaleDateString(localeTag(), { month: 'short', year: '2-digit' })
   return (
-    <div ref={ref} className="trend">
+    // The chart's full data is in its aria-label from the first render; the animation is visual only.
+    <div ref={ref} className={cx('trend', animate && 'animate')} data-animate={animate}>
       <svg width={w} height={h} role="img" aria-label={`${label}: ${points.map(p => `${month(p.date)} ${num(p.value)}`).join(', ')}`}>
         {goal !== undefined && (
           <g className="goal">
@@ -37,9 +39,9 @@ export function Trend({ points, goal, label }: { points: { date: string; value: 
             <text x={w - pad.r} y={y(goal) - 6} textAnchor="end">{t.results.goal(goal)}</text>
           </g>
         )}
-        <path d={d} className="line" />
+        <path d={d} className="line" pathLength={1} />
         {points.map((p, i) => (
-          <g key={p.date}>
+          <g key={p.date} className="pt" style={{ '--i': i } as CSSProperties}>
             <circle cx={x(i)} cy={y(p.value)} r={i === points.length - 1 ? 6 : 4} className={cx('dot', i === points.length - 1 && 'last')} />
             <text x={x(i)} y={y(p.value) - 11} textAnchor="middle" className="val">{num(p.value)}</text>
             <text x={x(i)} y={h - 8} textAnchor="middle" className="axis">{month(p.date)}</text>
@@ -53,13 +55,14 @@ export function Trend({ points, goal, label }: { points: { date: string; value: 
 export const A1C_LOINC = '4548-4'
 
 function RangeBar({ r }: { r: LabResult }) {
+  const animate = useMotionOK()
   const lo = r.low ?? 0
   const hi = r.high ?? Math.max(lo * 2, r.value * 1.2)
   const span = hi - lo || hi || 1
   const min = Math.max(0, lo - span * 0.5), max = hi + span * 0.5
   const pct = (v: number) => `${Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100))}%`
   return (
-    <div className="range" aria-hidden="true">
+    <div className={cx('range', animate && 'animate')} aria-hidden="true" data-animate={animate}>
       <span className="range-ok" style={{ left: pct(lo), width: `calc(${pct(hi)} - ${pct(lo)})` }} />
       <span className={cx('range-pt', r.flag !== 'normal' && 'off')} style={{ left: pct(r.value) }} />
     </div>
