@@ -20,7 +20,7 @@ export function Billing() {
       {access.relation === 'parent' && <p className="note">{x.parent(patient.preferred, persona.user.name)}</p>}
       {access.relation === 'caregiver' && <p className="note">{x.caregiver(patient.name, patient.preferred)}</p>}
       <div className="grid2">
-        <Card className="balance">
+        <Card className={due > 0 ? 'balance due' : 'balance'}>
           <span className="tile-k">{access.relation === 'caregiver' ? x.owes(patient.preferred) : x.youOwe}</span>
           <strong className="big">{money(due)}</strong>
           <p className="muted">{dueOn ? x.dueOn(fmtDate(dueOn.date)) : x.nothingDue}</p>
