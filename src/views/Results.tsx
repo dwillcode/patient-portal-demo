@@ -3,6 +3,7 @@ import { trendFor, rangeText, type LabResult } from '../fhir/results'
 import { explain, explainEasy, testName } from '../fhir/explain'
 import { followUpFor, isOpen, trackerStep, type FollowUp } from '../fhir/followup'
 import { useMotionOK, usePortal } from '../store'
+import { routeItem, useFocusItem } from '../nav'
 import { Badge, Card, PageHead, ReadAloud } from '../components/ui'
 import { useT } from '../i18n'
 import { BookForm, type BookPreset } from './Appointments'
@@ -136,7 +137,7 @@ function ResultItem({ r }: { r: LabResult }) {
   return (
     <li className="result">
       <div className="result-top">
-        <div><h3>{name}</h3><span className="muted small"> · {fmtDate(r.date)}</span></div>
+        <div><h3 data-item={r.id} tabIndex={-1}>{name}</h3><span className="muted small"> · {fmtDate(r.date)}</span></div>
         <div className="result-val"><strong>{num(r.value)}</strong> <span className="muted">{r.unit}</span> <FlagBadge r={r} /></div>
       </div>
       <RangeBar r={r} />
@@ -171,7 +172,16 @@ export function Results() {
   const x = t.results
   const { reports, observations } = results
   const a1cTrend = trendFor(observations, A1C_LOINC)
-  const [open, setOpen] = useState(reports[0]?.id ?? '')
+  // #results/<report> or #results/<result> opens that report and puts focus on it.
+  const [linked] = useState(() => {
+    const id = routeItem()
+    if (!id) return { report: '', item: '' }
+    const rep = reports.find(r => r.id === id) ?? reports.find(r => r.results.some(x => x.id === id))
+    return rep ? { report: rep.id, item: id } : { report: '', item: '' }
+  })
+  const [open, setOpen] = useState(linked.report || (reports[0]?.id ?? ''))
+  useEffect(() => { if (linked.report) log('VIEW', `DiagnosticReport/${linked.report}`) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useFocusItem(linked.item, !!linked.item)
   const tracked = reports.flatMap(rep => rep.results.map(r => ({ r, f: followUpFor(r.id, r.flag, appointments) })))
     .filter(y => y.f.kind !== 'not-needed')
   const openCount = tracked.filter(y => isOpen(y.f)).length
@@ -226,7 +236,7 @@ export function Results() {
         const isOpenPanel = open === rep.id
         return (
           <section key={rep.id} className="card panel">
-            <h2 className="panel-h"><button className="panel-head" aria-expanded={isOpenPanel} aria-controls={`panel-${rep.id}`} onClick={() => toggle(rep.id)}>
+            <h2 className="panel-h"><button data-item={rep.id} className="panel-head" aria-expanded={isOpenPanel} aria-controls={`panel-${rep.id}`} onClick={() => toggle(rep.id)}>
               <span>
                 <strong>{td(rep.name)}</strong><span className="muted"> · {fmtDate(rep.date)}</span><br />
                 <span className="small muted">{rep.reviewedBy ? x.reviewedBy(rep.reviewedBy) : x.notReviewed(who)}</span>

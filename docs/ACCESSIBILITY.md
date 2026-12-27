@@ -27,6 +27,7 @@
 | Visual alerts | Nothing in the portal uses sound. New messages show as counts in the navigation and the tab title; the timeout warning is a dialog with a glowing border and also changes the tab title | `App.tsx` |
 | Deaf and hard-of-hearing patients | Booking asks about a sign language or spoken-language interpreter, live captions for video visits, and text-only contact, and the visit shows what was asked for. Every clinic phone number has a text number, relay (711) and secure messaging beside it | `views/Appointments.tsx`, `components/ui.tsx` |
 | Reading support | Each result note can be read aloud with the browser's built-in voice in the page's language, and an easy-read version gives three short sentences per result | `components/ui.tsx`, `fhir/explain.ts` |
+| Home tiles and deep links (2.4.3, 2.4.4, 2.5.3, 4.1.2) | Each Home tile and family-view row is one link with nothing interactive inside it, and shows its action ("Read message", "View result", "Book a visit"). Its accessible name starts with that action, then the person's name, then every word shown on it, so speech-input users can say what they see. A tile about one item links straight to it (`#messages/t1`, `#results/<report>`), and on arrival focus moves to that item's heading rather than the top of the page; a missing item falls back to the page title. Photos on tiles are decorative because the name is in the link text. Tests check the names, the focus and axe on the linked pages in English and Spanish | `components/Tile.tsx`, `nav.ts`, `deeplinks.test.tsx` |
 
 ## Known gaps
 

@@ -115,7 +115,14 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;font-size:0.8
 
 .tile{display:grid;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;color:var(--ink);text-decoration:none;transition:border-color .15s}
 .tile:hover{border-color:var(--teal)}
-.tile strong{font-size:1.25rem}.tile span:last-child{color:var(--muted);font-size:0.875rem}
+.tile strong{font-size:1.25rem}.tile .tile-d{color:var(--muted);font-size:0.875rem}
+.tile{grid-template-rows:auto auto 1fr auto}
+.tile-top{display:flex;align-items:center;gap:10px}
+/* The action label: what tapping the tile does. Underlined so it reads as a link without colour alone (1.4.1). */
+.tile-cta,.fam-cta{color:var(--teal);font-weight:700;font-size:0.9375rem;text-decoration:underline;text-underline-offset:3px;align-self:end;margin-top:6px}
+.tile-cta::after,.fam-cta::after{content:" \203A";text-decoration:none;display:inline-block;margin-inline-start:4px}
+.tile:hover .tile-cta,.fam-row.link:hover .fam-cta{text-decoration-thickness:2px}
+.tile:focus-visible,.fam-row.link:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .tile-k{font-size:0.8125rem;font-weight:600;color:var(--muted);margin:0}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -368,7 +375,7 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .big-targets .link-btn{min-height:48px;padding-inline:12px}
 .big-targets .seg-opt span{min-height:52px}
 .big-targets .checkline{min-height:52px}.big-targets .checkline input{width:28px;height:28px}
-.big-targets .content a:not(.btn):not(.tile){display:inline-block;min-height:44px;padding-block:10px}
+.big-targets .content a:not(.btn):not(.tile):not(.fam-row){display:inline-block;min-height:44px;padding-block:10px}
 .big-targets .sw-option{min-height:84px}
 
 /* High contrast: near-black on white (or the reverse), darker lines, underlined links, thicker focus. */
@@ -377,7 +384,7 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
   --ink:light-dark(#000000,#ffffff);--muted:light-dark(#1f1f1f,#e6e6e6);--line:light-dark(#000000,#ffffff);
   --field:light-dark(#000000,#ffffff);--teal:light-dark(#00494b,#7fe3e0);--on-teal:light-dark(#ffffff,#000000);
   --info:light-dark(#00405a,#a6e1f7);--warn:light-dark(#5c3500,#ffd38a);--good:light-dark(#0b4a26,#9df0bd);--bad:light-dark(#7a120d,#ffb3ab)}
-.hc a:not(.btn):not(.tile):not(.nav-item):not(.skip){text-decoration:underline;text-underline-offset:3px}
+.hc a:not(.btn):not(.tile):not(.fam-row):not(.nav-item):not(.skip){text-decoration:underline;text-underline-offset:3px}
 .hc :focus-visible{outline-width:4px;outline-color:var(--ink)}
 .hc .card,.hc .tile,.hc .badge,.hc .btn.ghost{border-width:2px;border-color:var(--line)}
 
@@ -387,8 +394,15 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .family-grid{list-style:none;margin:12px 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,18.75rem),1fr))}
 .family-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px;align-content:start}
 .family-who{display:flex;gap:12px;align-items:center}.family-who h3{margin:0}.family-who p{margin:2px 0 4px}
-.family-facts{display:grid;gap:4px;margin:0}.family-facts div{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:12px;border-bottom:1px solid var(--line);padding:4px 0}
-.family-facts dt{color:var(--muted);font-size:0.875rem}.family-facts dd{margin:0 0 0 auto;text-align:end;font-weight:600;font-size:0.875rem}
+.family-facts{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.fam-row{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:0;border-bottom:1px solid var(--line);padding:6px 4px;color:var(--ink);text-decoration:none;border-radius:6px}
+.fam-row.link{min-height:44px}.fam-row.link:hover{background:var(--soft)}
+.fam-k{color:var(--muted);font-size:0.875rem}.fam-v{text-align:end;font-weight:600;font-size:0.875rem}
+.fam-row .fam-cta{grid-column:1 / -1;justify-self:end;margin-top:0;font-size:0.8125rem}
+/* A deep-linked item is marked with a steady border, no animation. */
+.is-target{border-color:var(--teal)!important;box-shadow:inset 4px 0 0 var(--teal)}
+tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
+[data-item]:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .family-card .btn{justify-self:start}
 
 /* Large text: buttons grow with their label, and the top bar stops sticking so it can't cover the page. */

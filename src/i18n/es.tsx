@@ -71,7 +71,14 @@ const es: Dict = {
     noneYet: 'Todavía no hay', showHere: 'Los resultados aparecen aquí cuando se publican',
     balance: 'Saldo', visitOn: (w, date) => `${the(w, 'cita', true)} del ${date}`, nothingDue: 'Nada pendiente',
     careReminders: 'Recordatorios de atención', nothingDueNow: 'No hay nada pendiente por ahora.', beforeNext: 'Antes de la próxima cita',
-    a1c: 'Hemoglobina A1c, %',
+    a1c: 'Hemoglobina A1c, %', bookForGaps: 'Pedir una cita para esto',
+  },
+  cta: {
+    viewVisit: 'Ver cita', bookVisit: 'Pedir una cita',
+    readMessage: 'Leer mensaje', viewMessages: 'Ver mensajes', sendMessage: 'Enviar un mensaje',
+    viewResult: 'Ver resultado', viewResults: 'Ver resultados',
+    viewBill: 'Ver factura', viewBilling: 'Ver facturación',
+    requestRenewal: 'Pedir renovación', viewMeds: 'Ver medicamentos', viewReminders: 'Ver recordatorios',
   },
   results: {
     title: 'Resultados de pruebas',

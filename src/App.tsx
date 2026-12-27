@@ -22,6 +22,7 @@ import { About } from './views/About'
 import { cx, fmtDate } from './lib'
 import { Avatar } from './components/Avatar'
 import { ClinicContact } from './components/ui'
+import { parseHash } from './nav'
 
 /** `label` is the English name, kept for tests and as a fallback; the UI reads the active language. */
 export const routes = [
@@ -39,7 +40,7 @@ export const routes = [
 
 export type RouteId = (typeof routes)[number]['id']
 const isRoute = (h: string): h is RouteId => routes.some(r => r.id === h)
-const readHash = (): RouteId => { const h = location.hash.slice(1); return isRoute(h) ? h : 'home' }
+const readHash = (): RouteId => { const h = parseHash().route; return isRoute(h) ? h : 'home' }
 
 export function go(id: RouteId) { location.hash = id }
 
@@ -164,9 +165,10 @@ function useNavCollapsed() {
 }
 
 function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void }) {
-  const { log, toasts, toast, timeoutMin, unreadBy, recordId, persona, canSee } = usePortal()
+  const { log, toasts, toast, timeoutMin, unreadBy, recordId, persona, canSee, switchRecord } = usePortal()
   const { t, lang } = useT()
   const [route, setRoute] = useState<RouteId>(readHash)
+  const [loc, setLoc] = useState(parseHash)
   const [menuOpen, setMenuOpen] = useState(false)
   const [collapsed, toggleCollapsed] = useNavCollapsed()
   const modalRef = useRef<HTMLDivElement>(null)
@@ -174,17 +176,24 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
   const totalUnread = Object.values(unreadBy).reduce((a, b) => a + b, 0)
 
   useEffect(() => {
-    const on = () => setRoute(readHash())
+    const on = () => { setRoute(readHash()); setLoc(parseHash()) }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
 
+  // A link with ?for= opens another record first; switchRecord ignores any record this account can't open.
+  const pending = !!loc.forRec && loc.forRec !== recordId && persona.access.some(a => a.recordId === loc.forRec)
+  useEffect(() => { if (pending) switchRecord(loc.forRec) }, [pending, loc.forRec]) // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
+    if (pending) return
     if (canSee(route)) log('VIEW', route)
     setMenuOpen(false)
+    // A deep link puts focus on its item (the page does that); otherwise focus goes to the page title.
+    if (loc.item && document.querySelector(`[data-item="${loc.item}"]`)) return
     document.getElementById('page-title')?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
-  }, [route, recordId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [route, recordId, loc.item, pending]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const idle = useIdleTimeout({
     timeoutMs: timeoutMin * 60_000, warnMs: 30_000, enabled: true,
@@ -255,7 +264,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
           <button className="btn ghost sm" onClick={() => onSignOut('user')}>{t.shell.signOut}</button>
         </header>
         <WhoseRecord />
-        <main id="main" className="content" key={recordId}>{canSee(route) ? <View /> : <Restricted label={label} />}</main>
+        <main id="main" className="content" key={recordId}>{pending ? null : canSee(route) ? <View key={loc.item} /> : <Restricted label={label} />}</main>
       </div>
 
       {idle.warning && (

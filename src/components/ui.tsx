@@ -17,10 +17,11 @@ export function PageHead({ title, lead, action }: { title: string; lead?: ReactN
   )
 }
 
-export function Card({ title, children, className, aside }: { title?: ReactNode; children: ReactNode; className?: string; aside?: ReactNode }) {
+/** `item` marks the card as a deep-link target: its heading takes focus when a link points at it. */
+export function Card({ title, children, className, aside, item }: { title?: ReactNode; children: ReactNode; className?: string; aside?: ReactNode; item?: string }) {
   return (
-    <section className={cx('card', className)}>
-      {title && <div className="card-head"><h2>{title}</h2>{aside}</div>}
+    <section className={cx('card', className, item && 'is-target')}>
+      {title && <div className="card-head"><h2 data-item={item} tabIndex={item ? -1 : undefined}>{title}</h2>{aside}</div>}
       {children}
     </section>
   )

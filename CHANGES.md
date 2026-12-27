@@ -92,3 +92,11 @@ Results: `npm test` 36 passed (5 files); `npm run build` succeeded.
 - Charts animate only when both the device's prefers-reduced-motion setting and the portal's Reduce motion switch allow it, and follow either one changing while the page is open. Otherwise the finished chart shows at once. A CSS media query guards it a second time.
 - The chart's text alternative holds all its values from the first render, so screen readers don't wait.
 - Tests for both modes and for the CSS limits. `npm test` 81 passed (11 files).
+
+# Changes on Dec 27, 2026 (ninth round): Home tiles that say what they do
+
+- Every Home tile and family-view row shows its action, such as "Read message", "View result", "View visit", "Book a visit", "View bill" or "Request renewal", in English and Spanish.
+- A tile about one item links straight to it: one unread message opens that conversation, one new report opens that report, one bill or medicine goes to that row. Hero buttons now point at their item too.
+- Links are real addresses (`#messages/t1`, `#results/<report>?for=evelyn`), so Back and bookmarks work. Focus lands on the item. A `?for=` link opens that person's record first, only if the account can see it.
+- On accounts with more than one person, each tile shows the patient's photo, and its spoken name includes their name. Family cards already show the photo; their rows are now links, except a teen's private sections.
+- Each tile is one link with nothing inside it. `npm test` 90 passed (12 files).

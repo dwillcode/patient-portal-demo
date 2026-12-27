@@ -3,12 +3,16 @@ import { usePortal } from '../store'
 import { useT } from '../i18n'
 import { Badge, Card, PageHead } from '../components/ui'
 import { fmtDate } from '../lib'
+import { useState } from 'react'
+import { routeItem, useFocusItem } from '../nav'
 
 export function Medications() {
   const { refills, setRefills, log, toast, data, who } = usePortal()
   const { t, td } = useT()
   const x = t.meds
   const medications = data.medications
+  const [linked] = useState(() => { const id = routeItem(); return medications.some(m => m.id === id) ? id : '' })
+  useFocusItem(linked, !!linked)
   const request = (m: Medication) => {
     setRefills(r => ({ ...r, [m.id]: new Date().toISOString() }))
     log('REFILL_REQUESTED', `medication/${m.id}`)
@@ -20,9 +24,9 @@ export function Medications() {
       {medications.length === 0 && <Card><p className="empty">{x.none}</p></Card>}
       <div className="meds">
         {medications.map(m => (
-          <Card key={m.id} className="med">
+          <Card key={m.id} className={m.id === linked ? 'med is-target' : 'med'}>
             <div className="med-top">
-              <div><h2>{td(m.name)}</h2><span className="muted">{td(m.dose)} · {x.forCondition(td(m.forCondition))}</span></div>
+              <div><h2 data-item={m.id} tabIndex={-1}>{td(m.name)}</h2><span className="muted">{td(m.dose)} · {x.forCondition(td(m.forCondition))}</span></div>
               {m.refillsLeft > 0 ? <Badge tone="good">{x.refillsLeft(m.refillsLeft)}</Badge> : <Badge tone="warn">{x.needsRenewal}</Badge>}
             </div>
             <p className="directions">{td(m.directions)}</p>

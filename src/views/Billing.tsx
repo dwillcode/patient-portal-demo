@@ -2,6 +2,8 @@ import { Badge, Card, Masked, PageHead } from '../components/ui'
 import { fmtDate, money } from '../lib'
 import { usePortal } from '../store'
 import { useT } from '../i18n'
+import { useState } from 'react'
+import { routeItem, useFocusItem } from '../nav'
 
 export function Billing() {
   const { data, access, persona, who } = usePortal()
@@ -10,6 +12,8 @@ export function Billing() {
   const { patient, statements } = data
   const dueOn = statements.find(s => s.status === 'Due')
   const due = statements.filter(s => s.status === 'Due').reduce((n, s) => n + s.youOwe, 0)
+  const [linked] = useState(() => { const id = routeItem(); return statements.some(s => s.id === id) ? id : '' })
+  useFocusItem(linked, !!linked)
   return (
     <>
       <PageHead title={x.title} lead={x.lead(who)} />
@@ -35,8 +39,8 @@ export function Billing() {
           <thead><tr>{x.cols.map(c => <th key={c}>{c}</th>)}</tr></thead>
           <tbody>
             {statements.map(s => (
-              <tr key={s.id}>
-                <td><strong>{td(s.service)}</strong><br /><span className="muted">{fmtDate(s.date)}</span></td>
+              <tr key={s.id} className={s.id === linked ? 'is-target' : undefined}>
+                <td><strong data-item={s.id} tabIndex={-1}>{td(s.service)}</strong><br /><span className="muted">{fmtDate(s.date)}</span></td>
                 <td>{money(s.charged)}</td>
                 <td>{money(s.insurancePaid)}</td>
                 <td>{money(s.adjustments)}</td>

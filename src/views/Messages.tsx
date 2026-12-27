@@ -6,6 +6,7 @@ import { cx, fmtDateTime, nowStamp } from '../lib'
 import { checkAttachment, cleanText, MAX_MESSAGE_LENGTH, validateMessage } from '../security/sanitize'
 import { loadDraft, saveDraft } from '../security/vault'
 import { td, useT } from '../i18n'
+import { routeItem, useFocusItem } from '../nav'
 import type { FieldError } from '../security/sanitize'
 
 const providerName = (id: string) => td(providers.find(p => p.id === id)?.name ?? id)
@@ -22,9 +23,18 @@ export function Messages() {
   const { t, lang } = useT()
   const x = t.msgs
   const name = useSender()
-  const [openId, setOpenId] = useState<string>('')
-  const [composing, setComposing] = useState(false)
+  // A deep link (#messages/<id>) opens that conversation; #messages/new opens a new message.
+  const [linked] = useState(() => { const id = routeItem(); return threads.some(th => th.id === id) ? id : '' })
+  const [openId, setOpenId] = useState<string>(linked)
+  const [startNew] = useState(() => routeItem() === 'new')
+  const [composing, setComposing] = useState(startNew)
   const thread = threads.find(t => t.id === openId)
+  useEffect(() => {
+    if (!linked) return
+    setThreads(ts => ts.map(th => (th.id === linked ? { ...th, unread: false } : th)))
+    log('VIEW', `message-thread/${linked}`)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useFocusItem(linked || (startNew ? 'new' : ''), !!linked || startNew)
 
   const open = (id: string) => {
     setComposing(false)
@@ -56,7 +66,7 @@ export function Messages() {
         </Card>
         <div className="reader">
           {composing ? <Compose onSent={id => { setComposing(false); setOpenId(id) }} /> : thread ? (
-            <Card title={thread.subject}>
+            <Card title={thread.subject} item={thread.id}>
               <ol className="convo">
                 {thread.messages.map(m => (
                   <li key={m.id} className={cx('bubble', m.from === 'patient' && 'mine')}>
@@ -157,7 +167,7 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
 
   return (
     <form className="card form" onSubmit={send} noValidate>
-      <div className="card-head"><h2>{x.new}</h2></div>
+      <div className="card-head"><h2 data-item="new" tabIndex={-1}>{x.new}</h2></div>
       {errors.length > 0 && (
         <div className="error-box" role="alert"><strong>{x.fix}</strong><ul>{errors.map(e => <li key={e.text}>{e.text}</li>)}</ul></div>
       )}

@@ -7,9 +7,12 @@ import { Badge, Card, ClinicContact } from '../components/ui'
 import { fmtDate, fmtDay, fmtTime, money } from '../lib'
 import { A1C_LOINC, Trend } from './Results'
 import { FamilySnapshot, FamilyToggle, useFamilyMode } from '../components/FamilySnapshot'
+import { Tile } from '../components/Tile'
+import { link } from '../nav'
+import { useEffect } from 'react'
 
 export function Home() {
-  const { appointments, threads, data, results, persona, self, who, canSee } = usePortal()
+  const { appointments, threads, data, results, persona, self, who, canSee, recordId } = usePortal()
   const { t, td } = useT()
   const h = t.home
   const next = appointments.filter(a => a.status === 'Upcoming').sort((a, b) => a.start.localeCompare(b.start))[0]
@@ -23,6 +26,20 @@ export function Home() {
   const newCount = newest ? results.reports.filter(r => r.date === newest.date).length : 0
   const [mode, setMode] = useFamilyMode()
   const family = self && persona.access.length > 1
+  const c = t.cta
+  const dueBills = data.statements.filter(s => s.status === 'Due')
+  // On an account with more than one person, each tile shows whose record it's about.
+  const multi = persona.access.length > 1
+  const pic = multi ? { recordId, person: data.patient.name } : {}
+
+  // Pin the family view to the account holder's own record in history, so Back from a
+  // linked item on another record returns here, to the same view.
+  const showFamily = family && mode === 'all'
+  useEffect(() => {
+    if (showFamily && !location.hash.includes('for=')) {
+      try { history.replaceState(null, '', location.pathname + location.search + link('home', '', recordId)) } catch { /* ignore */ }
+    }
+  }, [showFamily, recordId])
 
   return (
     <>
@@ -33,7 +50,7 @@ export function Home() {
           <p className="lead">{td(hl.lead)}</p>
           <div className="row">
             <a className="btn primary" href={hl.href}>{td(hl.cta)}</a>
-            {canSee('results') && hl.href !== '#results' && <a className="btn ghost light" href="#results">{h.seeAllResults}</a>}
+            {canSee('results') && !hl.href.startsWith('#results') && <a className="btn ghost light" href="#results">{h.seeAllResults}</a>}
           </div>
         </div>
         {trend.length > 1 ? (
@@ -49,30 +66,29 @@ export function Home() {
       {family && <FamilyToggle mode={mode} onChange={setMode} />}
       {family && mode === 'all' ? <FamilySnapshot /> : <>
       <div className="grid4">
-        <a className="tile" href="#appointments">
-          <span className="tile-k">{h.nextVisit}</span>
-          {next ? <><strong>{fmtDay(next.start)}</strong><span>{fmtTime(next.start)} · {h.withDoc(td(next.type), doc(next.providerId))}</span></> : <strong>{h.nothingBooked}</strong>}
-        </a>
+        <Tile {...pic} href={next ? link('appointments', next.id) : link('appointments', 'new')} label={h.nextVisit}
+          main={next ? fmtDay(next.start) : h.nothingBooked}
+          detail={next ? `${fmtTime(next.start)} · ${h.withDoc(td(next.type), doc(next.providerId))}` : undefined}
+          cta={next ? c.viewVisit : c.bookVisit} />
         {canSee('messages') && (
-          <a className="tile" href="#messages">
-            <span className="tile-k">{h.messages}</span>
-            <strong>{unread.length ? h.unread(unread.length) : h.allRead}</strong>
-            <span>{unread[0]?.subject ?? h.replyTime}</span>
-          </a>
+          <Tile {...pic} label={h.messages}
+            href={unread.length === 1 ? link('messages', unread[0].id) : unread.length ? link('messages') : link('messages', 'new')}
+            main={unread.length ? h.unread(unread.length) : h.allRead}
+            detail={unread[0]?.subject ?? h.replyTime}
+            cta={unread.length === 1 ? c.readMessage : unread.length ? c.viewMessages : c.sendMessage} />
         )}
         {canSee('results') && (
-          <a className="tile" href="#results">
-            <span className="tile-k">{h.results}</span>
-            {newest ? (
-              <><strong>{h.newReports(newCount)}</strong><span>{h.released(fmtDate(newest.date), openFollowUps)}</span></>
-            ) : <><strong>{h.noneYet}</strong><span>{h.showHere}</span></>}
-          </a>
+          <Tile {...pic} label={h.results}
+            href={newest && newCount === 1 ? link('results', newest.id) : link('results')}
+            main={newest ? h.newReports(newCount) : h.noneYet}
+            detail={newest ? h.released(fmtDate(newest.date), openFollowUps) : h.showHere}
+            cta={newest && newCount === 1 ? c.viewResult : c.viewResults} />
         )}
-        <a className="tile" href="#billing">
-          <span className="tile-k">{h.balance}</span>
-          <strong>{money(due)}</strong>
-          <span>{due ? h.visitOn(who, fmtDate(data.statements.find(s => s.status === 'Due')!.date)) : h.nothingDue}</span>
-        </a>
+        <Tile {...pic} label={h.balance}
+          href={dueBills.length === 1 ? link('billing', dueBills[0].id) : link('billing')}
+          main={money(due)}
+          detail={due ? h.visitOn(who, fmtDate(dueBills[0].date)) : h.nothingDue}
+          cta={dueBills.length === 1 ? c.viewBill : c.viewBilling} />
       </div>
 
       <div className="grid2">
@@ -84,6 +100,7 @@ export function Home() {
               ))}
             </ul>
           ) : <p className="muted">{h.nothingDueNow}</p>}
+          {data.summary.careGaps.length > 0 && canSee('appointments') && <p><a className="btn ghost sm" href={link('appointments', 'new')}>{h.bookForGaps}</a></p>}
         </Card>
         {next?.note ? (
           <Card title={h.beforeNext}>

@@ -67,7 +67,15 @@ const en = {
     noneYet: 'None yet', showHere: 'Results show here once released',
     balance: 'Balance', visitOn: (w: Who, date: string) => `${poss(w)} visit on ${date}`, nothingDue: 'Nothing due',
     careReminders: 'Care reminders', nothingDueNow: 'Nothing due right now.', beforeNext: 'Before the next visit',
-    a1c: 'Hemoglobin A1c, %',
+    a1c: 'Hemoglobin A1c, %', bookForGaps: 'Book a visit for these',
+  },
+  /** What a tile or row does when tapped. Shown on screen and read first by screen readers. */
+  cta: {
+    viewVisit: 'View visit', bookVisit: 'Book a visit',
+    readMessage: 'Read message', viewMessages: 'View messages', sendMessage: 'Send a message',
+    viewResult: 'View result', viewResults: 'View results',
+    viewBill: 'View bill', viewBilling: 'View billing',
+    requestRenewal: 'Request renewal', viewMeds: 'View medicines', viewReminders: 'View reminders',
   },
   results: {
     title: 'Test results',

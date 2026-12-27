@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { routeItem, useFocusItem } from '../nav'
 import { openSlots, providers, type Accommodations, type Appointment } from '../data/patient'
 import { usePortal } from '../store'
 import { useT, type Dict } from '../i18n'
@@ -34,11 +35,15 @@ export function Appointments() {
   const x = t.appts
   const resultNames = (ids: string[]) =>
     ids.map(id => { const r = results.observations.find(o => o.id === id); return r ? testName(r) : x.aTestResult }).join(', ')
-  const [booking, setBooking] = useState(false)
+  const [startNew] = useState(() => routeItem() === 'new')
+  const [booking, setBooking] = useState(startNew)
   const [confirmId, setConfirmId] = useState('')
   const upcoming = appointments.filter(a => a.status === 'Upcoming').sort((a, b) => a.start.localeCompare(b.start))
   const past = appointments.filter(a => a.status !== 'Upcoming').sort((a, b) => b.start.localeCompare(a.start))
   const doc = (id: string) => providers.find(p => p.id === id)?.name ?? ''
+  // #appointments/<id> puts focus on that visit; #appointments/new opens the booking form.
+  const [linked] = useState(() => { const id = routeItem(); return appointments.some(a => a.id === id) ? id : '' })
+  useFocusItem(linked || (startNew ? 'new' : ''), !!linked || startNew)
 
   const cancel = (a: Appointment) => {
     setAppointments(list => list.map(y => (y.id === a.id ? { ...y, status: 'Cancelled' } : y)))
@@ -65,7 +70,7 @@ export function Appointments() {
                 <li key={a.id} className="appt">
                   <div className="when"><strong>{fmtDay(a.start)}</strong><span>{fmtTime(a.start)} · {x.minutes(a.minutes)}</span></div>
                   <div className="what">
-                    <strong>{td(a.type)}</strong>
+                    <strong data-item={a.id} tabIndex={-1}>{td(a.type)}</strong>
                     <span>{doc(a.providerId)} · <Badge tone={a.mode === 'Video visit' ? 'info' : 'neutral'}>{x.mode[a.mode]}</Badge></span>
                     <span className="muted">{td(a.location)}</span>
                     {a.resultIds?.length ? <span className="muted small">{x.followUpFor(resultNames(a.resultIds))}</span> : null}
@@ -94,7 +99,7 @@ export function Appointments() {
         <ul className="list">
           {past.map(a => (
             <li key={a.id}>
-              <span><strong>{td(a.type)}</strong>{x.withDoc(doc(a.providerId))}<br /><span className="muted">{fmtDateTime(a.start)}</span></span>
+              <span><strong data-item={a.id} tabIndex={-1}>{td(a.type)}</strong>{x.withDoc(doc(a.providerId))}<br /><span className="muted">{fmtDateTime(a.start)}</span></span>
               <Badge tone={a.status === 'Cancelled' ? 'bad' : 'neutral'}>{x.status[a.status]}</Badge>
             </li>
           ))}
@@ -141,7 +146,7 @@ export function BookForm({ onDone, taken, preset }: { onDone: () => void; taken:
 
   return (
     <form className="card form" onSubmit={submit} noValidate>
-      <div className="card-head"><h2>{preset?.title ?? x.book}</h2><span className="muted small">{x.forName(data.patient.name)}</span></div>
+      <div className="card-head"><h2 data-item={preset ? undefined : 'new'} tabIndex={-1}>{preset?.title ?? x.book}</h2><span className="muted small">{x.forName(data.patient.name)}</span></div>
       <div className="fields">
         <label>{x.whoSee}
           <select value={providerId} onChange={e => { setProviderId(e.target.value); const next = visitTypes[e.target.value]; setType(v => (next.includes(v) ? v : next[0])); setSlot('') }}>
