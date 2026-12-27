@@ -71,3 +71,17 @@ Results: `npm test` 36 passed (5 files); `npm run build` succeeded.
 - Accessibility: decorative and hidden from screen readers next to a name; on the health summary, an image with the text alternative "Photo of Sofia Moreno, taken at the new-patient visit on Nov 14, 2025. AI-generated picture of a fictional person."
 - New test checks that every crop stays inside its own cell. One existing test sometimes checked the access log before the entry's hash finished; it now waits for it.
 - `npm test` 56 passed (9 files).
+
+# Changes on Dec 27, 2026 (seventh round): bigger photos, collapsible sidebar, Spanish, accessibility features and a family view
+
+- **Bigger photos** everywhere: 40 px in the top bar, 64 px in the record list and the whose-record banner, 72 px on family cards, 160 px on the health summary.
+- **Collapsible sidebar** on wide screens: a button with `aria-expanded` shrinks it to icons; links keep their full names for screen readers and as tooltips; remembered for the session. Phones keep the Menu button.
+- **Languages:** a typed translation layer in `src/i18n/` with English and Spanish (es-US, formal "usted"). Pickers on the sign-in page, the top bar and Settings, plus `?lang=es`. The page `lang` follows the setting; dates, times, money and lab values use the language's formats. Plain-language and easy-read notes are written per language. Demo data has its own Spanish map, and a test checks every displayed data string has an entry. Changing language is logged. Demo translation, not reviewed by medical translators.
+- **Settings page:** text size 100% to 200% (all font sizes moved to rem), high contrast (checked to 7:1), reduce motion, larger buttons and links, easy-read notes, and an inactivity timeout from 1 to 60 minutes, saved per account on the device. The sign-in page starts plain.
+- **Read aloud** for each result note with the browser's speech, in the page's language, and **easy-read** notes of three short sentences.
+- **Accommodations at booking:** sign language or spoken-language interpreter, live captions for video visits, text-only contact and a free-text note, shown on the visit.
+- **Contact options:** call, text, relay (711) and secure message wherever the clinic's number appears.
+- **Visual alerts:** unread counts and the timeout warning in the tab title, a slow glow on the warning dialog, no sound anywhere.
+- **Family view** on the account holder's Home: "Just me" or "Everyone in my care", a card per record built only from what the access allows (Lucas's private items show as private), logged per record, remembered for the session.
+- **Screen readers:** a manual test script for NVDA and VoiceOver in `docs/SCREEN-READER-TESTS.md`, and tests for names, roles and states. Real screen reader testing is still to do.
+- Tests: 77 passed (11 files), including axe on every screen of every account in Spanish.

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { maskTail } from '../security/mask'
 import { usePortal } from '../store'
 import { cx } from '../lib'
+import { clinic } from '../data/patient'
+import { useT } from '../i18n'
 
 export function PageHead({ title, lead, action }: { title: string; lead?: ReactNode; action?: ReactNode }) {
   return (
@@ -31,6 +33,7 @@ export function Badge({ tone = 'neutral', children }: { tone?: 'neutral' | 'good
 /** Masked identifier. Revealing is logged and auto-hides after 10 seconds. */
 export function Masked({ label, value, visible = 4 }: { label: string; value: string; visible?: number }) {
   const { log } = usePortal()
+  const { t } = useT()
   const [shown, setShown] = useState(false)
   const timer = useRef<number>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
@@ -44,10 +47,10 @@ export function Masked({ label, value, visible = 4 }: { label: string; value: st
   return (
     <span className="masked">
       <span className="mono" aria-live="polite">
-        {shown ? value : <><span aria-hidden="true">{maskTail(value, visible)}</span><span className="sr">hidden</span></>}
+        {shown ? value : <><span aria-hidden="true">{maskTail(value, visible)}</span><span className="sr">{t.masked.hidden}</span></>}
       </span>
-      <button type="button" className="link-btn" onClick={toggle} aria-label={`${shown ? 'Hide' : 'Show'} ${label}`}>
-        {shown ? 'Hide' : 'Show'}
+      <button type="button" className="link-btn" onClick={toggle} aria-label={shown ? t.masked.hideLabel(label) : t.masked.showLabel(label)}>
+        {shown ? t.masked.hide : t.masked.show}
       </button>
     </span>
   )
@@ -55,4 +58,58 @@ export function Masked({ label, value, visible = 4 }: { label: string; value: st
 
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="empty">{children}</p>
+}
+
+/**
+ * How to reach the clinic, with text and relay options beside every phone
+ * number, so no one has to make a voice call.
+ */
+export function ClinicContact({ compact = false }: { compact?: boolean }) {
+  const { t } = useT()
+  const tel = (n: string) => `tel:${n.replace(/\D/g, '')}`
+  const sms = (n: string) => `sms:${n.replace(/\D/g, '')}`
+  return (
+    <div className={cx('contact', compact && 'compact')}>
+      {!compact && <h3 className="contact-h">{t.contact.title}</h3>}
+      <ul className="contact-list">
+        <li><span className="contact-k">{t.contact.call}</span> <a href={tel(clinic.phone)}>{clinic.phone}</a></li>
+        <li><span className="contact-k">{t.contact.text}</span> <a href={sms(clinic.text)}>{clinic.text}</a></li>
+        <li><span className="contact-k">{t.contact.relay}</span> <a href="tel:711">711</a> <span className="muted">({t.contact.relayHow})</span></li>
+        <li><a href="#messages">{t.contact.secure}</a></li>
+      </ul>
+      {!compact && <p className="muted small">{t.contact.hours}</p>}
+      <p className="small"><strong>{t.contact.emergency}</strong></p>
+    </div>
+  )
+}
+
+/**
+ * Reads text aloud with the browser's built-in speech (Web Speech API), in the
+ * page's language. Hidden where the browser has no speech support.
+ */
+export function ReadAloud({ text, name }: { text: string; name: string }) {
+  const { t, tag } = useT()
+  const [speaking, setSpeaking] = useState(false)
+  const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined
+  useEffect(() => () => { if (speaking) synth?.cancel() }, [speaking, synth])
+  // A new language means a new voice: stop anything still being read.
+  const lastTag = useRef(tag)
+  useEffect(() => { if (lastTag.current === tag) return; lastTag.current = tag; synth?.cancel(); setSpeaking(false) }, [tag, synth])
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return null
+  const toggle = () => {
+    if (speaking) { synth.cancel(); setSpeaking(false); return }
+    synth.cancel()
+    const u = new SpeechSynthesisUtterance(text)
+    u.lang = tag
+    u.rate = 0.95
+    u.onend = u.onerror = () => setSpeaking(false)
+    setSpeaking(true)
+    synth.speak(u)
+  }
+  return (
+    <button type="button" className="btn ghost sm read-aloud" onClick={toggle} aria-pressed={speaking} aria-label={speaking ? t.speech.stopAria(name) : t.speech.readAria(name)}>
+      <svg viewBox="0 0 24 24" className="icon sm" aria-hidden="true"><path d={speaking ? 'M7 7h10v10H7z' : 'M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12'} /></svg>
+      {speaking ? t.speech.stop : t.speech.read}
+    </button>
+  )
 }

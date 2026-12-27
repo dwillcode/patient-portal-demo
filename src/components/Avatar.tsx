@@ -1,6 +1,7 @@
 import { photos, sprite, cropOf } from '../data/photos'
 import { records } from '../data/households'
 import { fmtDate } from '../lib'
+import { useT } from '../i18n'
 
 /**
  * A record's profile photo, shown as one cell of the photo sprite (see
@@ -10,6 +11,7 @@ import { fmtDate } from '../lib'
  */
 export function Avatar({ recordId, size = 40, decorative = false }: { recordId: string; size?: number; decorative?: boolean }) {
   const p = photos[recordId]
+  const { t } = useT()
   const name = records[recordId]?.patient.name ?? 'Patient'
   const box = { width: size, height: size }
   if (!p) return <span className="avatar" style={box} aria-hidden="true" />
@@ -32,6 +34,6 @@ export function Avatar({ recordId, size = 40, decorative = false }: { recordId: 
   )
   const outer = { ...box, backgroundColor: sprite.background }
   if (decorative) return <span className="avatar" style={outer} aria-hidden="true" data-cell={p.cell}>{face}</span>
-  const label = `Photo of ${name}, taken at the new-patient visit on ${fmtDate(p.takenOn)}. AI-generated picture of a fictional person.`
+  const label = t.record.photoAlt(name, fmtDate(p.takenOn))
   return <span className="avatar" style={outer} role="img" aria-label={label} data-cell={p.cell}>{face}</span>
 }

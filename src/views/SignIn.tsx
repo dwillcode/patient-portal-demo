@@ -4,8 +4,11 @@ import { personaById, personas, records } from '../data/households'
 import { audit } from '../security/audit'
 import { codesMatch, MAX_ATTEMPTS, newCode } from '../security/mfa'
 import { maskTail } from '../security/mask'
+import { useT } from '../i18n'
+import { LanguagePicker } from '../components/LanguagePicker'
 
 export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string) => void; notice?: string }) {
+  const { t, td, lang } = useT()
   const [personaId, setPersonaId] = useState<string>(personas[0].id)
   const user = personaById(personaId).user
   const [step, setStep] = useState<'start' | 'code'>('start')
@@ -18,7 +21,7 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
   const locked = attempts >= MAX_ATTEMPTS
 
   useEffect(() => { if (step === 'code') input.current?.focus() }, [step])
-  useEffect(() => { document.title = `${step === 'code' ? 'Enter your code' : 'Sign in'} · Patient portal demo` }, [step])
+  useEffect(() => { document.title = `${step === 'code' ? t.meta.codeTitle : t.meta.signInTitle} · ${t.meta.appName}` }, [step, lang, t])
 
   const start = () => {
     audit.record(user.id, 'SIGN_IN_STARTED', 'session')
@@ -41,10 +44,10 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
     setEntry('')
     if (n >= MAX_ATTEMPTS) {
       audit.record(user.id, 'MFA_LOCKED', 'session')
-      setError('Too many wrong codes. For your security, sign-in is paused. Start again to get a new code.')
+      setError(t.signIn.locked)
     } else {
       audit.record(user.id, 'MFA_FAILED', 'session')
-      setError(`That code didn't match. ${MAX_ATTEMPTS - n} ${MAX_ATTEMPTS - n === 1 ? 'try' : 'tries'} left.`)
+      setError(t.signIn.noMatch(MAX_ATTEMPTS - n))
     }
   }
 
@@ -61,46 +64,47 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
           <path d="M265 252v-18a20 20 0 0 1 40 0v18" className="shackle" />
           <circle cx="285" cy="286" r="8" className="keyhole" />
         </svg>
-        <p className="art-cap">{clinic.name}<br /><span>Patient portal</span></p>
+        <p className="art-cap">{clinic.name}<br /><span>{t.meta.portal}</span></p>
       </div>
 
       <div className="signin-panel">
+        <div className="signin-top"><LanguagePicker /></div>
         <div className="demo-note" role="note">
-          <strong>Demo only.</strong> Everyone and everything here is made up. Please don't enter real health information.
+          <strong>{t.signIn.demoOnly}</strong> {t.signIn.demoNote}
         </div>
         {notice && <p className="notice" role="status">{notice}</p>}
 
         {step === 'start' ? (
           <>
-            <h1>Sign in to your health record</h1>
-            <p className="lead">See your visits, results, medications and bills, and message your care team.</p>
+            <h1>{t.signIn.title}</h1>
+            <p className="lead">{t.signIn.lead}</p>
             <fieldset className="personas">
-              <legend>Choose a demo account</legend>
+              <legend>{t.signIn.choose}</legend>
               {personas.map(p => (
                 <label key={p.id} className="persona">
                   <input type="radio" name="persona" value={p.id} checked={personaId === p.id} onChange={() => setPersonaId(p.id)} />
                   <span>
-                    <strong>{p.user.name}</strong> <span className="badge info">{p.title}</span>
-                    <span className="persona-sum">{p.summary}</span>
+                    <strong>{p.user.name}</strong> <span className="badge info">{td(p.title)}</span>
+                    <span className="persona-sum">{td(p.summary)}</span>
                     <span className="persona-recs muted small">
-                      {p.access.length > 1 ? `Can open ${p.access.length} records: ${p.access.map(a => records[a.recordId].patient.preferred).join(', ')}` : 'Own record only'} · <span className="mono">{p.user.username}</span>
+                      {p.access.length > 1 ? t.signIn.canOpen(p.access.length, p.access.map(a => records[a.recordId].patient.preferred).join(', ')) : t.signIn.ownOnly} · <span className="mono">{p.user.username}</span>
                     </span>
                   </span>
                 </label>
               ))}
             </fieldset>
-            <button className="btn primary wide" onClick={start}>Continue as {user.name}</button>
-            <p className="fine">Next you'll confirm a one-time code, the second step every real sign-in would need.</p>
+            <button className="btn primary wide" onClick={start}>{t.signIn.continueAs(user.name)}</button>
+            <p className="fine">{t.signIn.next}</p>
           </>
         ) : (
           <form onSubmit={verify} noValidate>
-            <h1>Enter your 6-digit code</h1>
-            <p className="lead">We sent a code to the phone ending in {maskTail(user.phone, 4).slice(-4)}.</p>
+            <h1>{t.signIn.codeTitle}</h1>
+            <p className="lead">{t.signIn.sentTo(maskTail(user.phone, 4).slice(-4))}</p>
             <div className="code-demo" role="note">
-              <span>Demo text message</span>
+              <span>{t.signIn.demoText}</span>
               <strong className="mono">{code}</strong>
             </div>
-            <label htmlFor="otp">One-time code</label>
+            <label htmlFor="otp">{t.signIn.codeLabel}</label>
             <input
               id="otp" ref={input} className="otp mono" inputMode="numeric" autoComplete="one-time-code"
               maxLength={6} pattern="[0-9]{6}" value={entry} disabled={locked}
@@ -109,11 +113,11 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
             />
             {error && <p id="otp-err" className="error" role="alert">{error}</p>}
             {locked ? (
-              <button type="button" className="btn primary wide" onClick={start}>Send a new code</button>
+              <button type="button" className="btn primary wide" onClick={start}>{t.signIn.newCode}</button>
             ) : (
-              <button className="btn primary wide" disabled={entry.length !== 6 || busy}>{busy ? 'Checking…' : 'Verify and sign in'}</button>
+              <button className="btn primary wide" disabled={entry.length !== 6 || busy}>{busy ? t.signIn.checking : t.signIn.verify}</button>
             )}
-            <button type="button" className="btn ghost wide" onClick={() => setStep('start')}>Back</button>
+            <button type="button" className="btn ghost wide" onClick={() => setStep('start')}>{t.signIn.back}</button>
           </form>
         )}
       </div>

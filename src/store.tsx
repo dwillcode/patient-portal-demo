@@ -3,6 +3,8 @@ import { canOpen, records, type Access, type Persona, type RecordData, type Sect
 import type { Appointment, Thread } from './data/patient'
 import { readBundle } from './fhir/results'
 import { audit, type AuditAction } from './security/audit'
+import { tr, type Who } from './i18n'
+import { applyPrefs, loadPrefs, savePrefs, type Prefs } from './prefs'
 
 type Toast = { id: number; text: string }
 type ByRecord<T> = Record<string, T>
@@ -24,7 +26,9 @@ function usePortalState(persona: Persona) {
   const [threadsBy, setThreadsBy] = useState(() => byRecord(persona, d => d.threads))
   const [refillsBy, setRefillsBy] = useState(() => byRecord<Record<string, string>>(persona, () => ({})))
   const [toasts, setToasts] = useState<Toast[]>([])
-  const [timeoutMin, setTimeoutMin] = useState(5)
+  const [prefs, setPrefsState] = useState<Prefs>(() => { const p = loadPrefs(persona.user.id); applyPrefs(p); return p })
+  const setPref = <K extends keyof Prefs>(k: K, v: Prefs[K]) => setPrefsState(p => { const next = { ...p, [k]: v }; savePrefs(persona.user.id, next); applyPrefs(next); return next })
+  const resetPrefs = (d: Prefs) => { savePrefs(persona.user.id, d); applyPrefs(d); setPrefsState(d) }
 
   const access = persona.access.find(a => a.recordId === recordId)!
   const data = records[recordId]
@@ -47,20 +51,23 @@ function usePortalState(persona: Persona) {
     if (!next || id === recordId) return
     audit.record(persona.user.id, 'RECORD_SWITCHED', `Patient/${id}`)
     setRecordId(id)
-    toast(next.relation === 'self' ? 'Now viewing your own record.' : `Now viewing ${records[id].patient.name}'s record.`)
+    toast(next.relation === 'self' ? tr().toast.own : tr().toast.other(records[id].patient.name))
   }
 
   return {
     persona, access, data, recordId, self, switchRecord,
-    /** "Your" for your own record, "Evelyn's" for someone else's. */
-    whose: self ? 'Your' : `${data.patient.preferred}'s`,
+    /** Whose record is open, for wording like "Your result" or "Evelyn's result" in any language. */
+    who: { self, name: data.patient.preferred } as Who,
     canSee: (s: Section) => canOpen(access, s),
     results: resultsFor(recordId),
     appointments: appts[recordId] as Appointment[], setAppointments: scoped<Appointment[]>(setAppts),
     threads: threadsBy[recordId] as Thread[], setThreads: scoped<Thread[]>(setThreadsBy),
     refills: refillsBy[recordId], setRefills: scoped<Record<string, string>>(setRefillsBy),
+    /** Every record's live appointments and threads, for the family snapshot on Home. */
+    allAppointments: appts as ByRecord<Appointment[]>, allThreads: threadsBy as ByRecord<Thread[]>,
     unreadBy: Object.fromEntries(Object.entries(threadsBy).map(([k, ts]) => [k, ts.filter(t => t.unread).length])) as Record<string, number>,
-    toasts, toast, log, timeoutMin, setTimeoutMin,
+    toasts, toast, log, prefs, setPref, resetPrefs,
+    timeoutMin: prefs.timeoutMin,
   }
 }
 

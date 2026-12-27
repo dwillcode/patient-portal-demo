@@ -2,7 +2,7 @@
  * SYNTHETIC DATA ONLY. Every person, clinic, plan and number here is made up
  * for the demo. No real protected health information is used anywhere.
  */
-export const clinic = { name: 'Oakridge Family Medicine', phone: '(555) 010-4400' }
+export const clinic = { name: 'Oakridge Family Medicine', phone: '(555) 010-4400', text: '(555) 010-4401' }
 
 export interface PatientInfo {
   id: string; name: string; preferred: string; dob: string; mrn: string; phone: string; email: string
@@ -46,6 +46,19 @@ export interface Appointment {
   mode: 'In person' | 'Video visit'; status: 'Upcoming' | 'Completed' | 'Cancelled'; location: string; note?: string
   /** Observation ids this visit follows up on. */
   resultIds?: string[]
+  /** What the patient asked for at booking, such as an interpreter or captions. */
+  accommodations?: Accommodations
+}
+export interface Accommodations {
+  /** Sign language interpreter: ASL or another sign language. */
+  sign?: 'asl' | 'other'
+  /** Spoken-language interpreter, by language code (es, vi, zh, ar) or 'other'. */
+  spoken?: string
+  /** Live captions during a video visit. */
+  captions?: boolean
+  /** Contact by text or secure message only, never a voice call. */
+  textOnly?: boolean
+  other?: string
 }
 export const appointments: Appointment[] = [
   { id: 'a1', providerId: 'okafor', type: 'Diabetes follow-up', start: '2027-01-08T09:30', minutes: 30, mode: 'In person', status: 'Upcoming', location: 'Oakridge Family Medicine, suite 210', note: 'Fast for 8 hours before your lab draw.', resultIds: ['obs-a1c-2026-12'] },

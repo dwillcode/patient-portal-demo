@@ -2,6 +2,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { expect } from 'vitest'
 import App from './App'
+import { setLangForTests } from './i18n'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 ;(globalThis as any).ResizeObserver ??= class { observe() {} disconnect() {} }
@@ -18,8 +19,13 @@ let root: Root | null = null
 let host: HTMLElement
 
 /** Mounts a fresh app at #root, unmounting any earlier one. */
-export async function mount() {
+export async function mount({ keepStorage = false } = {}) {
   if (root) await act(async () => root!.unmount())
+  if (!keepStorage) { sessionStorage.clear(); localStorage.clear() }
+  setLangForTests((sessionStorage.getItem('ppd.lang') as 'en' | 'es' | null) ?? 'en')
+  document.documentElement.className = ''
+  history.replaceState(null, '', location.pathname)
+  document.documentElement.removeAttribute('style')
   document.getElementById('root')?.remove()
   host = document.createElement('div')
   host.id = 'root'
@@ -50,7 +56,7 @@ export async function setValue(el: HTMLInputElement | HTMLSelectElement, v: stri
 /** Picks a demo account, passes the one-time code, and lands on Home. */
 export async function signIn(personaId: 'single' | 'caregiver' | 'parent') {
   await click(host.querySelector(`input[name="persona"][value="${personaId}"]`))
-  await click(byText('button', 'Continue as'))
+  await click(host.querySelector('.signin-panel button.btn.primary.wide'))
   const code = host.querySelector('.code-demo strong')!.textContent!
   await setValue(host.querySelector<HTMLInputElement>('#otp')!, code)
   await act(async () => { host.querySelector('form')!.requestSubmit() })
@@ -63,4 +69,9 @@ export async function openRecord(recordId: string) {
   if (!host.querySelector('.sw-panel')) await click(host.querySelector('.sw-toggle'))
   await click(host.querySelector(`.sw-option[data-record="${recordId}"]`))
   expect(host.querySelector('.sw-panel'), 'switcher closes after a pick').toBeNull()
+}
+
+/** Picks a language from the first language picker on the page. */
+export async function chooseLanguage(lang: 'en' | 'es') {
+  await setValue(host.querySelector<HTMLSelectElement>('.lang-pick select')!, lang)
 }

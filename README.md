@@ -6,6 +6,8 @@ A working front end for a secure patient portal, built with AI-driven developmen
 
 **What a visitor can do:** pick one of three demo accounts (a single patient, a caregiver with proxy access to a parent, or a parent of three children), sign in with a second-factor code, see upcoming visits, book or cancel one, read and send secure messages (with encrypted drafts and attachment checks), review lab results with a plain-language note on each one, book a follow-up straight from a result and track it until the visit is done, request refills, view statements, and open a Security page that shows the session's own tamper-evident access log.
 
+**Also:** English and Spanish (with room for more languages), a family view on Home for caregivers and parents, display settings (text up to 200%, high contrast, reduced motion, larger buttons), a longer inactivity timeout if needed, read-aloud and easy-read result notes, interpreter and caption requests at booking, and text and relay options beside every clinic phone number. Add `?lang=es` to the address to open the demo in Spanish.
+
 ## Run it
 
 ```bash
@@ -29,6 +31,9 @@ npm run build    # static build in dist/, deployable to any static host
 | `SECURITY.md` | Controls mapped to the HIPAA Security Rule's technical safeguards |
 | `docs/THREAT-MODEL.md` | Threats per screen and the control for each |
 | `docs/ACCESSIBILITY.md` | Accessibility statement: what was checked against WCAG 2.1 AA, how, and the known gaps |
+| `docs/SCREEN-READER-TESTS.md` | Step-by-step checks for NVDA and VoiceOver, still to be run |
+| `src/i18n/` | The translation layer: one file per language, checked against English by TypeScript, plus Spanish for the demo data |
+| `src/prefs.ts` | Display and session settings, saved per account on the device |
 | `docs/AI-WORKFLOW.md` | How the build used AI, and where the engineer's decisions sit |
 
 ## Three kinds of account
@@ -41,13 +46,21 @@ npm run build    # static build in dist/, deployable to any static host
 
 Each record has a profile photo, the kind a clinic takes at the new-patient visit; in the demo each one is an AI-generated picture of a person who doesn't exist, and all eight come from one image that's easy to swap (see Changing the profile photos below). A record switcher in the top bar opens any record the account can see and lists each person with their photo, name, date of birth and relationship, so the two Sofia Morenos can't be confused. A banner under it always repeats the photo, name and date of birth of the open record, and says on what authority it's open. Every switch, and every page viewed afterwards, is written to the access log under the account holder's name with the patient's record named, for example `Patient/evelyn/results`. Lucas's record follows a typical teen privacy policy: a parent sees visits, bills and immunizations, while messages, results and medications stay between Lucas and the care team and show a plain explanation instead. Messages sent on someone else's record are signed "Marcus Bell for Evelyn". Results, follow-up booking and plain-language notes work on every record and name whose result it is ("Evelyn's result is 5.8 mIU/L…").
 
+## Family view
+
+When a caregiver or parent opens their own Home page, a toggle chooses between "Just me" and "Everyone in my care". The family view shows a card for each record the account can open, with the next visit, unread messages, new results and open follow-ups, renewals due, balance and care reminders, and a button to open that record. Each card shows only what the account's access allows: Lucas's card says his messages, results and medications are private. Showing the family view writes one entry per record to the access log (`Patient/lucas/snapshot`), and the toggle is remembered for the session.
+
+## Languages
+
+The interface, dates, numbers and the plain-language result notes are available in English and Spanish, from a picker on the sign-in page, in the top bar and in Settings, or with `?lang=es` in the address. The page's `lang` attribute changes with it, so screen readers switch voice. Each language is one file in `src/i18n/`, and TypeScript fails the build if a translation is missing a key, so a provider can add languages without anything going blank. Messages from the care team stay in the language they were written in, as they would in a real portal. The Spanish is a demo translation: a real deployment would have it reviewed by qualified medical translators.
+
 ## Test results in plain language
 
 Patients often see lab results before their doctor does, and most portals still show the raw report written for clinicians. The Test results screen reads FHIR-shaped Observations and, for each result, says what the test measures, whether the number is in the lab's range, and what to do next. Reports a doctor hasn't reviewed yet say so. Any result can be booked for a follow-up through the normal appointments flow, and a tracker keeps it open (released, booked, visit done) until the visit is done; cancelling the visit reopens it. The parser skips anything that isn't a final, numeric, LOINC-coded result rather than show it wrong, and every explanation is rendered as plain text.
 
 ## Accessibility
 
-The demo targets WCAG 2.1 AA. The test suite runs axe-core on every screen and the main form and error states, and checks colour contrast from the design tokens in both themes. Keyboard, focus, timing and reflow were checked by code review. It hasn't had an independent audit or screen-reader testing yet; `docs/ACCESSIBILITY.md` lists what was and wasn't checked.
+The demo targets WCAG 2.1 AA. The test suite runs axe-core on every screen and the main form and error states, in English and Spanish, and checks colour contrast from the design tokens in both themes and in high contrast. Keyboard, focus, timing and reflow were checked by code review. For patients with low vision, blindness, or who are deaf or hard of hearing, there are display settings, read-aloud and easy-read notes, accommodation requests at booking, text and relay contact options, and alerts that never rely on sound. It hasn't had an independent audit or screen-reader testing yet; `docs/ACCESSIBILITY.md` lists what was and wasn't checked, and `docs/SCREEN-READER-TESTS.md` is the plan for screen reader testing.
 
 ## Image credits
 

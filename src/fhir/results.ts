@@ -1,3 +1,5 @@
+import { tr } from '../i18n'
+import { num as fmtNum } from '../lib'
 import { LOINC, V3_INTERP, type Bundle, type DiagnosticReport, type Observation } from './types'
 
 export type Flag = 'high' | 'low' | 'normal' | 'unknown'
@@ -102,9 +104,10 @@ export function trendFor(observations: LabResult[], loinc: string) {
 }
 
 export function rangeText(r: Pick<LabResult, 'low' | 'high' | 'unit'>): string {
-  const u = r.unit ? ` ${r.unit}` : ''
-  if (r.low !== undefined && r.high !== undefined) return `${r.low} to ${r.high}${u}`
-  if (r.high !== undefined) return `${r.high}${u} or lower`
-  if (r.low !== undefined) return `${r.low}${u} or higher`
-  return 'no range given'
+  const t = tr().results
+  const u = r.unit ?? ''
+  if (r.low !== undefined && r.high !== undefined) return t.between(fmtNum(r.low), fmtNum(r.high), u)
+  if (r.high !== undefined) return t.orLower(fmtNum(r.high), u)
+  if (r.low !== undefined) return t.orHigher(fmtNum(r.low), u)
+  return t.noRangeGiven
 }

@@ -1,0 +1,37 @@
+# Screen reader test script
+
+These are the manual checks to run with real screen readers. They haven't been run yet: the automated tests check names, roles and states in code (`src/features.test.tsx`, the axe suites), but only a person using NVDA, JAWS, VoiceOver or TalkBack can confirm what is actually announced. Record the date, browser, screen reader and version, and the result of each step.
+
+## Set-up
+
+| Screen reader | Browser | Start | Read next / previous | Jump by heading | Landmarks | Form fields |
+|---|---|---|---|---|---|---|
+| NVDA (Windows) | Firefox or Chrome | Ctrl+Alt+N | Down / Up arrow | H / Shift+H | D | F, or Tab |
+| VoiceOver (macOS) | Safari | Cmd+F5 | VO+Right / VO+Left (VO = Ctrl+Option) | VO+Cmd+H | Rotor, VO+U | VO+Cmd+J, or Tab |
+| VoiceOver (iOS) | Safari | Settings, Accessibility | Swipe right / left | Rotor to Headings, swipe down | Rotor to Landmarks | Rotor to Form controls |
+
+Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in English and once with `?lang=es` added to the address.
+
+## Steps
+
+1. **Sign-in page.** Expect the page title "Sign in · Patient portal demo", one heading level 1, and the language picker announced as "Language, combo box, English". Choose Español: the page should switch to Spanish and the screen reader should read it with a Spanish voice (the page's `lang` changes to `es`).
+2. **Demo accounts.** Tab into the account list. Expect a group named "Choose a demo account" and three radio buttons, each read with the person's name, role and summary.
+3. **Code step.** Press Continue. Focus should land in the "One-time code" field. Type a wrong code and submit: the error "That code didn't match. 4 tries left." should be announced without moving focus.
+4. **Skip link.** After sign-in, press Tab once. Expect "Skip to content, link". Activating it should move to the page heading.
+5. **Navigation.** Find the navigation landmark "Portal sections". The current page should be announced as current ("current page").
+6. **Collapse the sidebar.** Find the button "Collapse sidebar, expanded". Press it: it should now read "Expand sidebar, collapsed", and each link in the navigation should still be read with its full name.
+7. **Record switcher (Alicia).** The button should read "Record open: Alicia Moreno, DOB Feb 17, 1986. Change record, collapsed". Press it: focus moves to the open record in the list; Up and Down arrows move between people; each is read with name, date of birth and relationship. Escape closes the list and returns focus to the button. Choosing a person should announce "Now viewing Sofia Moreno's record." and move focus to the new page heading.
+8. **Whose record.** Find the region "Whose record is open". It should name the person, date of birth and the kind of access.
+9. **Family view (Alicia's Home).** Find the radio group with "Just me" and "Everyone in my care". With "Everyone in my care", each person's card should be a list item with a heading level 3 (their name). Lucas's card should read "Private" for messages, results and medications.
+10. **Test results (Jordan).** Each report is a heading level 2 containing an expand button with its expanded state. Inside, each result is a heading level 3. Check that "Read aloud the note for Hemoglobin A1c, toggle button, not pressed" is announced, and that pressing it changes the state to pressed. Turn on "Easy-read notes" (a switch) and check that the shorter note is read.
+11. **Booking with accommodations.** Book a visit: the time slots are a radio group named "Available times", the visit kind a radio group, and "Accommodations (optional)" a group of checkboxes. Submit without a time: "Pick a time to continue." should be announced. After booking, the visit should read the accommodations requested.
+12. **Compose with errors.** Send an empty message: the error list should be announced, and each field in error should read as "invalid entry".
+13. **Masked identifiers.** On Health summary, "Show date of birth, button" should reveal the value, and the value should be read; it hides again after 10 seconds.
+14. **Settings.** Each switch should read its name, "switch" and on or off, then its hint. The text size choices are a radio group named "Text size".
+15. **Timeout warning.** Set the timeout to 1 minute in Settings and wait. The dialog "Are you still there?" should be announced as an alert dialog, focus should be on "Stay signed in", and Tab should stay inside the dialog.
+16. **Images.** On Health summary, the photo should be read as "Photo of …, taken at the new-patient visit on …". Elsewhere photos next to names should not be read at all.
+
+## Known limits to confirm
+
+- Some screen readers read the "·" separator aloud; note where it gets in the way.
+- Tab titles change to show unread messages ("(1) …"); check whether this is announced and whether it helps or distracts.

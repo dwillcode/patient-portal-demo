@@ -9,9 +9,17 @@ import { fileURLToPath } from 'node:url'
 
 const css = readFileSync(fileURLToPath(new URL('./styles.css', import.meta.url)), 'utf8')
 
-function tokens(theme: 0 | 1): Record<string, string> {
+const HC_START = css.indexOf(':root.hc{')
+const base = HC_START < 0 ? css : css.slice(0, HC_START)
+const hcBlock = HC_START < 0 ? '' : css.slice(HC_START, css.indexOf('}', HC_START))
+
+/** Tokens for a theme; with hc, the high-contrast overrides are laid over the base tokens. */
+function tokens(theme: 0 | 1, hc = false): Record<string, string> {
+  return { ...parse(base, theme), ...(hc ? parse(hcBlock, theme) : {}) }
+}
+function parse(src: string, theme: 0 | 1): Record<string, string> {
   const out: Record<string, string> = {}
-  for (const m of css.matchAll(/--([a-z0-9-]+):\s*(light-dark\((#[0-9a-f]{3,6}),\s*(#[0-9a-f]{3,6})\)|#[0-9a-f]{3,6})/gi)) {
+  for (const m of src.matchAll(/--([a-z0-9-]+):\s*(light-dark\((#[0-9a-f]{3,6}),\s*(#[0-9a-f]{3,6})\)|#[0-9a-f]{3,6})/gi)) {
     out[m[1]] = m[3] ? (theme ? m[4] : m[3]) : m[2]
   }
   return out
@@ -54,6 +62,23 @@ describe('colour contrast from the design tokens', () => {
     })
     it(`${name} theme: focus rings and field borders are at least 3:1`, () => {
       for (const [f, b] of NON_TEXT) expect(ratio(c(f), c(b)), `${f} on ${b} (${name})`).toBeGreaterThanOrEqual(3)
+    })
+  }
+
+  // High contrast aims higher: 7:1 for body text (WCAG AAA 1.4.6), 4.5:1 for everything else.
+  for (const theme of [0, 1] as const) {
+    const t = tokens(theme, true)
+    const c = (k: string) => (k.startsWith('#') ? k : t[k])
+    const name = theme ? 'dark' : 'light'
+    it(`high contrast, ${name}: body text is at least 7:1 and all text at least 4.5:1`, () => {
+      expect(hcBlock, 'high-contrast tokens exist').toContain('--ink')
+      for (const [f, b] of [['ink', 'bg'], ['ink', 'panel'], ['ink', 'soft'], ['muted', 'bg'], ['muted', 'panel'], ['teal', 'bg']] as const) {
+        expect(ratio(c(f), c(b)), `${f} on ${b} (hc ${name})`).toBeGreaterThanOrEqual(7)
+      }
+      for (const [f, b] of TEXT) expect(ratio(c(f), c(b)), `${f} on ${b} (hc ${name})`).toBeGreaterThanOrEqual(4.5)
+    })
+    it(`high contrast, ${name}: focus rings and field borders are at least 3:1`, () => {
+      for (const [f, b] of NON_TEXT) expect(ratio(c(f), c(b)), `${f} on ${b} (hc ${name})`).toBeGreaterThanOrEqual(3)
     })
   }
 })

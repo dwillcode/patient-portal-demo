@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { openSlots, providers, type Appointment } from '../data/patient'
+import { openSlots, providers, type Accommodations, type Appointment } from '../data/patient'
 import { usePortal } from '../store'
+import { useT, type Dict } from '../i18n'
 import { Badge, Card, Empty, PageHead } from '../components/ui'
 import { fmtDateTime, fmtDay, fmtTime } from '../lib'
 import { cleanText } from '../security/sanitize'
+import { testName } from '../fhir/explain'
 
 const visitTypes: Record<string, string[]> = {
   okafor: ['Follow-up visit', 'Results follow-up', 'Sick visit', 'Medication review'],
@@ -13,10 +15,25 @@ const visitTypes: Record<string, string[]> = {
 
 export interface BookPreset { providerId: string; type: string; reason: string; resultIds: string[]; title: string }
 
+/** "ASL interpreter, Live captions, …" for the visit details. */
+export function accommodationList(a: Accommodations | undefined, t: Dict): string[] {
+  if (!a) return []
+  const x = t.accommodations
+  return [
+    a.sign && `${x.sign}: ${x.signOpts[a.sign]}`,
+    a.spoken && `${x.spoken}: ${x.spokenOpts[a.spoken] ?? a.spoken}`,
+    a.captions && x.captionsShort,
+    a.textOnly && x.textOnlyShort,
+    a.other,
+  ].filter((v): v is string => !!v)
+}
+
 export function Appointments() {
-  const { appointments, setAppointments, log, toast, results, self, data } = usePortal()
+  const { appointments, setAppointments, log, toast, results, who } = usePortal()
+  const { t, td } = useT()
+  const x = t.appts
   const resultNames = (ids: string[]) =>
-    ids.map(id => results.observations.find(r => r.id === id)?.name ?? 'a test result').join(', ')
+    ids.map(id => { const r = results.observations.find(o => o.id === id); return r ? testName(r) : x.aTestResult }).join(', ')
   const [booking, setBooking] = useState(false)
   const [confirmId, setConfirmId] = useState('')
   const upcoming = appointments.filter(a => a.status === 'Upcoming').sort((a, b) => a.start.localeCompare(b.start))
@@ -24,57 +41,61 @@ export function Appointments() {
   const doc = (id: string) => providers.find(p => p.id === id)?.name ?? ''
 
   const cancel = (a: Appointment) => {
-    setAppointments(list => list.map(x => (x.id === a.id ? { ...x, status: 'Cancelled' } : x)))
+    setAppointments(list => list.map(y => (y.id === a.id ? { ...y, status: 'Cancelled' } : y)))
     log('APPOINTMENT_CANCELLED', `appointment/${a.id}`)
     setConfirmId('')
-    toast(`Cancelled ${self ? 'your' : `${data.patient.preferred}'s`} ${a.type.toLowerCase()} on ${fmtDay(a.start)}.`)
+    toast(x.cancelled(who, td(a.type), fmtDay(a.start)))
   }
 
   return (
     <>
       <PageHead
-        title="Appointments"
-        lead={`Book, review or cancel ${self ? 'your' : `${data.patient.preferred}'s`} visits. Cancel at least 24 hours ahead to avoid a fee.`}
-        action={!booking && <button className="btn primary" onClick={() => setBooking(true)}>Book a visit</button>}
+        title={x.title}
+        lead={x.lead(who)}
+        action={!booking && <button className="btn primary" onClick={() => setBooking(true)}>{x.book}</button>}
       />
       {booking && <BookForm onDone={() => setBooking(false)} taken={appointments.map(a => a.start)} />}
 
-      <Card title="Coming up">
+      <Card title={x.comingUp}>
         {upcoming.length ? (
           <ul className="appts">
-            {upcoming.map(a => (
-              <li key={a.id} className="appt">
-                <div className="when"><strong>{fmtDay(a.start)}</strong><span>{fmtTime(a.start)} · {a.minutes} min</span></div>
-                <div className="what">
-                  <strong>{a.type}</strong>
-                  <span>{doc(a.providerId)} · <Badge tone={a.mode === 'Video visit' ? 'info' : 'neutral'}>{a.mode}</Badge></span>
-                  <span className="muted">{a.location}</span>
-                  {a.resultIds?.length ? <span className="muted small">Follow-up for {resultNames(a.resultIds)}</span> : null}
-                  {a.note && <span className="tip">{a.note}</span>}
-                </div>
-                <div className="act">
-                  {confirmId === a.id ? (
-                    <div className="confirm" role="group" aria-label="Confirm cancellation">
-                      <span>Cancel this visit?</span>
-                      <button className="btn danger sm" onClick={() => cancel(a)}>Yes, cancel</button>
-                      <button className="btn ghost sm" onClick={() => setConfirmId('')}>Keep it</button>
-                    </div>
-                  ) : (
-                    <button className="btn ghost sm" onClick={() => setConfirmId(a.id)}>Cancel</button>
-                  )}
-                </div>
-              </li>
-            ))}
+            {upcoming.map(a => {
+              const acc = accommodationList(a.accommodations, t)
+              return (
+                <li key={a.id} className="appt">
+                  <div className="when"><strong>{fmtDay(a.start)}</strong><span>{fmtTime(a.start)} · {x.minutes(a.minutes)}</span></div>
+                  <div className="what">
+                    <strong>{td(a.type)}</strong>
+                    <span>{doc(a.providerId)} · <Badge tone={a.mode === 'Video visit' ? 'info' : 'neutral'}>{x.mode[a.mode]}</Badge></span>
+                    <span className="muted">{td(a.location)}</span>
+                    {a.resultIds?.length ? <span className="muted small">{x.followUpFor(resultNames(a.resultIds))}</span> : null}
+                    {acc.length > 0 && <span className="acc"><strong>{t.accommodations.requested}</strong> {acc.join(' · ')}</span>}
+                    {a.note && <span className="tip">{td(a.note)}</span>}
+                  </div>
+                  <div className="act">
+                    {confirmId === a.id ? (
+                      <div className="confirm" role="group" aria-label={x.confirmAria}>
+                        <span>{x.cancelQ}</span>
+                        <button className="btn danger sm" onClick={() => cancel(a)}>{x.yesCancel}</button>
+                        <button className="btn ghost sm" onClick={() => setConfirmId('')}>{x.keep}</button>
+                      </div>
+                    ) : (
+                      <button className="btn ghost sm" onClick={() => setConfirmId(a.id)}>{x.cancel}</button>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
           </ul>
-        ) : <Empty>No visits booked.</Empty>}
+        ) : <Empty>{x.none}</Empty>}
       </Card>
 
-      <Card title="Past visits">
+      <Card title={x.past}>
         <ul className="list">
           {past.map(a => (
             <li key={a.id}>
-              <span><strong>{a.type}</strong> with {doc(a.providerId)}<br /><span className="muted">{fmtDateTime(a.start)}</span></span>
-              <Badge tone={a.status === 'Cancelled' ? 'bad' : 'neutral'}>{a.status}</Badge>
+              <span><strong>{td(a.type)}</strong>{x.withDoc(doc(a.providerId))}<br /><span className="muted">{fmtDateTime(a.start)}</span></span>
+              <Badge tone={a.status === 'Cancelled' ? 'bad' : 'neutral'}>{x.status[a.status]}</Badge>
             </li>
           ))}
         </ul>
@@ -85,47 +106,56 @@ export function Appointments() {
 
 export function BookForm({ onDone, taken, preset }: { onDone: () => void; taken: string[]; preset?: BookPreset }) {
   const { setAppointments, log, toast, data } = usePortal()
+  const { t, td } = useT()
+  const x = t.appts, ac = t.accommodations
   const first = preset?.providerId ?? data.patient.pcpId
   const [providerId, setProviderId] = useState(first)
   const [type, setType] = useState(preset?.type ?? visitTypes[first][0])
   const [slot, setSlot] = useState('')
   const [mode, setMode] = useState<Appointment['mode']>('In person')
   const [reason, setReason] = useState(preset?.reason ?? '')
+  const [acc, setAcc] = useState<Accommodations>({})
   const [error, setError] = useState('')
   const slots = (openSlots[providerId] ?? []).filter(s => !taken.includes(s))
+  const set = <K extends keyof Accommodations>(k: K, v: Accommodations[K]) => setAcc(a => ({ ...a, [k]: v }))
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!slot) { setError('Pick a time to continue.'); return }
+    if (!slot) { setError(x.pickTime); return }
     const id = `a${Date.now()}`
+    const accommodations: Accommodations = {
+      sign: acc.sign, spoken: acc.spoken, captions: mode === 'Video visit' ? acc.captions : undefined,
+      textOnly: acc.textOnly, other: cleanText(acc.other ?? '', 140).trim() || undefined,
+    }
     setAppointments(list => [...list, {
       id, providerId, type, start: slot, minutes: 30, mode, status: 'Upcoming',
       location: mode === 'Video visit' ? 'Video link opens 15 minutes before' : providerId === 'shah' ? 'Oakridge Pediatrics, suite 120' : 'Oakridge Family Medicine, suite 210',
       note: cleanText(reason, 280) || undefined,
       resultIds: preset?.resultIds,
+      accommodations: Object.values(accommodations).some(Boolean) ? accommodations : undefined,
     }])
     log('APPOINTMENT_BOOKED', `appointment/${id}`)
-    toast(`Booked: ${type} on ${fmtDay(slot)} at ${fmtTime(slot)}.`)
+    toast(x.booked(td(type), fmtDay(slot), fmtTime(slot)))
     onDone()
   }
 
   return (
     <form className="card form" onSubmit={submit} noValidate>
-      <div className="card-head"><h2>{preset?.title ?? 'Book a visit'}</h2><span className="muted small">For {data.patient.name}</span></div>
+      <div className="card-head"><h2>{preset?.title ?? x.book}</h2><span className="muted small">{x.forName(data.patient.name)}</span></div>
       <div className="fields">
-        <label>Who would you like to see?
-          <select value={providerId} onChange={e => { setProviderId(e.target.value); const next = visitTypes[e.target.value]; setType(t => (next.includes(t) ? t : next[0])); setSlot('') }}>
-            {providers.filter(p => openSlots[p.id]).map(p => <option key={p.id} value={p.id}>{p.name} · {p.role}</option>)}
+        <label>{x.whoSee}
+          <select value={providerId} onChange={e => { setProviderId(e.target.value); const next = visitTypes[e.target.value]; setType(v => (next.includes(v) ? v : next[0])); setSlot('') }}>
+            {providers.filter(p => openSlots[p.id]).map(p => <option key={p.id} value={p.id}>{p.name} · {td(p.role)}</option>)}
           </select>
         </label>
-        <label>Type of visit
+        <label>{x.type}
           <select value={type} onChange={e => setType(e.target.value)}>
-            {visitTypes[providerId].map(t => <option key={t}>{t}</option>)}
+            {visitTypes[providerId].map(v => <option key={v} value={v}>{td(v)}</option>)}
           </select>
         </label>
       </div>
       <fieldset>
-        <legend>Available times</legend>
+        <legend>{x.times}</legend>
         <div className="slots">
           {slots.map(s => (
             <label key={s} className="slot">
@@ -136,20 +166,47 @@ export function BookForm({ onDone, taken, preset }: { onDone: () => void; taken:
         </div>
       </fieldset>
       <fieldset>
-        <legend>How would you like to meet?</legend>
+        <legend>{x.how}</legend>
         <div className="seg">
           {(['In person', 'Video visit'] as const).map(m => (
-            <label key={m} className="seg-opt"><input type="radio" name="mode" checked={mode === m} onChange={() => setMode(m)} /><span>{m}</span></label>
+            <label key={m} className="seg-opt"><input type="radio" name="mode" checked={mode === m} onChange={() => setMode(m)} /><span>{x.mode[m]}</span></label>
           ))}
         </div>
       </fieldset>
-      <label>Reason for visit <span className="muted">(optional, 280 characters)</span>
+      <fieldset className="accommodations">
+        <legend>{ac.title}</legend>
+        <p className="muted small">{ac.hint}</p>
+        <label className="checkline"><input type="checkbox" name="acc-sign" checked={!!acc.sign} onChange={e => set('sign', e.target.checked ? 'asl' : undefined)} /><span>{ac.sign}</span></label>
+        {acc.sign && (
+          <label className="sub">{ac.signWhich}
+            <select value={acc.sign} onChange={e => set('sign', e.target.value as 'asl' | 'other')}>
+              {Object.entries(ac.signOpts).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+          </label>
+        )}
+        <label className="checkline"><input type="checkbox" name="acc-spoken" checked={!!acc.spoken} onChange={e => set('spoken', e.target.checked ? 'es' : undefined)} /><span>{ac.spoken}</span></label>
+        {acc.spoken && (
+          <label className="sub">{ac.spokenWhich}
+            <select value={acc.spoken} onChange={e => set('spoken', e.target.value)}>
+              {Object.entries(ac.spokenOpts).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+          </label>
+        )}
+        {mode === 'Video visit' && (
+          <label className="checkline"><input type="checkbox" name="acc-captions" checked={!!acc.captions} onChange={e => set('captions', e.target.checked)} /><span>{ac.captions}</span></label>
+        )}
+        <label className="checkline"><input type="checkbox" name="acc-text" checked={!!acc.textOnly} onChange={e => set('textOnly', e.target.checked)} /><span>{ac.textOnly}</span></label>
+        <label>{ac.other} <span className="muted">{ac.otherHint}</span>
+          <input name="acc-other" maxLength={140} value={acc.other ?? ''} onChange={e => set('other', e.target.value)} />
+        </label>
+      </fieldset>
+      <label>{x.reason} <span className="muted">{x.reasonHint}</span>
         <textarea rows={2} maxLength={280} value={reason} onChange={e => setReason(e.target.value)} />
       </label>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="row">
-        <button className="btn primary">Book visit</button>
-        <button type="button" className="btn ghost" onClick={onDone}>Cancel</button>
+        <button className="btn primary">{x.bookBtn}</button>
+        <button type="button" className="btn ghost" onClick={onDone}>{x.cancel}</button>
       </div>
     </form>
   )

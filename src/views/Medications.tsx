@@ -1,33 +1,36 @@
 import type { Medication } from '../data/patient'
 import { usePortal } from '../store'
+import { useT } from '../i18n'
 import { Badge, Card, PageHead } from '../components/ui'
 import { fmtDate } from '../lib'
 
 export function Medications() {
-  const { refills, setRefills, log, toast, data, self } = usePortal()
+  const { refills, setRefills, log, toast, data, who } = usePortal()
+  const { t, td } = useT()
+  const x = t.meds
   const medications = data.medications
   const request = (m: Medication) => {
     setRefills(r => ({ ...r, [m.id]: new Date().toISOString() }))
     log('REFILL_REQUESTED', `medication/${m.id}`)
-    toast(m.refillsLeft > 0 ? `Refill sent to your pharmacy for ${m.name}.` : `Asked ${m.prescriber} to renew ${m.name}.`)
+    toast(m.refillsLeft > 0 ? x.refillSent(td(m.name)) : x.renewAsked(m.prescriber, td(m.name)))
   }
   return (
     <>
-      <PageHead title="Medications" lead={`${self ? 'Your' : `${data.patient.preferred}'s`} current prescriptions. Tell the care team if anything here is wrong.`} />
-      {medications.length === 0 && <Card><p className="empty">No current prescriptions on file.</p></Card>}
+      <PageHead title={x.title} lead={x.lead(who)} />
+      {medications.length === 0 && <Card><p className="empty">{x.none}</p></Card>}
       <div className="meds">
         {medications.map(m => (
           <Card key={m.id} className="med">
             <div className="med-top">
-              <div><h2>{m.name}</h2><span className="muted">{m.dose} · for {m.forCondition.toLowerCase()}</span></div>
-              {m.refillsLeft > 0 ? <Badge tone="good">{m.refillsLeft} refills left</Badge> : <Badge tone="warn">Needs renewal</Badge>}
+              <div><h2>{td(m.name)}</h2><span className="muted">{td(m.dose)} · {x.forCondition(td(m.forCondition))}</span></div>
+              {m.refillsLeft > 0 ? <Badge tone="good">{x.refillsLeft(m.refillsLeft)}</Badge> : <Badge tone="warn">{x.needsRenewal}</Badge>}
             </div>
-            <p className="directions">{m.directions}</p>
-            <p className="muted small">Prescribed by {m.prescriber} · last filled {fmtDate(m.lastFilled)}</p>
+            <p className="directions">{td(m.directions)}</p>
+            <p className="muted small">{x.by(m.prescriber, fmtDate(m.lastFilled))}</p>
             {refills[m.id] ? (
-              <p className="done" role="status">Request sent. We'll message you when it's ready.</p>
+              <p className="done" role="status">{x.requested}</p>
             ) : (
-              <button className="btn primary sm" onClick={() => request(m)}>{m.refillsLeft > 0 ? 'Request refill' : 'Ask for renewal'}</button>
+              <button className="btn primary sm" onClick={() => request(m)}>{m.refillsLeft > 0 ? x.refill : x.renew}</button>
             )}
           </Card>
         ))}

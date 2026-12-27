@@ -5,17 +5,22 @@ import { Badge, Card, PageHead } from '../components/ui'
 import { cx, fmtDateTime, nowStamp } from '../lib'
 import { checkAttachment, cleanText, MAX_MESSAGE_LENGTH, validateMessage } from '../security/sanitize'
 import { loadDraft, saveDraft } from '../security/vault'
+import { td, useT } from '../i18n'
+import type { FieldError } from '../security/sanitize'
 
-const providerName = (id: string) => providers.find(p => p.id === id)?.name ?? id
+const providerName = (id: string) => td(providers.find(p => p.id === id)?.name ?? id)
 
 /** Messages from 'patient' were sent by the account holder; on someone else's record, say on whose behalf. */
 function useSender() {
   const { persona, self, data } = usePortal()
-  return (id: string) => (id === 'patient' ? (self ? persona.user.name : `${persona.user.name} for ${data.patient.preferred}`) : providerName(id))
+  const { t } = useT()
+  return (id: string) => (id === 'patient' ? (self ? persona.user.name : t.msgs.senderFor(persona.user.name, data.patient.preferred)) : providerName(id))
 }
 
 export function Messages() {
   const { threads, setThreads, log, self, data } = usePortal()
+  const { t, lang } = useT()
+  const x = t.msgs
   const name = useSender()
   const [openId, setOpenId] = useState<string>('')
   const [composing, setComposing] = useState(false)
@@ -24,28 +29,26 @@ export function Messages() {
   const open = (id: string) => {
     setComposing(false)
     setOpenId(id)
-    setThreads(ts => ts.map(t => (t.id === id ? { ...t, unread: false } : t)))
+    setThreads(ts => ts.map(th => (th.id === id ? { ...th, unread: false } : th)))
     log('VIEW', `message-thread/${id}`)
   }
 
   return (
     <>
       <PageHead
-        title="Messages"
-        lead={self
-          ? 'Secure messages with your care team. For an emergency, call 911. For anything urgent, call the clinic.'
-          : `Secure messages with ${data.patient.preferred}'s care team. What you send is signed with your name, on ${data.patient.preferred}'s behalf. For an emergency, call 911.`}
-        action={<button className="btn primary" onClick={() => { setComposing(true); setOpenId('') }}>New message</button>}
+        title={x.title}
+        lead={<>{self ? x.leadSelf : x.leadOther(data.patient.preferred)}{lang !== 'en' && x.originalLanguage ? <> {x.originalLanguage}</> : null}</>}
+        action={<button className="btn primary" onClick={() => { setComposing(true); setOpenId('') }}>{x.new}</button>}
       />
       <div className="inbox">
-        <Card className="threads" title="Inbox">
+        <Card className="threads" title={x.inbox}>
           <ul>
-            {threads.map(t => (
-              <li key={t.id}>
-                <button className={cx('thread-btn', t.id === openId && 'on', t.unread && 'unread')} onClick={() => open(t.id)} aria-current={t.id === openId}>
-                  <span className="t-from">{name(t.providerId)} {t.unread && <Badge tone="info">New</Badge>}</span>
-                  <span className="t-sub">{t.subject}</span>
-                  <span className="t-when">{fmtDateTime(t.messages.at(-1)!.at)}</span>
+            {threads.map(th => (
+              <li key={th.id}>
+                <button className={cx('thread-btn', th.id === openId && 'on', th.unread && 'unread')} onClick={() => open(th.id)} aria-current={th.id === openId}>
+                  <span className="t-from">{name(th.providerId)} {th.unread && <Badge tone="info">{x.newBadge}</Badge>}</span>
+                  <span className="t-sub">{th.subject}</span>
+                  <span className="t-when">{fmtDateTime(th.messages.at(-1)!.at)}</span>
                 </button>
               </li>
             ))}
@@ -66,7 +69,7 @@ export function Messages() {
               <Reply threadId={thread.id} />
             </Card>
           ) : (
-            <Card><p className="empty">Choose a conversation, or start a new message.</p></Card>
+            <Card><p className="empty">{x.choose}</p></Card>
           )}
         </div>
       </div>
@@ -93,23 +96,24 @@ function useEncryptedDraft(key: string) {
 
 function Reply({ threadId }: { threadId: string }) {
   const { setThreads, log, toast } = usePortal()
+  const { t } = useT()
   const [body, setBody] = useEncryptedDraft(`reply-${threadId}`)
   const send = (e: FormEvent) => {
     e.preventDefault()
     const text = cleanText(body).trim()
     if (text.length < 2) return
-    setThreads(ts => ts.map(t => (t.id === threadId ? { ...t, messages: [...t.messages, { id: `m${Date.now()}`, from: 'patient', at: nowStamp(), body: text }] } : t)))
+    setThreads(ts => ts.map(th => (th.id === threadId ? { ...th, messages: [...th.messages, { id: `m${Date.now()}`, from: 'patient', at: nowStamp(), body: text }] } : th)))
     log('MESSAGE_SENT', `message-thread/${threadId}`)
     setBody('')
-    toast('Sent. Your care team usually replies within 1 business day.')
+    toast(t.msgs.sent)
   }
   return (
     <form className="reply" onSubmit={send}>
-      <label htmlFor={`r-${threadId}`} className="sr">Reply</label>
-      <textarea id={`r-${threadId}`} rows={3} placeholder="Write a reply" maxLength={MAX_MESSAGE_LENGTH} value={body} onChange={e => setBody(e.target.value)} />
+      <label htmlFor={`r-${threadId}`} className="sr">{t.msgs.reply}</label>
+      <textarea id={`r-${threadId}`} rows={3} placeholder={t.msgs.writeReply} maxLength={MAX_MESSAGE_LENGTH} value={body} onChange={e => setBody(e.target.value)} />
       <div className="row between">
-        <span className="muted small">Drafts are saved encrypted on this device until you sign out.</span>
-        <button className="btn primary" disabled={cleanText(body).trim().length < 2}>Send reply</button>
+        <span className="muted small">{t.msgs.drafts}</span>
+        <button className="btn primary" disabled={cleanText(body).trim().length < 2}>{t.msgs.sendReply}</button>
       </div>
     </form>
   )
@@ -117,15 +121,16 @@ function Reply({ threadId }: { threadId: string }) {
 
 function Compose({ onSent }: { onSent: (id: string) => void }) {
   const { setThreads, log, toast } = usePortal()
+  const { t } = useT()
+  const x = t.msgs
   const [to, setTo] = useState('')
   const [subject, setSubject] = useState('')
   const { recordId } = usePortal()
   const [body, setBody] = useEncryptedDraft(`compose-${recordId}`)
   const [file, setFile] = useState<{ name: string; size: number } | null>(null)
   const [fileErr, setFileErr] = useState('')
-  const [errors, setErrors] = useState<string[]>([])
-  const FIELD_ERRORS: Record<string, string[]> = { recipient: ['Choose who'], subject: ['Add a subject'], message: ['Write a message', 'Keep the message'] }
-  const bad = (field: string) => errors.some(e => FIELD_ERRORS[field].some(p => e.startsWith(p))) || undefined
+  const [errors, setErrors] = useState<FieldError[]>([])
+  const bad = (field: FieldError['field']) => errors.some(e => e.field === field) || undefined
 
   const pick = (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]
@@ -142,37 +147,37 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
     setErrors(errs)
     if (errs.length) return
     const id = `t${Date.now()}`
-    const text = cleanText(body).trim() + (file ? `\n\n[Attached: ${file.name}]` : '')
+    const text = cleanText(body).trim() + (file ? `\n\n${x.attached(file.name)}` : '')
     setThreads(ts => [{ id, providerId: to, subject: cleanText(subject, 120).trim(), unread: false, messages: [{ id: `m${Date.now()}`, from: 'patient', at: nowStamp(), body: text }] }, ...ts])
     log('MESSAGE_SENT', `message-thread/${id}`)
     setBody('')
-    toast('Sent. Your care team usually replies within 1 business day.')
+    toast(x.sent)
     onSent(id)
   }
 
   return (
     <form className="card form" onSubmit={send} noValidate>
-      <div className="card-head"><h2>New message</h2></div>
+      <div className="card-head"><h2>{x.new}</h2></div>
       {errors.length > 0 && (
-        <div className="error-box" role="alert"><strong>Please fix these:</strong><ul>{errors.map(e => <li key={e}>{e}</li>)}</ul></div>
+        <div className="error-box" role="alert"><strong>{x.fix}</strong><ul>{errors.map(e => <li key={e.text}>{e.text}</li>)}</ul></div>
       )}
-      <label>To
+      <label>{x.to}
         <select value={to} onChange={e => setTo(e.target.value)} aria-invalid={bad('recipient')}>
-          <option value="">Choose a recipient</option>
-          {providers.map(p => <option key={p.id} value={p.id}>{p.name} · {p.role}</option>)}
+          <option value="">{x.chooseRecipient}</option>
+          {providers.map(p => <option key={p.id} value={p.id}>{td(p.name)} · {td(p.role)}</option>)}
         </select>
       </label>
-      <label>Subject<input value={subject} maxLength={120} onChange={e => setSubject(e.target.value)} aria-invalid={bad('subject')} /></label>
-      <label>Message
+      <label>{x.subject}<input value={subject} maxLength={120} onChange={e => setSubject(e.target.value)} aria-invalid={bad('subject')} /></label>
+      <label>{x.message}
         <textarea rows={6} maxLength={MAX_MESSAGE_LENGTH} value={body} onChange={e => setBody(e.target.value)} aria-invalid={bad('message')} />
-        <span className="muted small">{body.length}/{MAX_MESSAGE_LENGTH} · saved encrypted on this device until you sign out</span>
+        <span className="muted small">{x.counter(body.length, MAX_MESSAGE_LENGTH)}</span>
       </label>
       <div className="attach">
-        <label className="btn ghost sm file-btn">Attach a file<input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={pick} /></label>
-        <span className="muted small">{file ? `${file.name} (${Math.ceil(file.size / 1024)} KB). Demo files never leave your browser.` : 'PDF, JPG or PNG, up to 5 MB'}</span>
+        <label className="btn ghost sm file-btn">{x.attach}<input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={pick} /></label>
+        <span className="muted small">{file ? x.fileInfo(file.name, Math.ceil(file.size / 1024)) : x.fileHint}</span>
         {fileErr && <p className="error" role="alert">{fileErr}</p>}
       </div>
-      <div className="row"><button className="btn primary">Send message</button></div>
+      <div className="row"><button className="btn primary">{x.send}</button></div>
     </form>
   )
 }

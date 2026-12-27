@@ -87,10 +87,10 @@ describe('plain-language explanations', () => {
   })
 
   it("names whose result it is on someone else's record", () => {
-    const e = explain(get('obs-tg-2026-12'), "Evelyn's")
+    const e = explain(get('obs-tg-2026-12'), { self: false, name: 'Evelyn' })
     expect(e.comparison).toMatch(/^Evelyn's result is 162 mg\/dL/)
     expect(e.nextStep).toMatch(/with the doctor/)
-    expect(explain(get('obs-ldl-2026-12'), "Evelyn's").nextStep).toMatch(/unless the care team/)
+    expect(explain(get('obs-ldl-2026-12'), { self: false, name: 'Evelyn' }).nextStep).toMatch(/unless the care team/)
   })
 
   it('handles an unknown test without guessing', () => {

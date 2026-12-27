@@ -5,6 +5,9 @@ import { audit } from './security/audit'
 import { useIdleTimeout } from './security/idle'
 import { closeVault, openVault } from './security/vault'
 import { PortalProvider, usePortal } from './store'
+import { LanguageProvider, tr, useT } from './i18n'
+import { LanguagePicker } from './components/LanguagePicker'
+import { applyPrefs, defaultPrefs } from './prefs'
 import { SignIn } from './views/SignIn'
 import { Home } from './views/Home'
 import { Appointments } from './views/Appointments'
@@ -13,11 +16,14 @@ import { Results } from './views/Results'
 import { Medications } from './views/Medications'
 import { Billing } from './views/Billing'
 import { Record } from './views/Record'
+import { Settings } from './views/Settings'
 import { Security } from './views/Security'
 import { About } from './views/About'
 import { cx, fmtDate } from './lib'
 import { Avatar } from './components/Avatar'
+import { ClinicContact } from './components/ui'
 
+/** `label` is the English name, kept for tests and as a fallback; the UI reads the active language. */
 export const routes = [
   { id: 'home', label: 'Home', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', View: Home },
   { id: 'appointments', label: 'Appointments', icon: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5', View: Appointments },
@@ -26,6 +32,7 @@ export const routes = [
   { id: 'medications', label: 'Medications', icon: 'M7 17L17 7a3.5 3.5 0 0 0-5-5L2 12a3.5 3.5 0 0 0 5 5zM7 7l5 5', View: Medications },
   { id: 'billing', label: 'Billing', icon: 'M3 6h18v12H3zM3 10h18M7 15h4', View: Billing },
   { id: 'record', label: 'Health summary', icon: 'M6 3h9l4 4v14H6zM9 12h6M9 16h6M12 9v6', View: Record },
+  { id: 'settings', label: 'Settings', icon: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L4.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4z', View: Settings },
   { id: 'security', label: 'Security & privacy', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', View: Security },
   { id: 'about', label: 'How it was built', icon: 'M12 8v5M12 16v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', View: About },
 ] as const
@@ -48,6 +55,7 @@ function Icon({ d }: { d: string }) {
  */
 function RecordSwitcher() {
   const { persona, recordId, switchRecord, unreadBy } = usePortal()
+  const { t, td } = useT()
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLDivElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -75,14 +83,14 @@ function RecordSwitcher() {
   return (
     <div className="switcher" ref={wrap} onKeyDown={keys}>
       <button ref={toggle} className="sw-toggle" aria-expanded={open} aria-controls="record-list" onClick={() => setOpen(o => !o)}>
-        <Avatar recordId={recordId} size={30} decorative />
-        <span className="sw-cur"><span className="sr">Record open: </span><strong>{cur.name}</strong><span className="small">DOB {fmtDate(cur.dob)}</span></span>
-        <span className="sr">. Change record</span>
+        <Avatar recordId={recordId} size={40} decorative />
+        <span className="sw-cur"><span className="sr">{t.switcher.recordOpen}</span><strong>{cur.name}</strong><span className="small">{t.dob(fmtDate(cur.dob))}</span></span>
+        <span className="sr">{t.switcher.change}</span>
         <svg viewBox="0 0 24 24" className="icon sm" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
       {open && (
         <div className="sw-panel" id="record-list">
-          <p className="sw-title" id="record-list-title">Records you can open</p>
+          <p className="sw-title" id="record-list-title">{t.switcher.title}</p>
           <ul aria-labelledby="record-list-title">
             {persona.access.map(a => {
               const pt = records[a.recordId].patient
@@ -90,13 +98,13 @@ function RecordSwitcher() {
               return (
                 <li key={a.recordId}>
                   <button className="sw-option" data-record={a.recordId} aria-current={a.recordId === recordId ? 'true' : undefined} onClick={() => pick(a.recordId)}>
-                    <Avatar recordId={a.recordId} size={44} decorative />
+                    <Avatar recordId={a.recordId} size={64} decorative />
                     <span className="sw-text">
                       <strong>{pt.name}</strong>
-                      <span>DOB {fmtDate(pt.dob)} · {a.label}</span>
-                      {(a.level === 'limited' || n > 0) && <span className="small">{[a.level === 'limited' && 'Limited access', n > 0 && `${n} new message${n > 1 ? 's' : ''}`].filter(Boolean).join(' · ')}</span>}
+                      <span>{t.dob(fmtDate(pt.dob))} · {td(a.label)}</span>
+                      {(a.level === 'limited' || n > 0) && <span className="small">{[a.level === 'limited' && t.switcher.limited, n > 0 && t.switcher.newMessages(n)].filter(Boolean).join(' · ')}</span>}
                     </span>
-                    {a.recordId === recordId && <span className="badge good">Open</span>}
+                    {a.recordId === recordId && <span className="badge good">{t.switcher.open}</span>}
                   </button>
                 </li>
               )
@@ -111,17 +119,20 @@ function RecordSwitcher() {
 /** A line under the top bar that says plainly whose record this is and on what authority. */
 function WhoseRecord() {
   const { access, data, self, persona } = usePortal()
+  const { t, td } = useT()
   if (self && persona.access.length < 2) return null
+  const caregiver = access.relation === 'caregiver'
   return (
-    <section className={cx('whose', !self && 'proxy', access.level === 'limited' && 'limited')} aria-label="Whose record is open">
-      <Avatar recordId={data.patient.id} size={40} decorative />
+    <section className={cx('whose', !self && 'proxy', access.level === 'limited' && 'limited')} aria-label={t.whose.aria}>
+      <Avatar recordId={data.patient.id} size={64} decorative />
       <div>
       {self ? (
-        <p>You're viewing <strong>your own record</strong> ({data.patient.name}, DOB {fmtDate(data.patient.dob)}).</p>
+        <p>{t.whose.own(data.patient.name, fmtDate(data.patient.dob))}</p>
       ) : (
         <>
-          <p>You're viewing <strong>{data.patient.name}'s record</strong> (DOB {fmtDate(data.patient.dob)}, {access.label.toLowerCase()}) with {access.relation === 'caregiver' ? 'caregiver' : 'parent or guardian'} access{access.grantedBy && access.relation === 'caregiver' ? `, granted by ${access.grantedBy} on ${fmtDate(access.grantedOn!)}` : ''}.</p>
-          {access.level === 'limited' && <p className="small">Limited access. {access.limitNote}</p>}
+          <p>{t.whose.other(data.patient.name, fmtDate(data.patient.dob), td(access.label), caregiver,
+            access.grantedBy && caregiver ? { by: access.grantedBy, on: fmtDate(access.grantedOn!) } : undefined)}</p>
+          {access.level === 'limited' && <p className="small">{t.whose.limited} {td(access.limitNote)}</p>}
         </>
       )}
       </div>
@@ -131,24 +142,36 @@ function WhoseRecord() {
 
 function Restricted({ label }: { label: string }) {
   const { access, data } = usePortal()
+  const { t, td } = useT()
   return (
     <>
       <header className="page-head"><div><h1 tabIndex={-1} id="page-title">{label}</h1></div></header>
       <section className="card">
-        <h2>This part of {data.patient.preferred}'s record is private</h2>
-        <p>{access.limitNote}</p>
-        <p className="muted">{data.patient.preferred} can see it with their own account. For anything urgent, call the clinic.</p>
+        <h2>{t.restricted.title(data.patient.preferred)}</h2>
+        <p>{td(access.limitNote)}</p>
+        <p className="muted">{t.restricted.body(data.patient.preferred)}</p>
+        <ClinicContact />
       </section>
     </>
   )
 }
 
+const NAV_KEY = 'ppd.nav'
+function useNavCollapsed() {
+  const [collapsed, set] = useState(() => { try { return sessionStorage.getItem(NAV_KEY) === 'collapsed' } catch { return false } })
+  const toggle = () => set(c => { const n = !c; try { sessionStorage.setItem(NAV_KEY, n ? 'collapsed' : 'open') } catch { /* storage blocked */ } return n })
+  return [collapsed, toggle] as const
+}
+
 function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void }) {
-  const { log, toasts, timeoutMin, unreadBy, recordId, persona, canSee } = usePortal()
+  const { log, toasts, toast, timeoutMin, unreadBy, recordId, persona, canSee } = usePortal()
+  const { t, lang } = useT()
   const [route, setRoute] = useState<RouteId>(readHash)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [collapsed, toggleCollapsed] = useNavCollapsed()
   const modalRef = useRef<HTMLDivElement>(null)
   const unread = unreadBy[recordId] ?? 0
+  const totalUnread = Object.values(unreadBy).reduce((a, b) => a + b, 0)
 
   useEffect(() => {
     const on = () => setRoute(readHash())
@@ -159,7 +182,6 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
   useEffect(() => {
     if (canSee(route)) log('VIEW', route)
     setMenuOpen(false)
-    document.title = `${routes.find(r => r.id === route)!.label} · ${records[recordId].patient.name} · Patient portal demo`
     document.getElementById('page-title')?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
   }, [route, recordId]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -168,9 +190,19 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
     timeoutMs: timeoutMin * 60_000, warnMs: 30_000, enabled: true,
     onTimeout: () => onSignOut('timeout'),
   })
+
+  // Visual alerts: the tab title shows unread messages and the timeout warning, so nothing relies on sound.
+  useEffect(() => {
+    const page = t.routes[route]
+    document.title = idle.warning
+      ? `${t.shell.warningTitle} · ${t.meta.appName}`
+      : `${totalUnread ? t.shell.unreadTitle(totalUnread) : ''}${t.meta.title(page, records[recordId].patient.name)}`
+  }, [route, recordId, lang, idle.warning, totalUnread, t])
+
   const mins = Math.max(0, Math.floor(idle.remaining / 60000))
   const secs = Math.max(0, Math.floor((idle.remaining % 60000) / 1000))
-  const { View, label } = routes.find(r => r.id === route)!
+  const { View } = routes.find(r => r.id === route)!
+  const label = t.routes[route]
   const stay = () => { idle.extend(); log('SESSION_EXTENDED', 'session') }
 
   // Keep keyboard focus inside the timeout dialog while it's open (WCAG 2.1.2 / 2.4.3).
@@ -185,38 +217,42 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
   }
 
   return (
-    <div className="shell">
-      <a href="#main" className="skip" onClick={e => { e.preventDefault(); document.getElementById('page-title')?.focus() }}>Skip to content</a>
+    <div className={cx('shell', collapsed && 'nav-collapsed')}>
+      <a href="#main" className="skip" onClick={e => { e.preventDefault(); document.getElementById('page-title')?.focus() }}>{t.shell.skip}</a>
       <aside className="side" inert={idle.warning || undefined}>
         <div className="side-top">
           <div className="brand">
             <svg viewBox="0 0 24 24" className="brand-mark" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" /></svg>
-            <div><strong>{clinic.name}</strong><span>Patient portal</span></div>
+            <div className="brand-text"><strong>{clinic.name}</strong><span>{t.meta.portal}</span></div>
           </div>
-          <button className="btn sm menu-btn" aria-expanded={menuOpen} aria-controls="portal-nav" onClick={() => setMenuOpen(o => !o)}>{menuOpen ? 'Close menu' : 'Menu'}</button>
+          <button className="btn sm menu-btn" aria-expanded={menuOpen} aria-controls="portal-nav" onClick={() => setMenuOpen(o => !o)}>{menuOpen ? t.shell.closeMenu : t.shell.menu}</button>
+          <button className="nav-toggle" aria-expanded={!collapsed} aria-controls="portal-nav" aria-label={collapsed ? t.shell.expand : t.shell.collapse} title={collapsed ? t.shell.expand : t.shell.collapse} onClick={toggleCollapsed}>
+            <svg viewBox="0 0 24 24" className="icon" aria-hidden="true"><path d={collapsed ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6'} /></svg>
+          </button>
         </div>
-        <nav aria-label="Portal sections" className={cx('nav', menuOpen && 'open')} id="portal-nav">
+        <nav aria-label={t.shell.navLabel} className={cx('nav', menuOpen && 'open')} id="portal-nav">
           {routes.filter(r => canSee(r.id)).map(r => (
-            <a key={r.id} href={`#${r.id}`} className={cx('nav-item', route === r.id && 'on')} aria-current={route === r.id ? 'page' : undefined}>
-              <Icon d={r.icon} /> <span>{r.label}</span>
-              {r.id === 'messages' && unread > 0 && <span className="count"><span aria-hidden="true">{unread}</span><span className="sr">, {unread} unread</span></span>}
+            <a key={r.id} href={`#${r.id}`} className={cx('nav-item', route === r.id && 'on')} aria-current={route === r.id ? 'page' : undefined} title={collapsed ? t.routes[r.id] : undefined}>
+              <Icon d={r.icon} /> <span className="nav-label">{t.routes[r.id]}</span>
+              {r.id === 'messages' && unread > 0 && <span className="count"><span aria-hidden="true">{unread}</span><span className="sr">{t.shell.unread(unread)}</span></span>}
             </a>
           ))}
         </nav>
-        <p className="side-note">Demo with synthetic data. No real patient information.</p>
+        <p className="side-note">{t.shell.sideNote}</p>
       </aside>
 
       <div className="main-col" inert={idle.warning || undefined}>
         <header className="topbar">
-          <span className="demo-pill">Demo</span>
-          <span className="who-top">Signed in as <strong>{persona.user.name}</strong></span>
+          <span className="demo-pill">{t.meta.demo}</span>
+          <span className="who-top">{t.shell.signedInAs} <strong>{persona.user.name}</strong></span>
           <RecordSwitcher />
-          <span className="timer" title="Session ends after inactivity">
+          <LanguagePicker onChange={() => { log('LANGUAGE_CHANGED', 'settings'); toast(tr().lang.changed) }} />
+          <span className="timer" title={t.shell.sessionEnds}>
             <svg viewBox="0 0 24 24" className="icon sm" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" /></svg>
-            <span className="sr">Automatic sign-out in </span>
+            <span className="sr">{t.shell.autoSignOut}</span>
             <span className="mono">{mins}:{String(secs).padStart(2, '0')}</span>
           </span>
-          <button className="btn ghost sm" onClick={() => onSignOut('user')}>Sign out</button>
+          <button className="btn ghost sm" onClick={() => onSignOut('user')}>{t.shell.signOut}</button>
         </header>
         <WhoseRecord />
         <main id="main" className="content" key={recordId}>{canSee(route) ? <View /> : <Restricted label={label} />}</main>
@@ -224,27 +260,27 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
 
       {idle.warning && (
         <div className="modal-back" role="presentation">
-          <div className="modal" role="alertdialog" aria-modal="true" aria-labelledby="to-title" aria-describedby="to-body" ref={modalRef} onKeyDown={trap}>
-            <h2 id="to-title">Are you still there?</h2>
-            <p id="to-body">For your privacy, you'll be signed out in <strong>{secs} seconds</strong> because there's been no activity.</p>
+          <div className="modal alert-flash" role="alertdialog" aria-modal="true" aria-labelledby="to-title" aria-describedby="to-body" ref={modalRef} onKeyDown={trap}>
+            <h2 id="to-title">{t.shell.stillThere}</h2>
+            <p id="to-body">{t.shell.timeoutBody(secs)}</p>
             <div className="row">
-              <button className="btn primary" autoFocus onClick={stay}>Stay signed in</button>
-              <button className="btn ghost" onClick={() => onSignOut('user')}>Sign out now</button>
+              <button className="btn primary" autoFocus onClick={stay}>{t.shell.stay}</button>
+              <button className="btn ghost" onClick={() => onSignOut('user')}>{t.shell.signOutNow}</button>
             </div>
           </div>
         </div>
       )}
 
       <div className="toasts" role="status" aria-live="polite">
-        {toasts.map(t => <div key={t.id} className="toast">{t.text}</div>)}
+        {toasts.map(x => <div key={x.id} className="toast">{x.text}</div>)}
       </div>
     </div>
   )
 }
 
-export default function App() {
+function Root() {
   const [persona, setPersona] = useState<Persona | null>(null)
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState<'' | 'user' | 'timeout'>('')
   const [epoch, setEpoch] = useState(0)
   const personaRef = useRef<Persona | null>(null)
   personaRef.current = persona
@@ -258,14 +294,19 @@ export default function App() {
   const signOut = useCallback(async (reason: 'user' | 'timeout') => {
     await audit.record(personaRef.current?.user.id ?? 'unknown', reason === 'timeout' ? 'SESSION_TIMEOUT' : 'SIGN_OUT', 'session')
     closeVault()
+    applyPrefs(defaultPrefs()) // display settings belong to the account, so the sign-in page starts plain
     setPersona(null)
     setEpoch(e => e + 1) // remount the portal so no PHI stays in React state
-    setNotice(reason === 'timeout' ? 'You were signed out after a period of inactivity.' : 'You have signed out.')
-    document.title = 'Sign in · Patient portal demo'
+    setNotice(reason)
     try { history.replaceState(null, '', location.pathname + location.search) } catch { location.hash = '' }
   }, [])
 
+  const t = useT().t
   return persona
     ? <PortalProvider key={epoch} persona={persona}><Portal onSignOut={signOut} /></PortalProvider>
-    : <SignIn onSignedIn={signIn} notice={notice} />
+    : <SignIn onSignedIn={signIn} notice={notice === 'timeout' ? t.shell.timedOut : notice === 'user' ? t.shell.signedOut : ''} />
+}
+
+export default function App() {
+  return <LanguageProvider><Root /></LanguageProvider>
 }
