@@ -126,6 +126,16 @@ describe('parent with several children (Alicia)', () => {
     expect($().textContent).toContain('as the parent or guardian')
   })
 
+  it('highlights the balance card only when something is owed', async () => {
+    await openRecord('mateo')
+    await go('billing')
+    expect($().querySelector('.balance')?.classList.contains('due')).toBe(true)
+    await openRecord('sofia')
+    await go('billing')
+    expect($().querySelector('.balance')?.textContent).toContain('$0.00')
+    expect($().querySelector('.balance')?.classList.contains('due')).toBe(false)
+  })
+
   it('books a follow-up from a result on a child record', async () => {
     await openRecord('sofia')
     await go('results')

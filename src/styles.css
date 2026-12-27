@@ -200,7 +200,7 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .med h2{font-size:1.25rem}.directions{font-weight:600;font-size:1.0625rem;margin:4px 0 0}
 .med .btn{justify-self:start;margin-top:6px}
 .done{color:var(--good);font-weight:600;margin:6px 0 0}
-.balance{display:grid;gap:6px;align-content:start;justify-items:start;border-color:var(--accent);border-width:2px}
+.balance{display:grid;gap:6px;align-content:start;justify-items:start;border-width:2px}.balance.due{border-color:var(--accent)}
 .big{font-size:3rem;line-height:1.05;font-weight:700;color:var(--accent-ink)}
 .vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.375rem),1fr));gap:16px}
 .vitals strong{font-size:1.75rem}
