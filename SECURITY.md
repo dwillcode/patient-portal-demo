@@ -14,6 +14,7 @@ This demo shows how a patient portal's front end carries its share of the HIPAA 
 
 ## Other controls
 
+- **Telling patients apart.** The record switcher and the whose-record banner show each person's photo, full name and date of birth, because two dependents can share a name and picking the wrong one is a patient-safety risk. Name plus date of birth are the two identifiers clinics use to confirm a patient. Date of birth is shown there in full only to the signed-in account holder, and only for records they are allowed to open; opening a record is logged. Everywhere else (the health summary) it stays masked until revealed, and the reveal is logged.
 - **Minimum necessary display.** Date of birth, record number, phone, address and member ID are masked. Showing one is logged and it re-hides after 10 seconds.
 - **Encrypted drafts.** Unsent messages are saved to `sessionStorage` as AES-GCM 256 ciphertext with a fresh IV each time. The key is non-extractable, lives only in memory, and is dropped at sign-out, which also clears the stored ciphertext.
 - **No HTML rendering of user text.** Messages render through React text nodes; nothing uses `dangerouslySetInnerHTML`.

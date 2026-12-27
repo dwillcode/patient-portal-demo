@@ -60,6 +60,7 @@ export async function signIn(personaId: 'single' | 'caregiver' | 'parent') {
 
 /** Opens another record from the switcher in the top bar. */
 export async function openRecord(recordId: string) {
-  await setValue(host.querySelector<HTMLSelectElement>('#record-switch')!, recordId)
-  await act(async () => { (host.querySelector('.switcher') as HTMLFormElement).requestSubmit(); await wait(30) })
+  if (!host.querySelector('.sw-panel')) await click(host.querySelector('.sw-toggle'))
+  await click(host.querySelector(`.sw-option[data-record="${recordId}"]`))
+  expect(host.querySelector('.sw-panel'), 'switcher closes after a pick').toBeNull()
 }

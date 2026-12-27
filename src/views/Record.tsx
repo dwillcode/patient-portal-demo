@@ -1,4 +1,6 @@
 import { Badge, Card, Masked, PageHead } from '../components/ui'
+import { Avatar } from '../components/Avatar'
+import { photos } from '../data/photos'
 import { records } from '../data/households'
 import { fmtDate } from '../lib'
 import { maskEmail } from '../security/mask'
@@ -15,7 +17,7 @@ function AccessCard() {
           <ul className="list">
             {others.map(a => (
               <li key={a.recordId}>
-                <span><strong>{records[a.recordId].patient.name}</strong><br /><span className="muted small">{a.label} · {a.relation === 'caregiver' ? 'caregiver' : 'parent'} access until {fmtDate(a.expires!)}</span></span>
+                <span><strong>{records[a.recordId].patient.name}</strong><br /><span className="muted small">{a.label} · {a.relation === 'caregiver' ? 'caregiver' : 'parent or guardian'} access until {fmtDate(a.expires!)}</span></span>
                 <Badge tone={a.level === 'full' ? 'good' : 'warn'}>{a.level === 'full' ? 'Full access' : 'Limited access'}</Badge>
               </li>
             ))}
@@ -50,6 +52,10 @@ export function Record() {
       />
       <div className="grid2">
         <Card title={self ? 'About you' : `About ${patient.preferred}`}>
+          <figure className="id-photo">
+            <Avatar recordId={patient.id} size={96} />
+            <figcaption className="small muted">Photo taken at the new-patient visit on {fmtDate(photos[patient.id]?.takenOn ?? patient.dob)}. It helps staff and family confirm they have the right person. This demo uses an illustration.</figcaption>
+          </figure>
           <dl className="facts">
             <div><dt>Name</dt><dd>{patient.name}</dd></div>
             <div><dt>Date of birth</dt><dd><Masked label="date of birth" value={fmtDate(patient.dob)} /></dd></div>

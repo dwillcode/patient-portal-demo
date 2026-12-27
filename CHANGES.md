@@ -53,3 +53,12 @@ Results: `npm test` 36 passed (5 files); `npm run build` succeeded.
 - Sign-in screens now set their own page titles; the whose-record banner is a labelled region (found by axe).
 - Docs: README (new account table and a plain note that GitHub Pages can't send the response headers), SECURITY.md, threat model (new proxy-access row), case study, accessibility statement, and the "How it was built" page (proxy access moved from the roadmap to what's built).
 - Tests: `src/data/households.test.ts`, `src/personas.test.tsx` (each account end to end) and `src/a11y-personas.test.tsx` (axe on every screen of every record). `npm test` 52 passed (8 files); `npm run build` succeeded.
+
+# Changes on Dec 27, 2026 (fifth round): photos and a clearer record switcher
+
+- Each record has a profile photo, noted as taken at the new-patient visit. They're simple illustrations drawn in code (`src/data/photos.ts`, `src/components/Avatar.tsx`), never photos of real people.
+- The record switcher is now a button that opens a list showing every person's photo, name, date of birth and relationship (a native select can't show images). Arrow keys, Escape and focus return are handled and tested.
+- The whose-record banner shows the open record's photo, name and date of birth; the health summary shows the photo with alt text and a caption.
+- New same-name case: Alicia is also legal guardian of her niece, Sofia Moreno (4), so the switcher has to tell two Sofia Morenos apart.
+- Date of birth: shown in full in the switcher and banner, only to the signed-in account holder and only for records they can open, because name plus date of birth is how clinics tell patients apart. It stays masked on the health summary. Written up in SECURITY.md; new threat-model row for picking the wrong dependent.
+- Tests: same-name and keyboard tests in `personas.test.tsx`; axe runs on every screen of the new record too. `npm test` 54 passed (8 files); `npm run build` succeeded.

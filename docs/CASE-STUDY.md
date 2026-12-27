@@ -14,6 +14,6 @@
 
 **What it shows a client.** I can ship regulated healthcare UI quickly without cutting corners on security or accessibility, and I can explain every control in plain language to compliance, product and engineering.
 
-**Accounts for real families.** Three demo accounts show the workflows portals get wrong most often: a single patient, a caregiver with proxy access to a parent, and a parent of three whose 15-year-old's record is partly private under a teen privacy policy. A switcher opens each record, a banner always says whose record is open and on what authority, and every switch and view is logged under the account holder.
+**Accounts for real families.** Three demo accounts show the workflows portals get wrong most often: a single patient, a caregiver with proxy access to a parent, and a parent of three whose 15-year-old's record is partly private under a teen privacy policy. A switcher opens each record and shows every person's photo, name and date of birth, so two children with the same name can't be mixed up (the demo includes that case). A banner always says whose record is open and on what authority, and every switch and view is logged under the account holder.
 
 **Next for a real deployment.** A live FHIR R4 connection with SMART on FHIR launch, sign-in through the organization's identity provider plus passkeys, proxy rules enforced on the server with consent forms on file, and a server-side write-once audit trail under a BAA.

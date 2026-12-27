@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { clinic } from './data/patient'
 import { personaById, records, type Persona } from './data/households'
 import { audit } from './security/audit'
@@ -16,6 +16,7 @@ import { Record } from './views/Record'
 import { Security } from './views/Security'
 import { About } from './views/About'
 import { cx, fmtDate } from './lib'
+import { Avatar } from './components/Avatar'
 
 export const routes = [
   { id: 'home', label: 'Home', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', View: Home },
@@ -39,25 +40,71 @@ function Icon({ d }: { d: string }) {
   return <svg viewBox="0 0 24 24" className="icon" aria-hidden="true"><path d={d} /></svg>
 }
 
-/** Shows whose record is open and lets the account holder open another one they have access to. */
+/**
+ * Record switcher. A native select can't show photos, so this is a disclosure
+ * button with a list of buttons: each shows the person's photo, name, date of
+ * birth and relationship, so two people with the same name can't be mixed up.
+ * Date of birth is shown in full here on purpose; see SECURITY.md.
+ */
 function RecordSwitcher() {
   const { persona, recordId, switchRecord, unreadBy } = usePortal()
-  const [pick, setPick] = useState(recordId)
-  useEffect(() => setPick(recordId), [recordId])
+  const [open, setOpen] = useState(false)
+  const wrap = useRef<HTMLDivElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    wrap.current?.querySelector<HTMLButtonElement>('.sw-option[aria-current="true"]')?.focus()
+    const away = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('pointerdown', away)
+    return () => document.removeEventListener('pointerdown', away)
+  }, [open])
+
   if (persona.access.length < 2) return null
-  const submit = (e: FormEvent) => { e.preventDefault(); switchRecord(pick) }
+  const cur = records[recordId].patient
+  const options = () => [...(wrap.current?.querySelectorAll<HTMLButtonElement>('.sw-option') ?? [])]
+  const keys = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') { e.preventDefault(); setOpen(false); toggle.current?.focus(); return }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    e.preventDefault()
+    const list = options(), i = list.indexOf(document.activeElement as HTMLButtonElement)
+    list[(i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus()
+  }
+  const pick = (id: string) => { setOpen(false); if (id === recordId) toggle.current?.focus(); else switchRecord(id) }
+
   return (
-    <form className="switcher" onSubmit={submit}>
-      <label htmlFor="record-switch">Record</label>
-      <select id="record-switch" value={pick} onChange={e => setPick(e.target.value)}>
-        {persona.access.map(a => (
-          <option key={a.recordId} value={a.recordId}>
-            {records[a.recordId].patient.name} ({a.label}{a.level === 'limited' ? ', limited' : ''}){unreadBy[a.recordId] ? `, ${unreadBy[a.recordId]} new` : ''}
-          </option>
-        ))}
-      </select>
-      <button className="btn sm primary" disabled={pick === recordId}>Open record</button>
-    </form>
+    <div className="switcher" ref={wrap} onKeyDown={keys}>
+      <button ref={toggle} className="sw-toggle" aria-expanded={open} aria-controls="record-list" onClick={() => setOpen(o => !o)}>
+        <Avatar recordId={recordId} size={30} decorative />
+        <span className="sw-cur"><span className="sr">Record open: </span><strong>{cur.name}</strong><span className="small">DOB {fmtDate(cur.dob)}</span></span>
+        <span className="sr">. Change record</span>
+        <svg viewBox="0 0 24 24" className="icon sm" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+      </button>
+      {open && (
+        <div className="sw-panel" id="record-list">
+          <p className="sw-title" id="record-list-title">Records you can open</p>
+          <ul aria-labelledby="record-list-title">
+            {persona.access.map(a => {
+              const pt = records[a.recordId].patient
+              const n = unreadBy[a.recordId]
+              return (
+                <li key={a.recordId}>
+                  <button className="sw-option" data-record={a.recordId} aria-current={a.recordId === recordId ? 'true' : undefined} onClick={() => pick(a.recordId)}>
+                    <Avatar recordId={a.recordId} size={44} decorative />
+                    <span className="sw-text">
+                      <strong>{pt.name}</strong>
+                      <span>DOB {fmtDate(pt.dob)} · {a.label}</span>
+                      {(a.level === 'limited' || n > 0) && <span className="small">{[a.level === 'limited' && 'Limited access', n > 0 && `${n} new message${n > 1 ? 's' : ''}`].filter(Boolean).join(' · ')}</span>}
+                    </span>
+                    {a.recordId === recordId && <span className="badge good">Open</span>}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -67,14 +114,17 @@ function WhoseRecord() {
   if (self && persona.access.length < 2) return null
   return (
     <section className={cx('whose', !self && 'proxy', access.level === 'limited' && 'limited')} aria-label="Whose record is open">
+      <Avatar recordId={data.patient.id} size={40} decorative />
+      <div>
       {self ? (
-        <p>You're viewing <strong>your own record</strong>.</p>
+        <p>You're viewing <strong>your own record</strong> ({data.patient.name}, DOB {fmtDate(data.patient.dob)}).</p>
       ) : (
         <>
-          <p>You're viewing <strong>{data.patient.name}'s record</strong> ({access.label.toLowerCase()}) with {access.relation === 'caregiver' ? 'caregiver' : 'parent'} access{access.grantedBy && access.relation === 'caregiver' ? `, granted by ${access.grantedBy} on ${fmtDate(access.grantedOn!)}` : ''}.</p>
+          <p>You're viewing <strong>{data.patient.name}'s record</strong> (DOB {fmtDate(data.patient.dob)}, {access.label.toLowerCase()}) with {access.relation === 'caregiver' ? 'caregiver' : 'parent or guardian'} access{access.grantedBy && access.relation === 'caregiver' ? `, granted by ${access.grantedBy} on ${fmtDate(access.grantedOn!)}` : ''}.</p>
           {access.level === 'limited' && <p className="small">Limited access. {access.limitNote}</p>}
         </>
       )}
+      </div>
     </section>
   )
 }

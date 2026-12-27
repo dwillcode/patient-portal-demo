@@ -14,6 +14,7 @@ Drafted with an AI pass screen by screen, then reviewed by the engineer. Each ke
 | Audit log | Covering tracks by editing the log | Repudiation / tampering | SHA-256 hash chain with verification | Write-once storage, separate audit service |
 | Whole app | Third-party script leaking data | Information disclosure | No analytics or trackers; strict CSP in `_headers` and `vercel.json` | Same, plus subresource integrity |
 | Whole app | Clickjacking | Tampering | `frame-ancestors 'none'` in production headers (not on the GitHub Pages demo, which can't send headers) | Same |
+| Proxy access | Acting on the wrong dependent when two share a name | Patient safety / tampering | Switcher and banner show photo, name and date of birth for every record; picking a record needs a deliberate press | Same, plus a confirmation step before sending messages or booking for someone other than yourself |
 | Proxy access | A caregiver or parent sees more than they're allowed, or acts on the wrong person's record | Information disclosure / repudiation | Access scoped per record; a teen record hides messages, results and medications; a banner always names whose record is open; switches and every view are logged with the record named | Same rules enforced server-side on every API call, consent forms on file, access that expires and is reviewed |
 | Billing | Card data passing through the portal | Information disclosure | Payments disabled | Hosted payment page from a PCI-compliant processor |
 

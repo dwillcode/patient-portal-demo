@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
+import { act } from 'react'
 import { $, byText, click, go, mount, openRecord, signIn } from './test-helpers'
 import { audit } from './security/audit'
 import { AuditLog } from './security/audit'
@@ -27,7 +28,7 @@ describe('single patient (Jordan)', () => {
     await mount()
     await go('home')
     await signIn('single')
-    expect($().querySelector('#record-switch')).toBeNull()
+    expect($().querySelector('.sw-toggle')).toBeNull()
     expect($().querySelector('.who-top')?.textContent).toContain('Jordan Rivera')
     expect($().querySelector('h1')?.textContent).toContain('A1c is down to 6.6%')
     await go('messages')
@@ -86,9 +87,11 @@ describe('parent with several children (Alicia)', () => {
     await mount()
     await go('home')
     await signIn('parent')
-    const options = [...$().querySelectorAll('#record-switch option')].map(o => o.textContent)
-    expect(options).toHaveLength(4)
-    expect(options.find(o => o?.includes('Lucas'))).toContain('limited')
+    await click($().querySelector('.sw-toggle'))
+    const options = [...$().querySelectorAll('.sw-option')].map(o => o.textContent ?? '')
+    expect(options).toHaveLength(5)
+    expect(options.find(o => o.includes('Lucas'))).toContain('Limited access')
+    await click($().querySelector('.sw-toggle'))
 
     await openRecord('sofia')
     await go('home')
@@ -132,5 +135,29 @@ describe('parent with several children (Alicia)', () => {
     await click(form.querySelector('input[name="slot"]'))
     await click(byText('button', 'Book visit'))
     expect($().textContent).toContain('Booked for')
+  })
+
+  it('tells two children with the same name apart by photo and date of birth', async () => {
+    await click($().querySelector('.sw-toggle'))
+    const sofias = [...$().querySelectorAll('.sw-option')].filter(o => o.textContent?.includes('Sofia Moreno'))
+    expect(sofias).toHaveLength(2)
+    expect(sofias[0].textContent).toContain('DOB Jun 3, 2017')
+    expect(sofias[1].textContent).toContain('DOB Feb 10, 2022')
+    expect(sofias.every(o => o.querySelector('svg.avatar'))).toBe(true)
+    await click($().querySelector('.sw-option[data-record="sofia-c"]'))
+    expect(whose()).toContain('DOB Feb 10, 2022')
+    expect($().querySelector('.sw-toggle')?.textContent).toContain('DOB Feb 10, 2022')
+    await go('record')
+    const photo = $().querySelector('.id-photo [role="img"]')
+    expect(photo?.getAttribute('aria-label')).toBe('Photo of Sofia Moreno, taken at the new-patient visit on Nov 14, 2025. Illustrated stand-in for this demo.')
+  })
+
+  it('closes the switcher with Escape and returns focus to its button', async () => {
+    const toggle = $().querySelector<HTMLButtonElement>('.sw-toggle')!
+    await click(toggle)
+    expect(document.activeElement?.getAttribute('aria-current')).toBe('true')
+    await act(async () => { document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
+    expect($().querySelector('.sw-panel')).toBeNull()
+    expect(document.activeElement).toBe(toggle)
   })
 })

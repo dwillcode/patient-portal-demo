@@ -214,13 +214,29 @@ const lucas: RecordData = {
   highlight: { title: "Lucas's sports physical is on January 13", lead: 'Bring the school athletic form. Some parts of a teen\'s record stay private between the teen and the care team.', href: '#appointments', cta: 'See appointments' },
 }
 
+// Alicia is also legal guardian of her niece, who shares Sofia's name.
+// The record switcher tells the two apart by photo and date of birth.
+const sofiaC: RecordData = {
+  patient: { id: 'sofia-c', name: 'Sofia Moreno', preferred: 'Sofia', dob: '2022-02-10', mrn: 'OFM-6620-3357', phone: alicia.patient.phone, email: alicia.patient.email, address: kidAddr, ...plan('66190-3357'), pcp: 'Dr. Nina Shah', pcpId: 'shah' },
+  appointments: [
+    { id: 'sc1', providerId: 'shah', type: 'New-patient visit', start: '2025-11-14T09:30', minutes: 45, mode: 'In person', status: 'Completed', location: peds },
+    { id: 'sc2', providerId: 'shah', type: 'Well-child visit', start: '2027-02-17T09:00', minutes: 30, mode: 'In person', status: 'Upcoming', location: peds },
+  ],
+  threads: [],
+  medications: [],
+  summary: { ...blank, allergies: [{ name: 'Amoxicillin', reaction: 'Rash', severity: 'Mild' }], immunizations: [{ name: 'Influenza', date: '2026-10-12' }, { name: 'DTaP, dose 4', date: '2023-05-22' }], careGaps: [{ label: 'Kindergarten shots (DTaP, polio, MMR, varicella)', due: 'Due before August 2027' }] },
+  statements: [],
+  bundle: bundleOf([]),
+  highlight: { title: 'Sofia (age 4) has a well-child visit on February 17', lead: "This is your niece's record, not your daughter's. Check the photo and date of birth at the top before you act.", href: '#appointments', cta: 'See appointments' },
+}
+
 const jordanData: RecordData = {
   patient: jordan.patient, appointments: jordan.appointments, threads: jordan.threads, medications: jordan.medications,
   summary: jordan.record, statements: jordan.statements, bundle: resultsBundle,
   highlight: { title: 'Your A1c is down to 6.6%', lead: "That's your lowest result in a year. Dr. Okafor left you a note about it.", href: '#messages', cta: 'Read the note' },
 }
 
-export const records: Record<string, RecordData> = { jordan: jordanData, marcus, evelyn, alicia, sofia, mateo, lucas }
+export const records: Record<string, RecordData> = { jordan: jordanData, marcus, evelyn, alicia, sofia, mateo, lucas, 'sofia-c': sofiaC }
 
 const teenNote = 'Lucas is 15. Under the clinic\'s teen privacy policy, parents can see visits, bills and immunizations, while messages, results and medications stay between Lucas and the care team.'
 
@@ -239,13 +255,14 @@ export const personas: Persona[] = [
     ],
   },
   {
-    id: 'parent', title: 'Parent of three', summary: 'Alicia manages care for Sofia (9), Mateo (6) and Lucas (15), whose record is partly private.',
+    id: 'parent', title: 'Parent of three', summary: 'Alicia manages care for Sofia (9), Mateo (6) and Lucas (15), whose record is partly private, and for her niece, also named Sofia (4).',
     user: { id: 'usr-alicia', name: 'Alicia Moreno', username: 'amoreno.demo', phone: alicia.patient.phone },
     access: [
       { recordId: 'alicia', relation: 'self', label: 'You', level: 'full' },
       { recordId: 'sofia', relation: 'parent', label: 'Daughter, 9', level: 'full', grantedBy: 'Parent or guardian', grantedOn: '2017-06-03', expires: '2030-06-03' },
       { recordId: 'mateo', relation: 'parent', label: 'Son, 6', level: 'full', grantedBy: 'Parent or guardian', grantedOn: '2020-09-12', expires: '2033-09-12' },
       { recordId: 'lucas', relation: 'parent', label: 'Son, 15', level: 'limited', grantedBy: 'Parent or guardian', grantedOn: '2011-04-28', expires: '2029-04-28', limitNote: teenNote },
+      { recordId: 'sofia-c', relation: 'parent', label: 'Niece, 4, legal guardian', level: 'full', grantedBy: 'Guardianship papers on file', grantedOn: '2025-11-14', expires: '2040-02-10' },
     ],
   },
 ]
