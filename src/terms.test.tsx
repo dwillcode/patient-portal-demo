@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { act } from 'react'
 import { $, chooseLanguage, click, go, mount, openRecord, signIn } from './test-helpers'
-import { personaById } from './data/households'
+import { personaById, records } from './data/households'
 import { routes } from './App'
 import { findTerms, glossary } from './i18n/glossary'
 import { languages, type Lang } from './i18n'
@@ -49,7 +49,7 @@ describe('definitions', () => {
       const missing = new Set<string>(), unmarked = new Set<string>()
       for (const a of personaById(persona).access) {
         if (persona !== 'single') await openRecord(a.recordId)
-        for (const r of [...routes.map(r => r.id), 'appointments/new', 'messages/new']) {
+        for (const r of [...routes.map(r => r.id), 'appointments/new', 'messages/new', ...records[a.recordId].appointments.filter(v => v.status === 'Completed').map(v => `appointments/summary-${v.id}`)]) {
           await go(r)
           for (const b of $().querySelectorAll('.panel-head[aria-expanded="false"]')) await click(b)
           check(lang, `${a.recordId} ${r}`, missing, unmarked)

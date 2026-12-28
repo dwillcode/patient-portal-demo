@@ -95,4 +95,103 @@ export const dataEs: Record<string, string> = {
   'Normal for her age. No iron supplement needed.': 'Normal para su edad. No necesita suplemento de hierro.',
   'Improving steadily, and under the goal of 7% we set together. Keep the evening walks going.': 'Mejora de forma constante y está por debajo de la meta de 7 % que fijamos juntos. Siga con las caminatas por la tarde.',
   'Kidney function is normal. Fasting glucose fits with where your A1c was at the time.': 'La función renal es normal. La glucosa en ayunas concuerda con su A1c de ese momento.',
+  // Visit summaries. The doctors' notes stay in English.
+  'A yearly physical and a check on type 2 diabetes.':
+    'Examen físico anual y control de la diabetes tipo 2.',
+  'Blood pressure was 128/82. Keep taking lisinopril every morning.':
+    'La presión arterial fue de 128/82. Siga tomando lisinopril cada mañana.',
+  'A1c was 6.9%, just under the goal of 7%. The metformin dose stays the same for now.':
+    'La A1c fue de 6.9 %, apenas por debajo de la meta de 7 %. Por ahora, la dosis de metformina no cambia.',
+  'You had the flu and COVID-19 vaccines.':
+    'Recibió las vacunas contra la gripe y el COVID-19.',
+  'Get a diabetic eye exam. Send us a message if you need a referral.':
+    'Hágase un examen de los ojos para la diabetes. Envíenos un mensaje si necesita una referencia médica.',
+  'Repeat the A1c test in December.':
+    'Repita la prueba de A1c en diciembre.',
+  'Come back in January to talk about the metformin dose and have a urine test for kidney health.':
+    'Vuelva en enero para hablar de la dosis de metformina y hacerse un análisis de orina para revisar los riñones.',
+  'Keep up the evening walks.':
+    'Siga con las caminatas por la tarde.',
+  'A first visit with a diabetes specialist, to see whether the treatment plan is working.':
+    'Primera cita con una especialista en diabetes, para ver si el tratamiento funciona.',
+  'A1c came down from 7.4% to 7.1%, so the plan is working.':
+    'La A1c bajó de 7.4 % a 7.1 %, así que el plan funciona.',
+  'No new medicine is needed. Keep taking metformin with dinner.':
+    'No necesita un medicamento nuevo. Siga tomando metformina con la cena.',
+  'We set a goal together: an A1c under 7%.':
+    'Fijamos una meta juntos: una A1c por debajo de 7 %.',
+  'Walk for 20 to 30 minutes after dinner on most days.':
+    'Camine de 20 a 30 minutos después de cenar, casi todos los días.',
+  'Take both metformin tablets with dinner.':
+    'Tome las dos tabletas de metformina con la cena.',
+  'Have a video check-in this winter.':
+    'Tenga una consulta por video este invierno.',
+  'A yearly Medicare wellness visit.':
+    'Cita anual de bienestar de Medicare.',
+  'Blood pressure was 138/84. Keep taking amlodipine every morning.':
+    'La presión arterial fue de 138/84. Siga tomando amlodipino cada mañana.',
+  'Kidney function is a little lower than last year. We will test it again in three months.':
+    'La función renal está un poco más baja que el año pasado. La volveremos a revisar en tres meses.',
+  'We ordered a blood count and a thyroid test.':
+    'Pedimos un hemograma y una prueba de tiroides.',
+  'Have the blood count and thyroid test within a week.':
+    'Hágase el hemograma y la prueba de tiroides en menos de una semana.',
+  'Ask for an alendronate refill. None are left.':
+    'Pida un resurtido de alendronato. No queda ninguno.',
+  'Come back in January to check blood pressure and thyroid.':
+    'Vuelva en enero para revisar la presión arterial y la tiroides.',
+  'Have a bone density scan by March. Send us a message to set it up.':
+    'Hágase una prueba de densidad ósea antes de marzo. Envíenos un mensaje para programarla.',
+  'Call us about dizziness, a fall, or new swelling in the legs.':
+    'Llámenos si hay mareos, una caída o una nueva hinchazón en las piernas.',
+  'A yearly physical.':
+    'Examen físico anual.',
+  'Everything we checked was normal.':
+    'Todo lo que revisamos salió normal.',
+  'No medicines are needed.':
+    'No necesita medicamentos.',
+  'Get a flu shot in the fall.':
+    'Póngase la vacuna contra la gripe en el otoño.',
+  'Book the next yearly physical for August.':
+    'Reserve el próximo examen físico anual para agosto.',
+  'A yearly check-up, and a look at how the asthma is doing.':
+    'Revisión anual y control del asma.',
+  'Height and weight are on track: 52 inches and 61 pounds.':
+    'La estatura y el peso van bien: 52 pulgadas y 61 libras.',
+  'Hemoglobin was normal, so no iron supplement is needed.':
+    'La hemoglobina salió normal, así que no necesita suplemento de hierro.',
+  'The albuterol inhaler stays the same. Use it with the spacer.':
+    'El inhalador de albuterol no cambia. Úselo con el espaciador.',
+  'Keep the inhaler and the epinephrine auto-injector close by, at school too.':
+    'Tenga siempre cerca el inhalador y el autoinyector de epinefrina, también en la escuela.',
+  'Bring the school asthma form to us before winter classes start.':
+    'Tráiganos el formulario de asma de la escuela antes de que empiecen las clases de invierno.',
+  'Have an asthma check-in this winter.':
+    'Tenga una cita de control del asma este invierno.',
+  'Call us if the inhaler is needed more than two days a week. Call 911 if breathing is hard work or the inhaler does not help.':
+    'Llámenos si necesita el inhalador más de dos días por semana. Llame al 911 si le cuesta mucho respirar o si el inhalador no ayuda.',
+  'Ear pain after a cold.':
+    'Dolor de oído después de un resfriado.',
+  'There is some fluid behind the right eardrum, but no infection.':
+    'Hay un poco de líquido detrás del tímpano derecho, pero no hay infección.',
+  'No antibiotic is needed. The fluid usually clears up by itself.':
+    'No necesita antibiótico. El líquido casi siempre se quita solo.',
+  'Give plenty of fluids and rest.':
+    'Dele muchos líquidos y descanso.',
+  'Book a yearly check-up by March. We will look at the ear again then.':
+    'Reserve la revisión anual antes de marzo. Entonces volveremos a revisar el oído.',
+  'Call us about a fever, worse pain, fluid coming out of the ear, or trouble hearing after three months.':
+    'Llámenos si hay fiebre, más dolor, líquido que sale del oído o problemas para oír después de tres meses.',
+  'A first visit with a new doctor.':
+    'Primera cita con una doctora nueva.',
+  'Growth and development are on track.':
+    'El crecimiento y el desarrollo van bien.',
+  'We added an amoxicillin allergy to the record. It caused a rash.':
+    'Agregamos al expediente una alergia a la amoxicilina. Le causó sarpullido.',
+  'Tell every doctor, dentist and pharmacist about the amoxicillin allergy.':
+    'Avise a todos los médicos, dentistas y farmacéuticos sobre la alergia a la amoxicilina.',
+  'Have a yearly check-up this winter.':
+    'Tenga la revisión anual este invierno.',
+  'Get the kindergarten shots before August 2027.':
+    'Póngale las vacunas para el kínder antes de agosto de 2027.',
 }

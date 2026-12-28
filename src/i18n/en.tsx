@@ -181,6 +181,19 @@ const en = {
     simulatedOffer: 'Simulated. In a real portal, the clinic sends this when someone else cancels.',
     calendar: 'Add to calendar', calendarTitle: 'Appointment', calendarSaved: 'Calendar file saved. To protect privacy, it says only "Appointment", with the time and any address.',
   },
+  /** A past visit's summary and the doctor's note. */
+  summary: {
+    title: 'Visit summary', back: '← Back to appointments', about: (type: string, doc: string, day: string) => `${type} with ${doc}, ${day}.`,
+    see: 'See the visit summary', notYet: "The summary will be here when the doctor finishes it.",
+    hidden: (name: string) => `The summary of this visit is private between ${name} and the care team.`,
+    print: 'Print', withNote: "Include the doctor's note", paper: "The portal can't protect a printed copy. Keep it somewhere private.",
+    why: 'Reason for the visit', decided: 'What was decided', steps: 'Next steps', help: 'When to get help',
+    call: 'Questions, or feeling worse? Call', emergency: 'In an emergency, call or text 911.',
+    note: "Doctor's note", noteLead: (doc: string) => `Written by ${doc} for the medical record, in the doctor's own words.`, tapWords: 'Underlined words have a definition.', words: 'Words in this note',
+    wrong: 'Is something unclear or wrong?', ask: 'Ask a question or request a correction',
+    toVisit: 'See the visit', toBook: 'Book a visit', toResults: 'See the results', toMedicines: 'See medicines', toRecord: 'See the health summary', toMessage: 'Send a message',
+    printedNote: '', demo: 'Demo with made-up data. Not a real medical record.',
+  },
   /** Online check-in. */
   checkIn: {
     title: 'Check in online', step: (n: number, of: number) => `Step ${n} of ${of}`,
@@ -405,7 +418,7 @@ const en = {
       SIGN_IN_STARTED: 'Sign-in started', MFA_SUCCESS: 'Second factor passed', MFA_FAILED: 'Wrong code', MFA_LOCKED: 'Locked after wrong codes',
       VIEW: 'Viewed', PHI_REVEAL: 'Revealed', MESSAGE_SENT: 'Message sent', APPOINTMENT_BOOKED: 'Visit booked',
       APPOINTMENT_CANCELLED: 'Visit cancelled', FOLLOWUP_COMPLETED: 'Follow-up done', RECORD_SWITCHED: 'Opened record', REFILL_REQUESTED: 'Refill requested', ATTACHMENT_REJECTED: 'Attachment blocked',
-      SESSION_EXTENDED: 'Session extended', SESSION_TIMEOUT: 'Timed out', SIGN_OUT: 'Signed out', LANGUAGE_CHANGED: 'Language changed', FAMILY_VIEW: 'Family snapshot', APPOINTMENT_MOVED: 'Visit moved', WAITLIST_JOINED: 'Asked for an earlier time', WAITLIST_LEFT: 'Left the earlier-time list', EARLIER_TIME_TAKEN: 'Took an earlier time', CALENDAR_SAVED: 'Calendar file saved', CHECKIN_STARTED: 'Check-in started', CHECKIN_SENT: 'Checked in online', VISIT_LIST_STARTED: 'Visit list started', URGENT_NOTICE_SHOWN: 'Emergency notice shown',
+      SESSION_EXTENDED: 'Session extended', SESSION_TIMEOUT: 'Timed out', SIGN_OUT: 'Signed out', LANGUAGE_CHANGED: 'Language changed', FAMILY_VIEW: 'Family snapshot', VISIT_SUMMARY_OPENED: 'Visit summary opened', VISIT_SUMMARY_PRINTED: 'Visit summary printed', APPOINTMENT_MOVED: 'Visit moved', WAITLIST_JOINED: 'Asked for an earlier time', WAITLIST_LEFT: 'Left the earlier-time list', EARLIER_TIME_TAKEN: 'Took an earlier time', CALENDAR_SAVED: 'Calendar file saved', CHECKIN_STARTED: 'Check-in started', CHECKIN_SENT: 'Checked in online', VISIT_LIST_STARTED: 'Visit list started', URGENT_NOTICE_SHOWN: 'Emergency notice shown',
     } as Record<string, string>,
     hipaa: 'HIPAA technical safeguards, mapped', inDemo: 'In this demo', inProd: 'In production',
     safeguards: [
@@ -469,6 +482,7 @@ const en = {
       ['Hash-chained access log', 'Real SHA-256 chain', 'Kept in memory, not on a server'],
       ['Encrypted drafts', 'Real AES-GCM via Web Crypto', 'Stored in this browser session'],
       ['Masking and reveal logging', 'Real', ''],
+      ['Visit summaries and doctors\' notes', 'Working screens', 'Made-up text. A real portal gets these from the medical record system as soon as the doctor signs them'],
       ['Online check-in, rescheduling and the calendar file', 'Working screens', 'Answers stay in this browser until you sign out. Check-in opens 30 days ahead here so there is something to try; portals often use about 7'],
       ['Requests for an earlier time', 'Simulated offer', 'A button plays the part of the clinic. A real one watches the schedule'],
       ['Appointments, messages, refills', 'Working screens', 'No back end; resets when you sign out'],

@@ -504,3 +504,22 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 
 /* Hover and selected colors ease instead of snapping. */
 .btn,.nav-item,.nav-toggle,.panel-head,.tile,.slot span,.seg-opt span,.thread-btn,.tracker li,.persona span,.sw-toggle,.sw-option,.switch input,.fam-row.link,.admin-nav a{transition:background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out,box-shadow .15s ease-out,filter .15s ease-out}
+
+/* Visit summaries */
+.summary{display:grid;gap:16px}.summary>.back{justify-self:start}.summary .card p:last-child{margin-bottom:0}
+.print-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}.print-bar .checkline,.print-bar p{margin:0}
+.plain-list{margin:0;padding-inline-start:1.4em;display:grid;gap:12px}.plain-list li>.btn{vertical-align:middle}.plain-list li>span{margin-inline-end:12px}
+.doctor-note section+section{margin-top:12px}.doctor-note h3{margin:0 0 4px}.doctor-note p{margin:0}.summary .ask{margin-top:16px}
+.summary-link{display:inline-block;padding:4px 0;min-height:28px}.big-targets .summary-link{min-height:44px;padding:10px 0}
+.print-only{display:none}
+
+/* Paper: black on white, only the page itself, and nothing you can press. */
+@media print{
+  :root,:root[data-theme]{color-scheme:light!important;--bg:#fff;--panel:#fff;--ink:#000;--muted:#333}
+  .no-print,.whose,.side,.topbar,.toasts,.skip,.site-notice,.preview-bar,.modal-back,.term-def{display:none!important}
+  .print-only{display:block}
+  .shell,.main-col,.content{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
+  .card{border:0;border-top:1px solid #999;border-radius:0;box-shadow:none;padding:12px 0}
+  .card li,.doctor-note section{break-inside:avoid}h1,h2,h3{break-after:avoid}
+  .term-btn,a{color:inherit!important;text-decoration:none!important;border:0!important}
+}

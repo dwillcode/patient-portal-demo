@@ -1,6 +1,6 @@
 # Portal features: research and plan
 
-**Status:** approved, with one change: anything that would need a paid or outside service is simulated instead of left out. Step 1 is built.
+**Status:** approved, with one change: anything that would need a paid or outside service is simulated instead of left out. Steps 1 and 2 are built.
 
 ## The short version
 

@@ -17,6 +17,8 @@ import { testName } from '../fhir/explain'
 import { canPrepare } from '../assistant/simulated'
 import { VisitPrep } from './VisitPrep'
 import { CheckIn } from './CheckIn'
+import { VisitSummary } from './VisitSummary'
+import { summaries } from '../data/summaries'
 import { CalendarButton, EarlierTime, focusVisit, MoveVisit, SlotPicker } from '../components/VisitActions'
 import { canCheckIn, checkInOpens, takenTimes } from '../visits'
 
@@ -41,13 +43,17 @@ export function accommodationList(a: Accommodations | undefined, t: Dict): strin
   ].filter((v): v is string => !!v)
 }
 
-/** The visits page, #appointments/prep-<visit> to get ready for one, or #appointments/checkin-<visit> to check in. Neither is offered on limited records: they could show private results, messages or medicines. */
+/** The visits page, #appointments/prep-<visit> to get ready for one, #appointments/checkin-<visit> to check in, or #appointments/summary-<visit> to look back. None is offered on limited records: they could show private results, messages or medicines. */
 export function Appointments() {
   const { appointments, access } = usePortal()
   const [id] = useState(() => /^prep-/.test(routeItem()) ? routeItem().slice(5) : '')
   const [inId] = useState(() => /^checkin-/.test(routeItem()) ? routeItem().slice(8) : '')
+  const [backId] = useState(() => /^summary-/.test(routeItem()) ? routeItem().slice(8) : '')
+  const pastVisit = appointments.find(a => a.id === backId && a.status === 'Completed')
+  const summary = pastVisit && summaries[pastVisit.id]
   const arriving = appointments.find(a => a.id === inId && canCheckIn(a))
   const visit = appointments.find(a => a.id === id && a.status === 'Upcoming' && canPrepare(a.id))
+  if (pastVisit && summary && summary !== 'hidden' && access.level === 'full') return <VisitSummary visit={pastVisit} summary={summary} />
   if (arriving && access.level === 'full') return <CheckIn visit={arriving} />
   return visit && access.level === 'full' ? <VisitPrep visit={visit} /> : <Visits />
 }
@@ -138,7 +144,7 @@ function Visits() {
         <ul className="list">
           {past.map(a => (
             <li key={a.id}>
-              <span className="prov"><ProviderPhoto id={a.providerId} size={40} /><span><strong data-item={a.id} tabIndex={-1}><Terms text={td(a.type)} /></strong><NameIn text={x.withDoc(doc(a.providerId))} /><br /><span className="muted">{fmtDateTime(a.start)}</span></span></span>
+              <span className="prov"><ProviderPhoto id={a.providerId} size={40} /><span><strong data-item={a.id} tabIndex={-1}><Terms text={td(a.type)} /></strong><NameIn text={x.withDoc(doc(a.providerId))} /><br /><span className="muted">{fmtDateTime(a.start)}</span>{a.status === 'Completed' && <PastSummary visit={a} />}</span></span>
               <Badge tone={a.status === 'Cancelled' ? 'bad' : 'neutral'}>{x.status[a.status]}</Badge>
             </li>
           ))}
@@ -146,6 +152,16 @@ function Visits() {
       </Card>
     </>
   )
+}
+
+/** The way into a past visit's summary, or why there isn't one. */
+function PastSummary({ visit }: { visit: Appointment }) {
+  const { access, data } = usePortal()
+  const { t, td } = useT()
+  const x = t.summary, s = summaries[visit.id]
+  if (access.level !== 'full') return <><br /><span className="muted small"><NameIn text={x.hidden(data.patient.preferred)} /></span></>
+  if (!s || s === 'hidden') return <><br /><span className="muted small">{x.notYet}</span></>
+  return <><br /><a className="summary-link" href={link('appointments', `summary-${visit.id}`)}>{x.see}<span className="sr">: {td(visit.type)}, {fmtDay(visit.start)}</span></a></>
 }
 
 export function BookForm({ onDone, taken, preset, provider }: { onDone: () => void; taken: string[]; preset?: BookPreset; provider?: string }) {
