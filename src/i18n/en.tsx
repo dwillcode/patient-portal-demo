@@ -36,8 +36,8 @@ const en = {
   whose: {
     aria: 'Whose record is open',
     own: (name: ReactNode, dob: string) => <>You're viewing <strong>your own record</strong> ({name}, DOB {dob}).</>,
-    other: (name: ReactNode, dob: string, label: string, caregiver: boolean, grant?: { by: string; on: string }) =>
-      <>You're viewing <strong>{name}'s record</strong> (DOB {dob}, {label.toLowerCase()}) with {caregiver ? 'caregiver' : 'parent or guardian'} access{grant ? `, granted by ${grant.by} on ${grant.on}` : ''}.</>,
+    other: (name: ReactNode, dob: string, label: string, caregiver: boolean, grant?: { by: ReactNode; on: string }) =>
+      <>You're viewing <strong>{name}'s record</strong> (DOB {dob}, {label.toLowerCase()}) with {caregiver ? 'caregiver' : 'parent or guardian'} access{grant && <>, granted by {grant.by} on {grant.on}</>}.</>,
     limited: 'Limited access.',
   },
   restricted: {
@@ -89,7 +89,7 @@ const en = {
     reviewedBy: (who: string) => `Reviewed by ${who}`, notReviewed: (w: Who) => `Not reviewed by ${w.self ? 'your doctor' : `${w.name}'s doctor`} yet`,
     outside: (n: number) => `${n} outside range`, allIn: 'All in range',
     noteFrom: (who: string) => `Note from ${who}:`,
-    notReviewedNote: (w: Who) => <><strong>{w.self ? 'Your doctor' : `${w.name}'s doctor`} hasn't reviewed these yet.</strong> The notes below explain each number in plain language in the meantime. The care team will send a message if anything needs action.</>,
+    notReviewedNote: (w: Who, name: ReactNode) => <><strong>{w.self ? 'Your doctor' : <>{name}'s doctor</>} hasn't reviewed these yet.</strong> The notes below explain each number in plain language in the meantime. The care team will send a message if anything needs action.</>,
     disclaimer: 'These notes are general information to help you read your results, not medical advice. For questions about your care, message your care team. In an emergency, call 911.',
     goal: (g: number) => `Goal under ${g}`,
     high: 'High', low: 'Low', normal: 'Normal', noRange: 'No range',
@@ -184,7 +184,7 @@ const en = {
   billing: {
     title: 'Billing', lead: (w: Who) => `${poss(w)} statements from Oakridge Family Medicine, after insurance has paid its share.`,
     parent: (name: ReactNode, user: ReactNode) => <>Bills for {name} go to {user} as the parent or guardian.</>,
-    caregiver: (full: ReactNode, name: string) => <>Bills go to {full}. Your caregiver access lets you view them and ask the billing office questions on {name}'s behalf.</>,
+    caregiver: (full: ReactNode, name: ReactNode) => <>Bills go to {full}. Your caregiver access lets you view them and ask the billing office questions on {name}'s behalf.</>,
     owes: (name: string) => `${name} owes`, youOwe: 'You owe',
     dueOn: (date: string) => `Due January 15, 2027 for the visit on ${date}.`, nothingDue: 'Nothing is due.',
     pay: 'Pay online', payOff: 'Payments are turned off in this demo. A live portal would hand off to a PCI-compliant processor so card numbers never touch the portal.',

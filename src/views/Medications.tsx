@@ -1,3 +1,4 @@
+import { NameIn } from '../components/PersonLink'
 import type { Medication } from '../data/patient'
 import { usePortal } from '../store'
 import { useT } from '../i18n'
@@ -20,7 +21,7 @@ export function Medications() {
   }
   return (
     <>
-      <PageHead title={x.title} lead={x.lead(who)} />
+      <PageHead title={x.title} lead={<NameIn text={x.lead(who)} />} />
       {medications.length === 0 && <Card><p className="empty">{x.none}</p></Card>}
       <div className="meds">
         {medications.map(m => (

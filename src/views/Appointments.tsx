@@ -1,3 +1,4 @@
+import { NameIn } from '../components/PersonLink'
 import { useState, type FormEvent } from 'react'
 import { routeItem, useFocusItem } from '../nav'
 import { openSlots, providers, type Accommodations, type Appointment } from '../data/patient'
@@ -56,7 +57,7 @@ export function Appointments() {
     <>
       <PageHead
         title={x.title}
-        lead={x.lead(who)}
+        lead={<NameIn text={x.lead(who)} />}
         action={!booking && <button className="btn primary" onClick={() => setBooking(true)}>{x.book}</button>}
       />
       {booking && <BookForm onDone={() => setBooking(false)} taken={appointments.map(a => a.start)} />}
@@ -146,7 +147,7 @@ export function BookForm({ onDone, taken, preset }: { onDone: () => void; taken:
 
   return (
     <form className="card form" onSubmit={submit} noValidate>
-      <div className="card-head"><h2 data-item={preset ? undefined : 'new'} tabIndex={-1}>{preset?.title ?? x.book}</h2><span className="muted small">{x.forName(data.patient.name)}</span></div>
+      <div className="card-head"><h2 data-item={preset ? undefined : 'new'} tabIndex={-1}>{preset?.title ?? x.book}</h2><span className="muted small"><NameIn text={x.forName(data.patient.name)} /></span></div>
       <div className="fields">
         <label>{x.whoSee}
           <select value={providerId} onChange={e => { setProviderId(e.target.value); const next = visitTypes[e.target.value]; setType(v => (next.includes(v) ? v : next[0])); setSlot('') }}>

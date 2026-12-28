@@ -1,5 +1,5 @@
 import { Badge, Card, Masked, PageHead } from '../components/ui'
-import { PersonLink } from '../components/PersonLink'
+import { NameIn, PersonLink } from '../components/PersonLink'
 import { fmtDate, money } from '../lib'
 import { usePortal } from '../store'
 import { useT } from '../i18n'
@@ -17,12 +17,12 @@ export function Billing() {
   useFocusItem(linked, !!linked)
   return (
     <>
-      <PageHead title={x.title} lead={x.lead(who)} />
+      <PageHead title={x.title} lead={<NameIn text={x.lead(who)} />} />
       {access.relation === 'parent' && <p className="note">{x.parent(<PersonLink recordId={patient.id}>{patient.preferred}</PersonLink>, <PersonLink recordId={persona.access[0].recordId} />)}</p>}
-      {access.relation === 'caregiver' && <p className="note">{x.caregiver(<PersonLink recordId={patient.id} />, patient.preferred)}</p>}
+      {access.relation === 'caregiver' && <p className="note">{x.caregiver(<PersonLink recordId={patient.id} />, <PersonLink recordId={patient.id}>{patient.preferred}</PersonLink>)}</p>}
       <div className="grid2">
         <Card className={due > 0 ? 'balance due' : 'balance'}>
-          <span className="tile-k">{access.relation === 'caregiver' ? x.owes(patient.preferred) : x.youOwe}</span>
+          <span className="tile-k">{access.relation === 'caregiver' ? <NameIn text={x.owes(patient.preferred)} /> : x.youOwe}</span>
           <strong className="big">{money(due)}</strong>
           <p className="muted">{dueOn ? x.dueOn(fmtDate(dueOn.date)) : x.nothingDue}</p>
           <button className="btn primary" disabled aria-describedby="pay-off">{x.pay}</button>

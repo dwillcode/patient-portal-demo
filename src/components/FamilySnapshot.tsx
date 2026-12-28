@@ -7,7 +7,7 @@ import { useT } from '../i18n'
 import { fmtDate, fmtDay, money } from '../lib'
 import { Avatar } from './Avatar'
 import { Badge } from './ui'
-import { PersonLink } from './PersonLink'
+import { NameIn, PersonLink } from './PersonLink'
 import { FamilyRow } from './Tile'
 import { link } from '../nav'
 
@@ -103,7 +103,7 @@ export function FamilySnapshot() {
                 {a.level === 'full' && <FamilyRow person={pt.name} label={f.reminders} value={f.remindersLine(d.summary.careGaps.length)}
                   href={see('record') ? go('record') : undefined} cta={c.viewReminders} />}
               </ul>
-              {a.level === 'limited' && <p className="small">{f.private(pt.preferred)}</p>}
+              {a.level === 'limited' && <p className="small"><NameIn text={f.private(pt.preferred)} recordId={a.recordId} /></p>}
               {!self && <button className="btn ghost sm" onClick={() => chooseRecord(a.recordId)}>{f.open(pt.preferred)}</button>}
             </li>
           )

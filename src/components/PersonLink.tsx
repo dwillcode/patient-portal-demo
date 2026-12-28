@@ -9,6 +9,7 @@ import { usePortal } from '../store'
  * A patient's name, linked to that person's Home page. It's plain text when
  * that page is already open or the account can't open the record. The spoken
  * name has the full name and date of birth, since two patients can share a name.
+ * An account with one person has no such mix-up, so there it's just the name.
  */
 export function PersonLink({ recordId, children }: { recordId: string; children?: ReactNode }) {
   const { persona, recordId: open } = usePortal()
@@ -18,14 +19,20 @@ export function PersonLink({ recordId, children }: { recordId: string; children?
   const onTheirHome = recordId === open && (parseHash().route || 'home') === 'home'
   if (onTheirHome || !persona.access.some(a => a.recordId === recordId)) return <>{text}</>
   return (
-    <a className="name-link" href={link('home', '', recordId)} aria-label={`${name}, ${t.dob(fmtDate(dob))}`} onClick={() => pinAddress(open)}>{text}</a>
+    <a className="name-link" href={link('home', '', recordId)} aria-label={persona.access.length > 1 ? `${name}, ${t.dob(fmtDate(dob))}` : undefined} onClick={() => pinAddress(open)}>{text}</a>
   )
 }
 
-/** A sentence about a patient, with the first mention of their first name linked. */
+/**
+ * Text that names people, with every name linked: the patient it's about (the
+ * open record unless recordId says otherwise) and the account holder.
+ */
 export function NameIn({ text, recordId }: { text: string; recordId?: string }) {
-  const first = recordId && records[recordId].patient.preferred
-  const at = first ? text.indexOf(first) : -1
-  if (!recordId || !first || at < 0) return <>{text}</>
-  return <>{text.slice(0, at)}<PersonLink recordId={recordId}>{first}</PersonLink>{text.slice(at + first.length)}</>
+  const { persona, recordId: open } = usePortal()
+  const about = recordId ?? open
+  const { name, preferred } = records[about].patient
+  const own = persona.access[0].recordId
+  // Longest first, so "Evelyn Bell" is one link and not "Evelyn" plus "Bell".
+  const parts = text.split(new RegExp(`\\b(${[name, records[own].patient.name, preferred, records[own].patient.preferred].join('|')})\\b`))
+  return <>{parts.map((part, i) => (i % 2 ? <PersonLink key={i} recordId={part === name || part === preferred ? about : own}>{part}</PersonLink> : part))}</>
 }
