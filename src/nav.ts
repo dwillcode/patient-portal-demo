@@ -23,6 +23,19 @@ export function link(route: string, item?: string, forRec?: string) {
   return `#${route}${item ? `/${item}` : ''}${forRec ? `?for=${forRec}` : ''}`
 }
 
+/**
+ * Points the current address at another record, after someone picks one by hand,
+ * so an old `?for=` can't pull them back. Stays on the same section, drops an item
+ * that belonged to the last person, and replaces the history entry so Back still
+ * goes to the page before. replaceState is silent, so listeners are told here.
+ */
+export function readdress(recordId: string) {
+  const { route, item } = parseHash()
+  const next = link(route || 'home', item === 'new' ? item : '', recordId)
+  try { history.replaceState(null, '', location.pathname + location.search + next) } catch { location.hash = next }
+  window.dispatchEvent(new HashChangeEvent('hashchange'))
+}
+
 /** The item the current address points at, read once when a page opens (pages remount per item). */
 export const routeItem = () => parseHash().item
 
