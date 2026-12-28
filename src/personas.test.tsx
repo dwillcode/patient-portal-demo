@@ -183,8 +183,7 @@ describe('parent with several children (Alicia)', () => {
     await go('home')
     expect(items().map(li => li.textContent)).toEqual([
       "Sofia's school asthma plan is due January 6.",
-      "Switch to a child's record from the record menu at the top.",
     ])
-    expect(items().map(li => li.querySelector('.avatar')?.getAttribute('data-cell') ?? null)).toEqual([String(photos.sofia.cell), null])
+    expect(items().map(li => li.querySelector('.avatar')?.getAttribute('data-cell') ?? null)).toEqual([String(photos.sofia.cell)])
   })
 })

@@ -1,4 +1,5 @@
 import { Badge, Card, Masked, PageHead } from '../components/ui'
+import { PersonLink } from '../components/PersonLink'
 import { fmtDate, money } from '../lib'
 import { usePortal } from '../store'
 import { useT } from '../i18n'
@@ -17,8 +18,8 @@ export function Billing() {
   return (
     <>
       <PageHead title={x.title} lead={x.lead(who)} />
-      {access.relation === 'parent' && <p className="note">{x.parent(patient.preferred, persona.user.name)}</p>}
-      {access.relation === 'caregiver' && <p className="note">{x.caregiver(patient.name, patient.preferred)}</p>}
+      {access.relation === 'parent' && <p className="note">{x.parent(<PersonLink recordId={patient.id}>{patient.preferred}</PersonLink>, <PersonLink recordId={persona.access[0].recordId} />)}</p>}
+      {access.relation === 'caregiver' && <p className="note">{x.caregiver(<PersonLink recordId={patient.id} />, patient.preferred)}</p>}
       <div className="grid2">
         <Card className={due > 0 ? 'balance due' : 'balance'}>
           <span className="tile-k">{access.relation === 'caregiver' ? x.owes(patient.preferred) : x.youOwe}</span>

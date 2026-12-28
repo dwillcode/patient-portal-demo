@@ -8,6 +8,7 @@ import { fmtDate, fmtDay, fmtTime, money } from '../lib'
 import { A1C_LOINC, Trend } from './Results'
 import { FamilySnapshot, FamilyToggle, useFamilyMode } from '../components/FamilySnapshot'
 import { Avatar } from '../components/Avatar'
+import { NameIn } from '../components/PersonLink'
 import { Tile } from '../components/Tile'
 import { link } from '../nav'
 import { useEffect } from 'react'
@@ -54,7 +55,7 @@ export function Home() {
               return (
                 <li key={p.text} className={photo ? 'has-photo' : undefined}>
                   {photo && <Avatar recordId={photo} size={40} decorative />}
-                  <span>{td(p.text)}</span>
+                  <span><NameIn text={td(p.text)} recordId={p.about} /></span>
                 </li>
               )
             })}

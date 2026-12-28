@@ -36,6 +36,16 @@ export function readdress(recordId: string) {
   window.dispatchEvent(new HashChangeEvent('hashchange'))
 }
 
+/**
+ * Adds the open record to the current address if it doesn't name one, so that
+ * after a link to someone else, Back returns to the same person's page.
+ */
+export function pinAddress(recordId: string) {
+  const { route, item, forRec } = parseHash()
+  if (forRec) return
+  try { history.replaceState(null, '', location.pathname + location.search + link(route || 'home', item, recordId)) } catch { /* ignore */ }
+}
+
 /** The item the current address points at, read once when a page opens (pages remount per item). */
 export const routeItem = () => parseHash().item
 
