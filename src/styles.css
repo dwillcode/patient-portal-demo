@@ -98,7 +98,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;font-size:0.8
 .main-col{display:flex;flex-direction:column}
 .topbar{display:flex;align-items:center;gap:14px;padding:10px clamp(16px,3vw,36px);border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);z-index:5;flex-wrap:wrap}
 .demo-pill{background:var(--warn-bg);color:var(--warn);font-weight:700;font-size:0.7812rem;border-radius:999px;padding:3px 10px}
-.who-top{margin-right:auto;font-size:0.875rem;color:var(--muted)}.who-top strong{color:var(--ink)}
+.who-top{display:flex;align-items:center;gap:8px;flex:1 1 9.5rem;line-height:1.3;font-size:0.875rem;color:var(--muted)}.who-top strong{color:var(--ink)}
 .timer{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:0.875rem}
 .content{padding:clamp(16px,3vw,36px);max-width:1240px;width:100%;display:grid;gap:20px;align-content:start}
 

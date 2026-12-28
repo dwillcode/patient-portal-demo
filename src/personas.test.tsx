@@ -177,6 +177,14 @@ describe('parent with several children (Alicia)', () => {
     expect(document.activeElement).toBe(toggle)
   })
 
+  it("shows the account holder's photo beside Signed in as, whoever's record is open", async () => {
+    await openRecord('mateo')
+    const photo = $().querySelector('.who-top .avatar')
+    expect(photo?.getAttribute('data-cell')).toBe(String(photos.alicia.cell))
+    expect(photo?.getAttribute('aria-hidden')).toBe('true')
+    await go('billing')
+  })
+
   it('lists the hero items as bullets, with the photo of the patient each one is about', async () => {
     const items = () => [...$().querySelectorAll('.hero ul.hero-points > li')]
     await openRecord('alicia')

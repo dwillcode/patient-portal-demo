@@ -254,7 +254,10 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
       <div className="main-col" inert={idle.warning || undefined}>
         <header className="topbar">
           <span className="demo-pill">{t.meta.demo}</span>
-          <span className="who-top">{t.shell.signedInAs} <strong><PersonLink recordId={persona.access[0].recordId} /></strong></span>
+          <span className="who-top">
+            <Avatar recordId={persona.access[0].recordId} size={32} decorative />
+            <span>{t.shell.signedInAs} <strong><PersonLink recordId={persona.access[0].recordId} /></strong></span>
+          </span>
           <RecordSwitcher />
           <LanguagePicker onChange={() => { log('LANGUAGE_CHANGED', 'settings'); toast(tr().lang.changed) }} />
           <span className="timer" title={t.shell.sessionEnds}>
