@@ -15,6 +15,8 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;font-size:calc(100% * var(--text-scale,1))}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+/* The loading line in index.html, before the app starts */
+.boot{margin:0;padding:24px}
 h1,h2,h3{line-height:1.15;margin:0}
 h1{font-size:clamp(1.75rem,4vw,2.5rem);font-weight:700;letter-spacing:-.01em}
 h2{font-size:1.125rem;font-weight:700}h3{font-size:1rem;margin:16px 0 6px}
