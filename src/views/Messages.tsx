@@ -1,3 +1,4 @@
+import { NameIn } from '../components/PersonLink'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { providers } from '../data/patient'
 import { usePortal } from '../store'
@@ -47,7 +48,7 @@ export function Messages() {
     <>
       <PageHead
         title={x.title}
-        lead={<>{self ? x.leadSelf : x.leadOther(data.patient.preferred)}{lang !== 'en' && x.originalLanguage ? <> {x.originalLanguage}</> : null}</>}
+        lead={<>{self ? x.leadSelf : <NameIn text={x.leadOther(data.patient.preferred)} />}{lang !== 'en' && x.originalLanguage ? <> {x.originalLanguage}</> : null}</>}
         action={<button className="btn primary" onClick={() => { setComposing(true); setOpenId('') }}>{x.new}</button>}
       />
       <div className="inbox">
@@ -70,7 +71,7 @@ export function Messages() {
               <ol className="convo">
                 {thread.messages.map(m => (
                   <li key={m.id} className={cx('bubble', m.from === 'patient' && 'mine')}>
-                    <span className="b-meta">{name(m.from)} · {fmtDateTime(m.at)}</span>
+                    <span className="b-meta">{m.from === 'patient' ? <NameIn text={name(m.from)} /> : name(m.from)} · {fmtDateTime(m.at)}</span>
                     {/* Rendered as text, never as HTML */}
                     <p>{m.body}</p>
                   </li>

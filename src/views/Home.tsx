@@ -47,7 +47,7 @@ export function Home() {
     <>
       <header className="hero">
         <div>
-          <p className="hello">{h.hello(persona.user.name.split(' ')[0], self ? undefined : data.patient.name)}</p>
+          <p className="hello"><NameIn text={h.hello(persona.user.name.split(' ')[0], self ? undefined : data.patient.name)} /></p>
           <h1 tabIndex={-1} id="page-title">{td(hl.title)}</h1>
           <ul className="lead hero-points" role="list">
             {hl.points.map(p => {

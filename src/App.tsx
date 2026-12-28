@@ -21,7 +21,7 @@ import { Security } from './views/Security'
 import { About } from './views/About'
 import { cx, fmtDate } from './lib'
 import { Avatar } from './components/Avatar'
-import { PersonLink } from './components/PersonLink'
+import { NameIn, PersonLink } from './components/PersonLink'
 import { ClinicContact } from './components/ui'
 import { parseHash } from './nav'
 
@@ -133,8 +133,8 @@ function WhoseRecord() {
       ) : (
         <>
           <p>{t.whose.other(<PersonLink recordId={data.patient.id} />, fmtDate(data.patient.dob), td(access.label), caregiver,
-            access.grantedBy && caregiver ? { by: access.grantedBy, on: fmtDate(access.grantedOn!) } : undefined)}</p>
-          {access.level === 'limited' && <p className="small">{t.whose.limited} {td(access.limitNote)}</p>}
+            access.grantedBy && caregiver ? { by: <NameIn text={access.grantedBy} />, on: fmtDate(access.grantedOn!) } : undefined)}</p>
+          {access.level === 'limited' && <p className="small">{t.whose.limited} <NameIn text={td(access.limitNote)} /></p>}
         </>
       )}
       </div>
@@ -149,9 +149,9 @@ function Restricted({ label }: { label: string }) {
     <>
       <header className="page-head"><div><h1 tabIndex={-1} id="page-title">{label}</h1></div></header>
       <section className="card">
-        <h2>{t.restricted.title(data.patient.preferred)}</h2>
-        <p>{td(access.limitNote)}</p>
-        <p className="muted">{t.restricted.body(data.patient.preferred)}</p>
+        <h2><NameIn text={t.restricted.title(data.patient.preferred)} /></h2>
+        <p><NameIn text={td(access.limitNote)} /></p>
+        <p className="muted"><NameIn text={t.restricted.body(data.patient.preferred)} /></p>
         <ClinicContact />
       </section>
     </>
@@ -254,7 +254,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
       <div className="main-col" inert={idle.warning || undefined}>
         <header className="topbar">
           <span className="demo-pill">{t.meta.demo}</span>
-          <span className="who-top">{t.shell.signedInAs} <strong>{persona.user.name}</strong></span>
+          <span className="who-top">{t.shell.signedInAs} <strong><PersonLink recordId={persona.access[0].recordId} /></strong></span>
           <RecordSwitcher />
           <LanguagePicker onChange={() => { log('LANGUAGE_CHANGED', 'settings'); toast(tr().lang.changed) }} />
           <span className="timer" title={t.shell.sessionEnds}>

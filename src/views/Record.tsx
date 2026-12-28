@@ -1,7 +1,7 @@
 import { Badge, Card, Masked, PageHead } from '../components/ui'
 import { Avatar } from '../components/Avatar'
 import { photos } from '../data/photos'
-import { PersonLink } from '../components/PersonLink'
+import { NameIn, PersonLink } from '../components/PersonLink'
 import { fmtDate } from '../lib'
 import { maskEmail } from '../security/mask'
 import { usePortal } from '../store'
@@ -32,12 +32,12 @@ function AccessCard() {
   return (
     <Card title={x.yourAccess} aside={<Badge tone={access.level === 'full' ? 'good' : 'warn'}>{access.level === 'full' ? x.full : x.limited}</Badge>}>
       <dl className="facts">
-        <div><dt>{x.recordOf}</dt><dd>{data.patient.name} ({td(access.label).toLowerCase()})</dd></div>
+        <div><dt>{x.recordOf}</dt><dd><PersonLink recordId={data.patient.id} /> ({td(access.label).toLowerCase()})</dd></div>
         <div><dt>{x.type}</dt><dd>{access.relation === 'caregiver' ? x.caregiverType : x.parentType}</dd></div>
-        {access.grantedBy && <div><dt>{x.grantedBy}</dt><dd>{td(access.grantedBy)}{access.grantedOn ? `, ${fmtDate(access.grantedOn)}` : ''}</dd></div>}
+        {access.grantedBy && <div><dt>{x.grantedBy}</dt><dd><NameIn text={td(access.grantedBy)} />{access.grantedOn ? `, ${fmtDate(access.grantedOn)}` : ''}</dd></div>}
         {access.expires && <div><dt>{x.ends}</dt><dd>{fmtDate(access.expires)}{access.relation === 'caregiver' ? x.unlessRenewed : ''}</dd></div>}
       </dl>
-      {access.limitNote && <p className="small">{td(access.limitNote)}</p>}
+      {access.limitNote && <p className="small"><NameIn text={td(access.limitNote)} /></p>}
       <p className="muted small">{x.logged}</p>
     </Card>
   )
@@ -51,15 +51,15 @@ export function Record() {
   const limited = access.level === 'limited'
   return (
     <>
-      <PageHead title={x.title} lead={x.lead(who)} />
+      <PageHead title={x.title} lead={<NameIn text={x.lead(who)} />} />
       <div className="grid2">
-        <Card title={x.about(who)}>
+        <Card title={<NameIn text={x.about(who)} />}>
           <figure className="id-photo">
             <Avatar recordId={patient.id} size={160} />
             <figcaption className="small muted">{x.photoCaption(fmtDate(photos[patient.id]?.takenOn ?? patient.dob))}</figcaption>
           </figure>
           <dl className="facts">
-            <div><dt>{x.name}</dt><dd>{patient.name}</dd></div>
+            <div><dt>{x.name}</dt><dd><PersonLink recordId={patient.id} /></dd></div>
             <div><dt>{x.dob}</dt><dd><Masked label={x.dobLabel} value={fmtDate(patient.dob)} /></dd></div>
             <div><dt>{x.mrn}</dt><dd><Masked label={x.mrnLabel} value={patient.mrn} /></dd></div>
             <div><dt>{x.phone}</dt><dd><Masked label={x.phoneLabel} value={patient.phone} /></dd></div>

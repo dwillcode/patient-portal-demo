@@ -17,3 +17,9 @@
 - Works in English and Spanish.
 
 **Not included:** profile pages for doctors.
+
+## Update: every remaining name
+
+- Every patient name in page text links, including repeats, the greeting and "Signed in as". `src/names-sweep.test.tsx` checks every page of every record in both languages.
+- Still plain text: names inside buttons, menus and tiles (a link can't sit inside another control), message text, pop-up notices, and doctors' names.
+- On a one-person account the spoken name leaves out the date of birth, which that account's pages keep hidden.

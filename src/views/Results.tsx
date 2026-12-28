@@ -1,3 +1,4 @@
+import { NameIn } from '../components/PersonLink'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { trendFor, rangeText, type LabResult } from '../fhir/results'
 import { explain, explainEasy, testName } from '../fhir/explain'
@@ -146,7 +147,7 @@ function ResultItem({ r }: { r: LabResult }) {
       {prefs.easyRead ? (
         <div className="explain easy">
           <p className="explain-h">{t.easy.heading}</p>
-          <p>{easy.status}</p>
+          <p><NameIn text={easy.status} /></p>
           <p>{easy.checks}</p>
           <p>{easy.next}</p>
           <ReadAloud text={spoken} name={name} />
@@ -155,7 +156,7 @@ function ResultItem({ r }: { r: LabResult }) {
         <div className="explain">
           <p className="explain-h">{e.status}</p>
           <p><strong>{t.results.whatItMeasures}</strong> {e.meaning}</p>
-          <p>{e.comparison}{e.context ? ` ${e.context}` : ''}</p>
+          <p><NameIn text={e.comparison} />{e.context ? ` ${e.context}` : ''}</p>
           <p className="muted">{e.nextStep}</p>
           <ReadAloud text={spoken} name={name} />
         </div>
@@ -196,7 +197,7 @@ export function Results() {
     <>
       <PageHead
         title={x.title}
-        lead={x.lead(who)}
+        lead={<NameIn text={x.lead(who)} />}
         action={reports.length > 0 && (
           <label className="switch">
             <input type="checkbox" role="switch" checked={prefs.easyRead} onChange={e => setPref('easyRead', e.target.checked)} />
@@ -206,10 +207,10 @@ export function Results() {
       />
 
       {reports.length === 0 && (
-        <Card title={x.none}><p>{x.noneBody(who)}</p></Card>
+        <Card title={x.none}><p><NameIn text={x.noneBody(who)} /></p></Card>
       )}
 
-      {reports.length > 0 && <Card title={x.followUps(who)} aside={<Badge tone={openCount ? 'warn' : 'good'}>{openCount ? x.open(openCount) : x.allDone}</Badge>}>
+      {reports.length > 0 && <Card title={<NameIn text={x.followUps(who)} />} aside={<Badge tone={openCount ? 'warn' : 'good'}>{openCount ? x.open(openCount) : x.allDone}</Badge>}>
         {tracked.length ? (
           <ul className="list">
             {tracked.map(({ r, f }) => (
@@ -247,7 +248,7 @@ export function Results() {
               <div id={`panel-${rep.id}`} className="panel-body">
                 {rep.reviewedBy && rep.conclusion
                   ? <p className="note"><strong>{x.noteFrom(rep.reviewedBy)}</strong> {td(rep.conclusion)}</p>
-                  : <p className="note unreviewed">{x.notReviewedNote(who)}</p>}
+                  : <p className="note unreviewed">{x.notReviewedNote(who, <NameIn text={who.name} />)}</p>}
                 <ul className="results">{rep.results.map(r => <ResultItem key={r.id} r={r} />)}</ul>
               </div>
             )}

@@ -28,7 +28,7 @@ describe('patient names link to their Home page', () => {
     expect(banner()).toContain("Evelyn Bell's record")
     expect(document.activeElement?.id).toBe('page-title')
     expect(switches()).toEqual(['Patient/evelyn'])
-    expect(names(), "no links on that person's own Home").toEqual([])
+    expect(hrefs(), "on Evelyn's own Home, only the account holder's name links").toEqual(['#home?for=marcus', '#home?for=marcus'])
   })
 
   it('links every family card but your own, and keeps the two Sofias apart', async () => {

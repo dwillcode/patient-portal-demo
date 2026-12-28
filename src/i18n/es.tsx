@@ -40,7 +40,7 @@ const es: Dict = {
     aria: 'Expediente abierto',
     own: (name, dob) => <>Está viendo <strong>su propio expediente</strong> ({name}, fecha de nacimiento: {dob}).</>,
     other: (name, dob, label, caregiver, grant) =>
-      <>Está viendo <strong>el expediente de {name}</strong> (fecha de nacimiento: {dob}, {label.toLowerCase()}) con acceso de {caregiver ? 'cuidador' : 'padre, madre o tutor'}{grant ? `, otorgado por ${grant.by} el ${grant.on}` : ''}.</>,
+      <>Está viendo <strong>el expediente de {name}</strong> (fecha de nacimiento: {dob}, {label.toLowerCase()}) con acceso de {caregiver ? 'cuidador' : 'padre, madre o tutor'}{grant && <>, otorgado por {grant.by} el {grant.on}</>}.</>,
     limited: 'Acceso limitado.',
   },
   restricted: {
@@ -91,7 +91,7 @@ const es: Dict = {
     reviewedBy: who => `Revisado por ${who}`, notReviewed: w => `${doctorOf(w)[0].toUpperCase() + doctorOf(w).slice(1)} aún no lo ha revisado`,
     outside: n => `${n} fuera del rango`, allIn: 'Todo dentro del rango',
     noteFrom: who => `Nota de ${who}:`,
-    notReviewedNote: w => <><strong>{doctorOf(w)[0].toUpperCase() + doctorOf(w).slice(1)} aún no ha revisado estos resultados.</strong> Mientras tanto, las notas de abajo explican cada número en lenguaje sencillo. El equipo de atención le enviará un mensaje si algo requiere acción.</>,
+    notReviewedNote: (w, name) => <><strong>{w.self ? 'Su médico' : <>El médico de {name}</>} aún no ha revisado estos resultados.</strong> Mientras tanto, las notas de abajo explican cada número en lenguaje sencillo. El equipo de atención le enviará un mensaje si algo requiere acción.</>,
     disclaimer: 'Estas notas son información general para ayudarle a leer sus resultados, no son consejo médico. Si tiene preguntas sobre su atención, envíe un mensaje a su equipo de atención. En una emergencia, llame al 911.',
     goal: g => `Meta: menos de ${g}`,
     high: 'Alto', low: 'Bajo', normal: 'Normal', noRange: 'Sin rango',
