@@ -1,5 +1,5 @@
 import { Terms, TermScope } from '../components/Terms'
-import { providers } from '../data/patient'
+import { ProviderName, ProviderPhoto, providerById } from '../components/Provider'
 import { followUpFor, isOpen } from '../fhir/followup'
 import { trendFor } from '../fhir/results'
 import { usePortal } from '../store'
@@ -24,7 +24,6 @@ export function Home() {
   const newest = results.reports[0]
   const openFollowUps = results.reports.flatMap(r => r.results).filter(r => isOpen(followUpFor(r.id, r.flag, appointments))).length
   const trend = trendFor(results.observations, A1C_LOINC)
-  const doc = (id: string) => providers.find(p => p.id === id)?.name ?? ''
   const hl = data.highlight
   const newCount = newest ? results.reports.filter(r => r.date === newest.date).length : 0
   const [mode, setMode] = useFamilyMode()
@@ -49,7 +48,7 @@ export function Home() {
       <TermScope><header className="hero">
         <div>
           <p className="hello"><NameIn text={h.hello(persona.user.name.split(' ')[0], self ? undefined : data.patient.name)} /></p>
-          <h1 tabIndex={-1} id="page-title"><Terms text={td(hl.title)} /></h1>
+          <h1 tabIndex={-1} id="page-title"><NameIn text={td(hl.title)} /></h1>
           <ul className="lead hero-points" role="list">
             {hl.points.map(p => {
               const photo = multi && p.about
@@ -71,7 +70,7 @@ export function Home() {
         ) : (
           <div className="hero-next">
             <p className="tile-k">{h.nextVisit}</p>
-            {next ? <><strong>{fmtDay(next.start)}</strong><span>{fmtTime(next.start)} · <Terms text={td(next.type)} /></span><span>{doc(next.providerId)}</span></> : <strong>{h.nothingBooked}</strong>}
+            {next ? <><strong>{fmtDay(next.start)}</strong><span>{fmtTime(next.start)} · <Terms text={td(next.type)} /></span><ProviderName id={next.providerId} /></> : <strong>{h.nothingBooked}</strong>}
           </div>
         )}
       </header></TermScope>
@@ -81,7 +80,7 @@ export function Home() {
       <div className="grid4">
         <Tile {...pic} href={next ? link('appointments', next.id) : link('appointments', 'new')} label={h.nextVisit}
           main={next ? fmtDay(next.start) : h.nothingBooked}
-          detail={next ? `${fmtTime(next.start)} · ${h.withDoc(td(next.type), doc(next.providerId))}` : undefined}
+          detail={next ? <>{fmtTime(next.start)} · {td(next.type)}<span className="prov"><ProviderPhoto id={next.providerId} size={28} />{td(providerById(next.providerId)!.name)}</span></> : undefined}
           cta={next ? c.viewVisit : c.bookVisit} />
         {canSee('messages') && (
           <Tile {...pic} label={h.messages}
@@ -117,7 +116,7 @@ export function Home() {
         </Card>
         {next?.note ? (
           <Card title={h.beforeNext}>
-            <p><Terms text={td(next.note)} /></p>
+            <p><NameIn text={td(next.note)} /></p>
             <p className="muted">{td(next.location)}</p>
           </Card>
         ) : <Card><ClinicContact /></Card>}

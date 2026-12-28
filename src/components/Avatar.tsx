@@ -1,7 +1,31 @@
-import { photos, sprite, cropOf } from '../data/photos'
+import { photos, sprite, cropOf, type Photo } from '../data/photos'
 import { records } from '../data/households'
 import { fmtDate } from '../lib'
 import { useT } from '../i18n'
+
+/** One face from a photo sprite. Without a label it's decorative and hidden from screen readers. */
+export function Face({ photo, sheet = sprite, size, label }: { photo: Omit<Photo, 'takenOn'>; sheet?: typeof sprite; size: number; label?: string }) {
+  const { x, y, stripWidth, side } = cropOf(photo, sheet)
+  const k = size / side
+  const w = stripWidth * k
+  const fade = `${sheet.feather * 100}%`
+  const mask = `linear-gradient(to right, transparent, #000 ${fade}, #000 calc(100% - ${fade}), transparent)`
+  const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true }
+  return (
+    <span className="avatar" style={{ width: size, height: size, backgroundColor: sheet.background }} data-cell={photo.cell} {...a11y}>
+      <span
+        className="avatar-face"
+        style={{
+          width: w, left: (size - w) / 2,
+          backgroundImage: `url(${import.meta.env.BASE_URL}faces/${sheet.file})`,
+          backgroundSize: `${sheet.width * k}px ${sheet.height * k}px`,
+          backgroundPosition: `${-x * k}px ${-y * k}px`,
+          WebkitMaskImage: mask, maskImage: mask,
+        }}
+      />
+    </span>
+  )
+}
 
 /**
  * A record's profile photo, shown as one cell of the photo sprite (see
@@ -13,27 +37,6 @@ export function Avatar({ recordId, size = 40, decorative = false }: { recordId: 
   const p = photos[recordId]
   const { t } = useT()
   const name = records[recordId]?.patient.name ?? 'Patient'
-  const box = { width: size, height: size }
-  if (!p) return <span className="avatar" style={box} aria-hidden="true" />
-  const { x, y, stripWidth, side } = cropOf(p)
-  const k = size / side
-  const w = stripWidth * k
-  const fade = `${sprite.feather * 100}%`
-  const mask = `linear-gradient(to right, transparent, #000 ${fade}, #000 calc(100% - ${fade}), transparent)`
-  const face = (
-    <span
-      className="avatar-face"
-      style={{
-        width: w, left: (size - w) / 2,
-        backgroundImage: `url(${import.meta.env.BASE_URL}faces/${sprite.file})`,
-        backgroundSize: `${sprite.width * k}px ${sprite.height * k}px`,
-        backgroundPosition: `${-x * k}px ${-y * k}px`,
-        WebkitMaskImage: mask, maskImage: mask,
-      }}
-    />
-  )
-  const outer = { ...box, backgroundColor: sprite.background }
-  if (decorative) return <span className="avatar" style={outer} aria-hidden="true" data-cell={p.cell}>{face}</span>
-  const label = t.record.photoAlt(name, fmtDate(p.takenOn))
-  return <span className="avatar" style={outer} role="img" aria-label={label} data-cell={p.cell}>{face}</span>
+  if (!p) return <span className="avatar" style={{ width: size, height: size }} aria-hidden="true" />
+  return <Face photo={p} size={size} label={decorative ? undefined : t.record.photoAlt(name, fmtDate(p.takenOn))} />
 }

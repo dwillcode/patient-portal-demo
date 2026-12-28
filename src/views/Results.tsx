@@ -1,3 +1,4 @@
+import { ProviderPhoto, providerByName } from '../components/Provider'
 import { Terms, TermScope } from '../components/Terms'
 import { NameIn } from '../components/PersonLink'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
@@ -248,7 +249,7 @@ export function Results() {
             {isOpenPanel && (
               <div id={`panel-${rep.id}`} className="panel-body">
                 {rep.reviewedBy && rep.conclusion
-                  ? <p className="note"><strong>{x.noteFrom(rep.reviewedBy)}</strong> <Terms text={td(rep.conclusion)} /></p>
+                  ? <div className="note prov"><ProviderPhoto id={providerByName(rep.reviewedBy)?.id ?? ''} size={44} /><p><strong><NameIn text={x.noteFrom(rep.reviewedBy)} /></strong> <Terms text={td(rep.conclusion)} /></p></div>
                   : <p className="note unreviewed">{x.notReviewedNote(who, <NameIn text={who.name} />)}</p>}
                 <ul className="results">{rep.results.map(r => <ResultItem key={r.id} r={r} />)}</ul>
               </div>

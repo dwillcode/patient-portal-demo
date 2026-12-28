@@ -10,7 +10,7 @@
  * Nothing else needs to change. See "Changing the profile photos" in the README.
  */
 
-/** Everything about the sprite's layout, in the sprite's own pixels. */
+/** Everything about a sprite's layout, in the sprite's own pixels. */
 export const sprite = {
   /** File in public/faces. */
   file: 'patients.jpg',
@@ -41,10 +41,16 @@ export const sprite = {
   background: '#c6c8ca',
 }
 
+/** The providers' photos: one row of three, at public/faces/providers.jpg. */
+export const providerSprite: typeof sprite = {
+  file: 'providers.jpg', width: 1200, height: 1200, columns: 3, rows: 1,
+  gutter: 7, inset: 4, focusY: 0.34, zoom: 1.35, feather: 0.1, background: '#b6b9bf',
+}
+
 export interface Photo {
   /** Cell in the sprite, counting from 0 at top left, left to right. */
   cell: number
-  /** Date of the new-patient visit when the photo was taken. */
+  /** Date of the new-patient visit when the photo was taken (patients only). */
   takenOn: string
   /** Optional fine-tuning of focusY for this one face. */
   focusY?: number
@@ -61,12 +67,18 @@ export const photos: Record<string, Photo> = {
   'sofia-c': { cell: 7, takenOn: '2025-11-14' },
 }
 
+export const providerPhotos: Record<string, Omit<Photo, 'takenOn'>> = {
+  okafor: { cell: 0 },
+  park: { cell: 1 },
+  shah: { cell: 2 },
+}
+
 /**
  * The part of the sprite a photo shows, in sprite pixels: a strip `stripWidth`
  * wide (the cell, less the inset) and `side` tall, starting at x, y. On the
  * page the strip is centred in a square `side` wide.
  */
-export function cropOf(p: Photo, s = sprite) {
+export function cropOf(p: Omit<Photo, 'takenOn'>, s = sprite) {
   const cellW = (s.width - s.gutter * (s.columns - 1)) / s.columns
   const cellH = (s.height - s.gutter * (s.rows - 1)) / s.rows
   const col = p.cell % s.columns

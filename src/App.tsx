@@ -12,6 +12,7 @@ import { SignIn } from './views/SignIn'
 import { Home } from './views/Home'
 import { Appointments } from './views/Appointments'
 import { Messages } from './views/Messages'
+import { CareTeam } from './views/CareTeam'
 import { Results } from './views/Results'
 import { Medications } from './views/Medications'
 import { Billing } from './views/Billing'
@@ -31,6 +32,7 @@ export const routes = [
   { id: 'home', label: 'Home', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', View: Home },
   { id: 'appointments', label: 'Appointments', icon: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5', View: Appointments },
   { id: 'messages', label: 'Messages', icon: 'M4 5h16v11H9l-5 4z', View: Messages },
+  { id: 'care-team', label: 'Care Team', icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6M18 14.4c2.1.8 3.5 2.8 3.5 5.6', View: CareTeam },
   { id: 'results', label: 'Test results', icon: 'M9 3h6M10 3v6L5 19a1 1 0 0 0 1 2h12a1 1 0 0 0 1-2l-5-10V3M7 15h10', View: Results },
   { id: 'medications', label: 'Medications', icon: 'M7 17L17 7a3.5 3.5 0 0 0-5-5L2 12a3.5 3.5 0 0 0 5 5zM7 7l5 5', View: Medications },
   { id: 'billing', label: 'Billing', icon: 'M3 6h18v12H3zM3 10h18M7 15h4', View: Billing },

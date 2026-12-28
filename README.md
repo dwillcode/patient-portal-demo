@@ -62,9 +62,13 @@ Patients often see lab results before their doctor does, and most portals still 
 
 The demo targets WCAG 2.1 AA. The test suite runs axe-core on every screen and the main form and error states, in English and Spanish, and checks colour contrast from the design tokens in both themes and in high contrast. Keyboard, focus, timing and reflow were checked by code review. For patients with low vision, blindness, or who are deaf or hard of hearing, there are display settings, read-aloud and easy-read notes, accommodation requests at booking, text and relay contact options, and alerts that never rely on sound. It hasn't had an independent audit or screen-reader testing yet; `docs/ACCESSIBILITY.md` lists what was and wasn't checked, and `docs/SCREEN-READER-TESTS.md` is the plan for screen reader testing.
 
+## Care Team and maps
+
+The Care Team page lists who looks after the open record, what each person helps with, and who to contact for what. Provider names across the portal carry a photo and link there. Upcoming in-person visits show the address, a simple map and links to Apple Maps, Google Maps and Waze. The maps are drawn in the page, not loaded from a map service, so no outside company learns that someone is looking at a clinic visit; the links hold only the clinic's address. The clinics and addresses are made up, in `src/data/places.ts`.
+
 ## Image credits
 
-The profile photos are AI-generated pictures of fictional people who don't exist; any resemblance to a real person is coincidental. The current set is one image, `public/faces/patients.jpg`, whose embedded metadata says it was made with Google AI.
+The profile photos are AI-generated pictures of fictional people who don't exist; any resemblance to a real person is coincidental. The current set is one image, `public/faces/patients.jpg`, whose embedded metadata says it was made with Google AI. The three provider photos are also AI-generated, in `public/faces/providers.jpg`: one row, left to right Dr. Amara Okafor, Dr. Lena Park and Dr. Nina Shah, with their own settings (`providerSprite`) in `src/data/photos.ts`.
 
 ## Changing the profile photos
 
