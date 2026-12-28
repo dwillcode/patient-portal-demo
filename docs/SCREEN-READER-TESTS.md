@@ -37,6 +37,8 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 21. **Urgent words.** In "What's on your mind", type "chest pain" and press Add. The 911 message should be announced at once, without moving focus. "Change what I wrote" should return focus to the box with the text still there.
 22. **Admin app (`/admin/`, Dana).** On Practice details, clear the main phone. Moving back to the field should read its error. The bar at the bottom should announce the number of changes and problems, without repeating on every key.
 23. **Publishing (Robin).** On Review and publish, each change should read as its name, then before and after. After Publish, "Published" should be announced.
+24. **Check in (Jordan, Home, "Check in online").** Each step should announce "Step 2 of 5" and its name when it opens. Each medicine should read as a group with its name and three choices. Leave a question empty and press Next: the list of missing answers should be read. On step 3, type "chest pain" and press Next: the 911 notice should be read at once.
+25. **Change a time (Jordan, Appointments).** "Reschedule" should say which visit it's for and whether it's open. After moving the visit, focus should land on that visit's name. Ask for an earlier time and play the offer: the new time should be read out.
 
 ## Known limits to confirm
 

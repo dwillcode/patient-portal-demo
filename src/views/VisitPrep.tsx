@@ -5,6 +5,7 @@ import { examples, mistake, simulatedAssistant as assistant } from '../assistant
 import { Reveal, RevealList } from '../components/Reveal'
 import { NameIn } from '../components/PersonLink'
 import { ProviderPhoto, providerById } from '../components/Provider'
+import { UrgentNotice } from '../components/UrgentNotice'
 import { Badge, Card, PageHead } from '../components/ui'
 import { type Appointment } from '../data/patient'
 import { testName } from '../fhir/explain'
@@ -74,25 +75,6 @@ function AskPractice({ about, providerId, children }: { about: 'result' | 'medic
         <a className="btn ghost sm" href={`tel:${digits(clinic.phone)}`}>{x.call(clinic.phone)}</a>
         {children}
       </div>
-    </div>
-  )
-}
-
-/** Appears at once, with no animation: nothing should delay a 911 message. */
-function UrgentNotice({ kind, onChange }: { kind: NonNullable<Urgent>; onChange?: () => void }) {
-  const { t } = useT()
-  const { practice: clinic } = useConfig()
-  const x = t.prep, crisis = kind === 'crisis'
-  return (
-    <div className="prep-note bad urgent" role="alert" data-notice={kind}>
-      <p className="urgent-h"><strong>{crisis ? x.crisisH : x.urgentH}</strong></p>
-      <p>{crisis ? x.crisisBody : x.urgentBody}</p>
-      <div className="row">
-        {crisis && <><a className="btn danger" href="tel:988">{x.call988}</a><a className="btn danger" href="sms:988">{x.text988}</a></>}
-        <a className="btn danger" href="tel:911">{x.call911}</a><a className="btn danger" href="sms:911">{x.text911}</a>
-      </div>
-      <p>{x.urgentNot(clinic.name, clinic.phone)} <a href={`tel:${digits(clinic.phone)}`}>{x.call(clinic.phone)}</a></p>
-      {onChange && <button type="button" className="btn ghost sm" onClick={onChange}>{x.change}</button>}
     </div>
   )
 }

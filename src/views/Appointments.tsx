@@ -16,6 +16,9 @@ import { cleanText } from '../security/sanitize'
 import { testName } from '../fhir/explain'
 import { canPrepare } from '../assistant/simulated'
 import { VisitPrep } from './VisitPrep'
+import { CheckIn } from './CheckIn'
+import { CalendarButton, EarlierTime, focusVisit, MoveVisit, SlotPicker } from '../components/VisitActions'
+import { canCheckIn, checkInOpens, takenTimes } from '../visits'
 
 const visitTypes: Record<string, string[]> = {
   okafor: ['Follow-up visit', 'Results follow-up', 'Sick visit', 'Medication review'],
@@ -38,18 +41,21 @@ export function accommodationList(a: Accommodations | undefined, t: Dict): strin
   ].filter((v): v is string => !!v)
 }
 
-/** The visits page, or #appointments/prep-<visit> to get ready for one. Not offered on limited records: the list could show private results or messages. */
+/** The visits page, #appointments/prep-<visit> to get ready for one, or #appointments/checkin-<visit> to check in. Neither is offered on limited records: they could show private results, messages or medicines. */
 export function Appointments() {
   const { appointments, access } = usePortal()
   const [id] = useState(() => /^prep-/.test(routeItem()) ? routeItem().slice(5) : '')
+  const [inId] = useState(() => /^checkin-/.test(routeItem()) ? routeItem().slice(8) : '')
+  const arriving = appointments.find(a => a.id === inId && canCheckIn(a))
   const visit = appointments.find(a => a.id === id && a.status === 'Upcoming' && canPrepare(a.id))
+  if (arriving && access.level === 'full') return <CheckIn visit={arriving} />
   return visit && access.level === 'full' ? <VisitPrep visit={visit} /> : <Visits />
 }
 
 function Visits() {
-  const { appointments, setAppointments, log, toast, results, who, access } = usePortal()
+  const { appointments, setAppointments, log, toast, results, who, access, data, checkIns, allAppointments } = usePortal()
   const { t, td } = useT()
-  const x = t.appts
+  const x = t.appts, v = t.visit
   const { features, practice } = useConfig()
   const resultNames = (ids: string[]) =>
     ids.map(id => { const r = results.observations.find(o => o.id === id); return r ? testName(r) : x.aTestResult }).join(', ')
@@ -58,6 +64,7 @@ function Visits() {
   const [bookWith] = useState(() => { const id = routeItem().replace(/^new-?/, ''); return openSlots[id] ? id : undefined })
   const [booking, setBooking] = useState(startNew)
   const [confirmId, setConfirmId] = useState('')
+  const [moveId, setMoveId] = useState('')
   const upcoming = appointments.filter(a => a.status === 'Upcoming').sort((a, b) => a.start.localeCompare(b.start))
   const past = appointments.filter(a => a.status !== 'Upcoming').sort((a, b) => b.start.localeCompare(a.start))
   const doc = (id: string) => providers.find(p => p.id === id)?.name ?? ''
@@ -80,7 +87,7 @@ function Visits() {
         action={features.booking && !booking && <button className="btn primary" onClick={() => setBooking(true)}>{x.book}</button>}
       />
       {!features.booking && <p className="note no-booking">{x.bookingOff} <a href={`tel:${practice.phone.replace(/\D/g, '')}`}>{x.callToBook(practice.phone)}</a></p>}
-      <Reveal>{booking && <BookForm provider={bookWith} onDone={() => setBooking(false)} taken={appointments.map(a => a.start)} />}</Reveal>
+      <Reveal>{booking && <BookForm provider={bookWith} onDone={() => setBooking(false)} taken={takenTimes(allAppointments)} />}</Reveal>
 
       <Card title={x.comingUp}>
         {upcoming.length ? (
@@ -88,16 +95,20 @@ function Visits() {
             {upcoming.map(a => {
               const acc = accommodationList(a.accommodations, t)
               const place = a.mode === 'In person' ? placeFor(a.location) : undefined
+              const due = features.checkIn && canCheckIn(a), arrived = checkIns[a.id]
               return (
                 <li key={a.id} className="appt">
                   <div className="when"><strong>{fmtDay(a.start)}</strong><span>{fmtTime(a.start)} · {x.minutes(a.minutes)}</span></div>
                   <div className="what">
                     <strong data-item={a.id} tabIndex={-1}><Terms text={td(a.type)} /></strong>
-                    <span className="appt-doc"><ProviderName id={a.providerId} /> <Badge tone={a.mode === 'Video visit' ? 'info' : 'neutral'}>{x.mode[a.mode]}</Badge></span>
+                    <span className="appt-doc"><ProviderName id={a.providerId} /> <Badge tone={a.mode === 'Video visit' ? 'info' : 'neutral'}>{x.mode[a.mode]}</Badge>{arrived?.done && <Badge tone="good">{v.checkedIn}</Badge>}</span>
                     {!place && <span className="muted">{td(a.location)}</span>}
                     {a.resultIds?.length ? <span className="muted small"><Terms text={x.followUpFor(resultNames(a.resultIds))} /></span> : null}
                     {acc.length > 0 && <span className="acc"><strong>{t.accommodations.requested}</strong> <Terms text={acc.join(' · ')} /></span>}
                     {a.note && <span className="tip"><NameIn text={td(a.note)} /></span>}
+                    {features.checkIn && !due && !arrived?.done && access.level === 'full' && <span className="muted small">{v.opens(fmtDay(checkInOpens(a).toISOString()))}</span>}
+                    {due && access.level !== 'full' && <span className="muted small"><NameIn text={v.atDesk(data.patient.preferred)} /></span>}
+                    {due && access.level === 'full' && !arrived?.done && <a className="btn primary sm checkin-link" href={link('appointments', `checkin-${a.id}`)}>{arrived ? v.finish : v.checkIn}<span className="sr">: {td(a.type)}, {fmtDay(a.start)}</span></a>}
                     {features.visitPrep && access.level === 'full' && canPrepare(a.id) && <a className="btn ghost sm prep-link" href={link('appointments', `prep-${a.id}`)}>{t.prep.cta}</a>}
                   </div>
                   <div className="act">
@@ -105,12 +116,16 @@ function Visits() {
                       <div className="confirm" role="group" aria-label={x.confirmAria}>
                         <span>{x.cancelQ}</span>
                         <button className="btn danger sm" onClick={() => cancel(a)}>{x.yesCancel}</button>
-                        <button className="btn ghost sm" onClick={() => setConfirmId('')}>{x.keep}</button>
+                        <button autoFocus className="btn ghost sm" onClick={() => { setConfirmId(''); focusVisit(a.id) }}>{x.keep}</button>
                       </div>
                     ) : (
-                      <button className="btn ghost sm" onClick={() => setConfirmId(a.id)}>{x.cancel}</button>
+                      <button className="btn ghost sm" onClick={() => { setMoveId(''); setConfirmId(a.id) }}>{x.cancel}<span className="sr">: {td(a.type)}, {fmtDay(a.start)}</span></button>
                     )}
+                    {features.booking && <button className="btn ghost sm" aria-expanded={moveId === a.id} onClick={() => { setConfirmId(''); setMoveId(m => (m === a.id ? '' : a.id)) }}>{v.move}<span className="sr">: {td(a.type)}, {fmtDay(a.start)}</span></button>}
+                    <CalendarButton visit={a} />
                   </div>
+                  <Reveal className="appt-wide">{moveId === a.id && <MoveVisit visit={a} onDone={() => setMoveId('')} />}</Reveal>
+                  {features.booking && features.waitlist && moveId !== a.id && <EarlierTime visit={a} />}
                   {place && <PlaceInfo place={place} />}
                 </li>
               )
@@ -185,14 +200,7 @@ export function BookForm({ onDone, taken, preset, provider }: { onDone: () => vo
       </div>
       <fieldset>
         <legend>{x.times}</legend>
-        <div className="slots">
-          {slots.map(s => (
-            <label key={s} className="slot">
-              <input type="radio" name="slot" value={s} checked={slot === s} onChange={() => { setSlot(s); setError('') }} />
-              <span><strong>{fmtDay(s)}</strong>{fmtTime(s)}</span>
-            </label>
-          ))}
-        </div>
+        <SlotPicker slots={slots} value={slot} onChange={s => { setSlot(s); setError('') }} />
       </fieldset>
       <fieldset>
         <legend>{x.how}</legend>

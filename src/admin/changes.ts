@@ -5,6 +5,8 @@ export const PALETTE_NAMES: Record<Palette, string> = { teal: 'Teal', blue: 'Blu
 export const FEATURE_INFO: Record<Feature, { name: string; off: string }> = {
   billing: { name: 'Billing', off: 'Hides the Billing page and every balance. Patients can still message the billing office.' },
   booking: { name: 'Online booking', off: 'Patients see your phone number instead. They can still see and cancel visits.' },
+  waitlist: { name: 'Requests for an earlier time', off: 'Hides the request on upcoming visits. Needs online booking.' },
+  checkIn: { name: 'Online check-in', off: 'Patients check in at the front desk.' },
   visitPrep: { name: 'Get ready for your visit (simulated AI)', off: 'Hides the button on upcoming visits.' },
   spanish: { name: 'Spanish', off: 'The portal is in English only. Anyone reading in Spanish keeps it until they sign out.' },
 }

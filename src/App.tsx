@@ -50,9 +50,10 @@ const isRoute = (h: string): h is RouteId => routes.some(r => r.id === h)
 const readHash = (): RouteId => { const h = parseHash().route; return isRoute(h) ? h : 'home' }
 
 /** Which feature an address needs, if the practice has it turned off. */
-const turnedOff = (l: Loc): 'billing' | 'prep' | null => {
+const turnedOff = (l: Loc): 'billing' | 'prep' | 'checkin' | null => {
   const { features } = getConfig()
   if (l.route === 'billing' && !features.billing) return 'billing'
+  if (l.route === 'appointments' && l.item.startsWith('checkin-') && !features.checkIn) return 'checkin'
   return l.route === 'appointments' && l.item.startsWith('prep-') && !features.visitPrep ? 'prep' : null
 }
 
