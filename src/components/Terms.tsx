@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useT } from '../i18n'
+import { Reveal } from './Reveal'
 import { entry, findTerms } from '../i18n/glossary'
 
 /** Which piece of text marks each term, so a term is marked once per section. */
@@ -47,16 +48,16 @@ export function Term({ id, children }: { id: string; children: ReactNode }) {
 
   // Keep the box on screen when the term is near the right edge.
   useLayoutEffect(() => {
-    if (!open || !box.current) { setShift(0); return }
-    const over = box.current.getBoundingClientRect().right - (document.documentElement.clientWidth - 12)
-    if (over > 0) setShift(-over)
+    if (!open || !box.current) return
+    const right = box.current.getBoundingClientRect().right
+    setShift(was => Math.min(0, document.documentElement.clientWidth - 12 - (right - was)))
   }, [open])
 
   return (
     <span className="term" ref={wrap}>
       <button type="button" className="term-btn" data-term={id} aria-expanded={open} aria-controls={boxId} onClick={() => setOpen(o => !o)}>{children}</button>
       <span id={boxId} aria-live="polite">
-        {open && <span className="term-def" ref={box} style={{ left: shift }}><strong>{term}:</strong> {def}</span>}
+        <Reveal as="span" pop>{open && <span className="term-def" ref={box} style={{ left: shift }}><strong>{term}:</strong> {def}</span>}</Reveal>
       </span>
     </span>
   )

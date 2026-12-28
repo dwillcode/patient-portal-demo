@@ -1,6 +1,7 @@
 import { isPreview, useConfig, DRAFT_KEY } from '../config/live'
 import { noticeShows, parseConfig } from '../config/schema'
 import { useT } from '../i18n'
+import { Reveal } from './Reveal'
 import { NameIn } from './PersonLink'
 
 function draftReady() {
@@ -17,7 +18,7 @@ export function SiteNotices({ linked }: { linked?: boolean }) {
     <>
       {isPreview() && <p className="preview-bar" role="note"><strong>{t.site.preview}</strong> {draftReady() ? t.site.previewBody : t.site.previewBad}</p>}
       <div role="status">
-        {noticeShows(notice) && <p className="site-notice"><strong>{t.site.notice}</strong> <span lang={l}>{linked ? <NameIn text={text} /> : text}</span></p>}
+        <Reveal>{noticeShows(notice) && <p className="site-notice"><strong>{t.site.notice}</strong> <span lang={l}>{linked ? <NameIn text={text} /> : text}</span></p>}</Reveal>
       </div>
     </>
   )

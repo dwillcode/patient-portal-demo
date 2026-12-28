@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import type { FollowUpQuestion, RawLine, Section, Source } from '../assistant/assistant'
 import { checkSources, practiceOnly, urgent, type Urgent } from '../assistant/guard'
 import { examples, mistake, simulatedAssistant as assistant } from '../assistant/simulated'
+import { Reveal, RevealList } from '../components/Reveal'
 import { NameIn } from '../components/PersonLink'
 import { ProviderPhoto, providerById } from '../components/Provider'
 import { Badge, Card, PageHead } from '../components/ui'
@@ -77,6 +78,7 @@ function AskPractice({ about, providerId, children }: { about: 'result' | 'medic
   )
 }
 
+/** Appears at once, with no animation: nothing should delay a 911 message. */
 function UrgentNotice({ kind, onChange }: { kind: NonNullable<Urgent>; onChange?: () => void }) {
   const { t } = useT()
   const { practice: clinic } = useConfig()
@@ -194,21 +196,21 @@ export function VisitPrep({ visit }: { visit: Appointment }) {
         <>
           <section className="card">
             <div className="card-head"><h2 ref={listHead} tabIndex={-1}>{x.listH}</h2><button className="btn ghost sm" onClick={() => { setLines(); setCaught(null) }}>{x.again}</button></div>
-            {!groups.length && <p className="muted">{x.empty}</p>}
-            {groups.map(g => (
-              <div key={g.s} className="prep-group">
+            <Reveal>{!groups.length && <p className="muted">{x.empty}</p>}</Reveal>
+            <RevealList className="prep-group">{groups.map(g => (
+              <div key={g.s}>
                 <h3>{x.sections[g.s]}</h3>
                 <ul className="list">
-                  {g.items.map(l => (
+                  <RevealList as="li">{g.items.map(l => (
                     <Line key={l.id} line={l} text={wording(l)} source={sources.find(s => s.id === l.source)}
                       onRemove={() => remove(l.id)}
                       onSave={s => setLines(lines.map(y => (y.id === l.id ? { ...y, text: same(s), edited: true } : y)))}
                       onUrgent={() => log('URGENT_NOTICE_SHOWN', `appointment/${visit.id}`)} />
-                  ))}
+                  ))}</RevealList>
                 </ul>
                 {g.s === 'results' && <AskPractice about="result" providerId={visit.providerId} />}
               </div>
-            ))}
+            ))}</RevealList>
           </section>
 
           <Concern visit={visit} sources={sources} full={lines.length >= MAX_LINES} onAdd={add} />
@@ -217,13 +219,13 @@ export function VisitPrep({ visit }: { visit: Appointment }) {
             <p>{x.mistakeLead}</p>
             <button className="btn ghost" onClick={() => setCaught(checkSources([mistake], sources).dropped[0] ?? null)}>{x.mistakeBtn}</button>
             <div role="status">
-              {caught && <div className="prep-note warn caught"><p><strong>{x.mistakeCaught(caught.text[lang])}</strong></p><p><NameIn text={x.mistakeWhy(who)} /></p></div>}
+              <Reveal>{caught && <div className="prep-note warn caught"><p><strong>{x.mistakeCaught(caught.text[lang])}</strong></p><p><NameIn text={x.mistakeWhy(who)} /></p></div>}</Reveal>
             </div>
           </Card>
 
           <Card title={x.sendH}>
             <p className="prov prep-to"><ProviderPhoto id={visit.providerId} size={44} /><span><NameIn text={x.sendNote(doc)} /></span></p>
-            {tooLong && <p className="error" role="alert">{x.tooLong}</p>}
+            <Reveal>{tooLong && <p className="error" role="alert">{x.tooLong}</p>}</Reveal>
             <button className="btn primary" disabled={!groups.length} onClick={send}>{x.send(doc)}</button>
           </Card>
         </>
@@ -250,14 +252,14 @@ function Line({ line, text, source, onSave, onRemove, onUrgent }: { line: PrepLi
     close()
   }
   if (draft !== null) return (
-    <li><form className="prep-edit" onSubmit={save}>
+    <div className="prep-line"><form className="prep-edit" onSubmit={save}>
       <label>{x.editField}<textarea rows={2} maxLength={MAX_LINE} value={draft} autoFocus onChange={e => { setDraft(e.target.value); setStop(null) }} /></label>
       {stop && <UrgentNotice kind={stop} />}
       <div className="row"><button className="btn primary sm" disabled={!draft.trim()}>{x.save}</button><button type="button" className="btn ghost sm" onClick={close}>{x.cancel}</button></div>
-    </form></li>
+    </form></div>
   )
   return (
-    <li className="prep-line">
+    <div className="prep-line">
       <span><NameIn text={text} /><br />
         <span className="muted small">{x.from} {source ? <a href={sourceLink(source)}>{x.sources[source.kind]}</a> : x.fromYou}{line.edited && `, ${x.edited}`}</span>
       </span>
@@ -265,7 +267,7 @@ function Line({ line, text, source, onSave, onRemove, onUrgent }: { line: PrepLi
         {line.section !== 'results' && <button ref={editBtn} className="link-btn" aria-label={x.editLabel(text)} onClick={() => setDraft(text)}>{x.edit}</button>}
         <button className="link-btn" aria-label={x.removeLabel(text)} onClick={onRemove}>{x.remove}</button>
       </span>
-    </li>
+    </div>
   )
 }
 
@@ -311,19 +313,19 @@ function Concern({ visit, sources, full, onAdd }: { visit: Appointment; sources:
       )}
       {reply?.kind === 'urgent' && <UrgentNotice kind={reply.what} onChange={() => { setReply(null); input.current?.focus() }} />}
       <div role="status">
-        {reply?.kind === 'practice' && (
+        <Reveal>{reply?.kind === 'practice' && (
           <AskPractice about={reply.about} providerId={visit.providerId}>
             <button className="btn ghost sm" onClick={() => done(same(reply.said))}>{x.addQuestion}</button>
           </AskPractice>
-        )}
-        {reply?.kind === 'own' && <p className="note">{x.ownWords}</p>}
+        )}</Reveal>
+        <Reveal>{reply?.kind === 'own' && <p className="note">{x.ownWords}</p>}</Reveal>
       </div>
-      {reply?.kind === 'ask' && (
+      <Reveal>{reply?.kind === 'ask' && (
         <fieldset className="prep-ask" ref={question} tabIndex={-1}>
           <legend><Badge tone="info">{x.simulated}</Badge> {reply.q.ask[lang]}</legend>
           <div className="row">{reply.q.options.map(o => <button key={o.label.en} type="button" className="btn ghost sm" onClick={() => done(o.line)}>{o.label[lang]}</button>)}</div>
         </fieldset>
-      )}
+      )}</Reveal>
     </section>
   )
 }

@@ -25,6 +25,7 @@ import { About } from './views/About'
 import { cx, fmtDate } from './lib'
 import { Avatar } from './components/Avatar'
 import { NameIn, PersonLink } from './components/PersonLink'
+import { Reveal, RevealList } from './components/Reveal'
 import { ClinicContact } from './components/ui'
 import { link, parseHash, type Loc } from './nav'
 
@@ -102,7 +103,7 @@ function RecordSwitcher() {
         <span className="sr">{t.switcher.change}</span>
         <svg viewBox="0 0 24 24" className="icon sm" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
-      {open && (
+      <Reveal pop>{open && (
         <div className="sw-panel" id="record-list">
           <p className="sw-title" id="record-list-title">{t.switcher.title}</p>
           <ul aria-labelledby="record-list-title">
@@ -125,7 +126,7 @@ function RecordSwitcher() {
             })}
           </ul>
         </div>
-      )}
+      )}</Reveal>
     </div>
   )
 }
@@ -300,7 +301,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
         <main id="main" className="content" key={recordId}>{pending ? null : canOpen(access, route) ? <View key={loc.item} /> : <Restricted label={label} />}</main>
       </div>
 
-      {idle.warning && (
+      <Reveal pop>{idle.warning && (
         <div className="modal-back" role="presentation">
           <div className="modal alert-flash" role="alertdialog" aria-modal="true" aria-labelledby="to-title" aria-describedby="to-body" ref={modalRef} onKeyDown={trap}>
             <h2 id="to-title">{t.shell.stillThere}</h2>
@@ -311,10 +312,10 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
             </div>
           </div>
         </div>
-      )}
+      )}</Reveal>
 
       <div className="toasts" role="status" aria-live="polite">
-        {toasts.map(x => <div key={x.id} className="toast">{x.text}</div>)}
+        <RevealList>{toasts.map(x => <div key={x.id} className="toast">{x.text}</div>)}</RevealList>
       </div>
     </div>
   )

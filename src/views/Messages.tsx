@@ -1,5 +1,6 @@
 import { ProviderName, ProviderPhoto } from '../components/Provider'
 import { Terms } from '../components/Terms'
+import { Reveal } from '../components/Reveal'
 import { NameIn } from '../components/PersonLink'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { providers } from '../data/patient'
@@ -172,9 +173,9 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
   return (
     <form className="card form" onSubmit={send} noValidate>
       <div className="card-head"><h2 data-item={/^new-/.test(routeItem()) ? routeItem() : 'new'} tabIndex={-1}>{x.new}</h2></div>
-      {errors.length > 0 && (
+      <Reveal>{errors.length > 0 && (
         <div className="error-box" role="alert"><strong>{x.fix}</strong><ul>{errors.map(e => <li key={e.text}>{e.text}</li>)}</ul></div>
-      )}
+      )}</Reveal>
       <label>{x.to}
         <select value={to} onChange={e => setTo(e.target.value)} aria-invalid={bad('recipient')}>
           <option value="">{x.chooseRecipient}</option>
@@ -189,7 +190,7 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
       <div className="attach">
         <label className="btn ghost sm file-btn">{x.attach}<input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={pick} /></label>
         <span className="muted small">{file ? x.fileInfo(file.name, Math.ceil(file.size / 1024)) : <Terms text={x.fileHint} />}</span>
-        {fileErr && <p className="error" role="alert">{fileErr}</p>}
+        <Reveal>{fileErr && <p className="error" role="alert">{fileErr}</p>}</Reveal>
       </div>
       <div className="row"><button className="btn primary">{x.send}</button></div>
     </form>
