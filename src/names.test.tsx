@@ -4,7 +4,7 @@ import { act } from 'react'
 import { $, chooseLanguage, click, go, mount, openRecord, signIn, until, wait } from './test-helpers'
 import { audit } from './security/audit'
 
-const names = (within = '') => [...$().querySelectorAll<HTMLAnchorElement>(`${within} a.name-link`)]
+const names = (within = '') => [...$().querySelectorAll<HTMLAnchorElement>(`${within} a.name-link:not([data-provider])`)]
 const hrefs = (within = '') => names(within).map(a => a.getAttribute('href'))
 const banner = () => $().querySelector('.whose')?.textContent ?? ''
 const switches = () => audit.list().filter(e => e.action === 'RECORD_SWITCHED').map(e => e.resource)

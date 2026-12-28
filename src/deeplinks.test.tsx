@@ -50,8 +50,8 @@ describe('Home tiles', () => {
     expect(tileFor('Messages').querySelector('.tile-cta')!.textContent).toBe('Read message')
     expect(hashOf(tileFor('Messages'))).toBe('messages/t1')
     expect(tileFor('Next visit').querySelector('.tile-cta')!.textContent).toBe('View visit')
-    // One person on the account: no photo needed on tiles.
-    expect($().querySelector('.grid4 .avatar')).toBeNull()
+    // One person on the account: no patient photo needed on tiles.
+    expect($().querySelector('.grid4 .tile-top .avatar')).toBeNull()
   })
 
   it('a message tile opens that conversation, marks it read and puts focus on it', async () => {

@@ -1,3 +1,4 @@
+import { ProviderName } from '../components/Provider'
 import { Term, Terms } from '../components/Terms'
 import { Badge, Card, Masked, PageHead } from '../components/ui'
 import { Avatar } from '../components/Avatar'
@@ -66,7 +67,7 @@ export function Record() {
             <div><dt>{x.phone}</dt><dd><Masked label={x.phoneLabel} value={patient.phone} /></dd></div>
             <div><dt>{x.email}</dt><dd className="mono">{maskEmail(patient.email)}</dd></div>
             <div><dt>{x.address}</dt><dd><Masked label={x.addressLabel} value={patient.address} visible={5} /></dd></div>
-            <div><dt>{x.pcp}</dt><dd>{patient.pcp}</dd></div>
+            <div><dt>{x.pcp}</dt><dd><ProviderName id={patient.pcpId} /></dd></div>
           </dl>
         </Card>
         <AccessCard />

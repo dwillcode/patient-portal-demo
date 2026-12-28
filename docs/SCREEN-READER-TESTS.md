@@ -31,6 +31,8 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 15. **Timeout warning.** Set the timeout to 1 minute in Settings and wait. The dialog "Are you still there?" should be announced as an alert dialog, focus should be on "Stay signed in", and Tab should stay inside the dialog.
 16. **Images.** On Health summary, the photo should be read as "Photo of …, taken at the new-patient visit on …". Elsewhere photos next to names should not be read at all.
 17. **Definitions (Jordan).** On Home, find "A1c, button, collapsed" in the main heading. Press it: "A1c: Average blood sugar over the past 2 to 3 months." should be announced without moving focus. Escape closes it. The Glossary page should read as four lists of terms, each term followed by its meaning.
+18. **Care Team (Jordan).** Each provider should be a heading level 2. "Send a message to Dr. Lena Park, link" should open a new message with Dr. Park already chosen.
+19. **Maps (Jordan, Appointments).** The in-person visit's map should read as one image that names the clinic and its streets. Each map link should read like "Apple Maps: directions to Oakridge Family Medicine, suite 210 (opens in a new tab)". The video visit should have no map.
 
 ## Known limits to confirm
 

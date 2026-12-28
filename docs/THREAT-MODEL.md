@@ -12,6 +12,7 @@ Drafted with an AI pass screen by screen, then reviewed by the engineer. Each ke
 | Test results | Preliminary, corrupted or mis-coded data shown to a patient as final | Integrity | FHIR parser shows only final, numeric, LOINC-coded results; bad references are dropped; tests cover each case | Same, plus server-side validation against FHIR profiles |
 | Health summary | Shoulder-surfing identifiers | Information disclosure | Masked by default, reveal logged and auto-hidden | Same |
 | Audit log | Covering tracks by editing the log | Repudiation / tampering | SHA-256 hash chain with verification | Write-once storage, separate audit service |
+| Appointments | A map service learning who visits which clinic | Information disclosure | Maps drawn in the page; links to map apps hold only the clinic's address and send no referrer | Same |
 | Whole app | Third-party script leaking data | Information disclosure | No analytics or trackers; strict CSP in `_headers` and `vercel.json` | Same, plus subresource integrity |
 | Whole app | Clickjacking | Tampering | `frame-ancestors 'none'` in production headers (not on the GitHub Pages demo, which can't send headers) | Same |
 | Proxy access | Acting on the wrong dependent when two share a name | Patient safety / tampering | Switcher and banner show photo, name and date of birth for every record; picking a record needs a deliberate press | Same, plus a confirmation step before sending messages or booking for someone other than yourself |

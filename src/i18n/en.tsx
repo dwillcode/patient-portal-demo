@@ -15,7 +15,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const en = {
   meta: { appName: 'Patient portal demo', portal: 'Patient portal', demo: 'Demo', title: (page: string, name: string) => `${page} · ${name} · Patient portal demo`, signInTitle: 'Sign in', codeTitle: 'Enter your code' },
   lang: { label: 'Language', changed: 'Language changed to English.' },
-  routes: { home: 'Home', appointments: 'Appointments', messages: 'Messages', results: 'Test results', medications: 'Medications', billing: 'Billing', record: 'Health summary', settings: 'Settings', security: 'Security & privacy', glossary: 'Glossary', about: 'How it was built' },
+  routes: { home: 'Home', appointments: 'Appointments', messages: 'Messages', 'care-team': 'Care Team', results: 'Test results', medications: 'Medications', billing: 'Billing', record: 'Health summary', settings: 'Settings', security: 'Security & privacy', glossary: 'Glossary', about: 'How it was built' },
   shell: {
     skip: 'Skip to content', navLabel: 'Portal sections', menu: 'Menu', closeMenu: 'Close menu',
     collapse: 'Collapse sidebar', expand: 'Expand sidebar',
@@ -237,6 +237,32 @@ const en = {
     timeoutHint: 'Choose a longer time if you need it. A warning always comes 30 seconds before, with a button to stay signed in.',
     minutes: (n: number) => `${n} minute${n > 1 ? 's' : ''}`, saved: 'Settings saved.', reset: 'Reset to defaults',
     shortcut: 'Settings',
+  },
+  team: {
+    title: 'Care Team', lead: (w: Who) => `Who does what on ${possLower(w)} care team, and who to contact.`,
+    whoToContact: 'Who to contact', primary: 'Primary care', helpsWith: 'Can help with', where: 'Where to find us',
+    message: 'Send a message', messageTo: (name: string) => ` to ${name}`, call: 'Call the clinic', callFor: (name: string) => ` for ${name}`,
+    needs: {
+      nurse: 'New symptoms, refills or forms', pcp: 'Checkups, ongoing conditions and test results',
+      park: 'Diabetes, thyroid and other hormone care', billing: 'Bills and insurance',
+    },
+    helps: {
+      okafor: ['Checkups and vaccines', 'Ongoing conditions, such as high blood pressure', 'Illnesses that need a visit', 'Questions about test results'],
+      park: ['Diabetes care plans', 'Thyroid and other hormone conditions'],
+      shah: ['Well-child visits and vaccines', 'Asthma, allergies and other childhood conditions', 'Illnesses that need a visit', 'Questions about test results'],
+      nurse: ["New symptoms, or when you're not sure you need a visit", 'Medicine refills', 'School, work and medical forms'],
+      billing: ['Questions about a bill', 'Insurance and what it covers', 'Copies of statements'],
+    } as Record<string, string[]>,
+  },
+  places: {
+    parking: 'Parking', directions: 'Get directions in:', linkMore: (name: string) => `: directions to ${name} (opens in a new tab)`,
+    mapAlt: (name: string, front: string, cross: string) => `Simple map, not to scale. ${name} faces ${front}, next to ${cross}. Parking is behind the building.`,
+    finding: {
+      suite210: 'Suite 210 is on the second floor. There is an elevator by the main entrance. Parking is behind the building.',
+      suite120: 'Suite 120 is on the first floor, past the main entrance. Parking is behind the building.',
+      specialty: 'Check in at the front desk on the first floor. Parking is behind the building.',
+    },
+    demo: "This address is made up for the demo, so map apps may not find it.",
   },
   contact: {
     title: 'Contact the clinic', call: 'Call', text: 'Text', relay: 'Relay service', relayHow: 'dial 711', secure: 'Send a secure message',

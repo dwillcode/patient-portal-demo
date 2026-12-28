@@ -1,3 +1,6 @@
+import { PlaceInfo } from '../components/Place'
+import { ProviderName, ProviderPhoto } from '../components/Provider'
+import { placeFor } from '../data/places'
 import { Terms } from '../components/Terms'
 import { NameIn } from '../components/PersonLink'
 import { useState, type FormEvent } from 'react'
@@ -37,7 +40,9 @@ export function Appointments() {
   const x = t.appts
   const resultNames = (ids: string[]) =>
     ids.map(id => { const r = results.observations.find(o => o.id === id); return r ? testName(r) : x.aTestResult }).join(', ')
-  const [startNew] = useState(() => routeItem() === 'new')
+  const [startNew] = useState(() => /^new(-|$)/.test(routeItem()))
+  // #appointments/new-<provider> opens the form with that provider chosen.
+  const [bookWith] = useState(() => { const id = routeItem().replace(/^new-?/, ''); return openSlots[id] ? id : undefined })
   const [booking, setBooking] = useState(startNew)
   const [confirmId, setConfirmId] = useState('')
   const upcoming = appointments.filter(a => a.status === 'Upcoming').sort((a, b) => a.start.localeCompare(b.start))
@@ -45,7 +50,7 @@ export function Appointments() {
   const doc = (id: string) => providers.find(p => p.id === id)?.name ?? ''
   // #appointments/<id> puts focus on that visit; #appointments/new opens the booking form.
   const [linked] = useState(() => { const id = routeItem(); return appointments.some(a => a.id === id) ? id : '' })
-  useFocusItem(linked || (startNew ? 'new' : ''), !!linked || startNew)
+  useFocusItem(linked || (startNew ? routeItem() : ''), !!linked || startNew)
 
   const cancel = (a: Appointment) => {
     setAppointments(list => list.map(y => (y.id === a.id ? { ...y, status: 'Cancelled' } : y)))
@@ -61,23 +66,24 @@ export function Appointments() {
         lead={<NameIn text={x.lead(who)} />}
         action={!booking && <button className="btn primary" onClick={() => setBooking(true)}>{x.book}</button>}
       />
-      {booking && <BookForm onDone={() => setBooking(false)} taken={appointments.map(a => a.start)} />}
+      {booking && <BookForm provider={bookWith} onDone={() => setBooking(false)} taken={appointments.map(a => a.start)} />}
 
       <Card title={x.comingUp}>
         {upcoming.length ? (
           <ul className="appts">
             {upcoming.map(a => {
               const acc = accommodationList(a.accommodations, t)
+              const place = a.mode === 'In person' ? placeFor(a.location) : undefined
               return (
                 <li key={a.id} className="appt">
                   <div className="when"><strong>{fmtDay(a.start)}</strong><span>{fmtTime(a.start)} · {x.minutes(a.minutes)}</span></div>
                   <div className="what">
                     <strong data-item={a.id} tabIndex={-1}><Terms text={td(a.type)} /></strong>
-                    <span>{doc(a.providerId)} · <Badge tone={a.mode === 'Video visit' ? 'info' : 'neutral'}>{x.mode[a.mode]}</Badge></span>
-                    <span className="muted">{td(a.location)}</span>
+                    <span className="appt-doc"><ProviderName id={a.providerId} /> <Badge tone={a.mode === 'Video visit' ? 'info' : 'neutral'}>{x.mode[a.mode]}</Badge></span>
+                    {!place && <span className="muted">{td(a.location)}</span>}
                     {a.resultIds?.length ? <span className="muted small"><Terms text={x.followUpFor(resultNames(a.resultIds))} /></span> : null}
                     {acc.length > 0 && <span className="acc"><strong>{t.accommodations.requested}</strong> <Terms text={acc.join(' · ')} /></span>}
-                    {a.note && <span className="tip"><Terms text={td(a.note)} /></span>}
+                    {a.note && <span className="tip"><NameIn text={td(a.note)} /></span>}
                   </div>
                   <div className="act">
                     {confirmId === a.id ? (
@@ -90,6 +96,7 @@ export function Appointments() {
                       <button className="btn ghost sm" onClick={() => setConfirmId(a.id)}>{x.cancel}</button>
                     )}
                   </div>
+                  {place && <PlaceInfo place={place} />}
                 </li>
               )
             })}
@@ -101,7 +108,7 @@ export function Appointments() {
         <ul className="list">
           {past.map(a => (
             <li key={a.id}>
-              <span><strong data-item={a.id} tabIndex={-1}><Terms text={td(a.type)} /></strong>{x.withDoc(doc(a.providerId))}<br /><span className="muted">{fmtDateTime(a.start)}</span></span>
+              <span className="prov"><ProviderPhoto id={a.providerId} size={40} /><span><strong data-item={a.id} tabIndex={-1}><Terms text={td(a.type)} /></strong><NameIn text={x.withDoc(doc(a.providerId))} /><br /><span className="muted">{fmtDateTime(a.start)}</span></span></span>
               <Badge tone={a.status === 'Cancelled' ? 'bad' : 'neutral'}>{x.status[a.status]}</Badge>
             </li>
           ))}
@@ -111,11 +118,11 @@ export function Appointments() {
   )
 }
 
-export function BookForm({ onDone, taken, preset }: { onDone: () => void; taken: string[]; preset?: BookPreset }) {
+export function BookForm({ onDone, taken, preset, provider }: { onDone: () => void; taken: string[]; preset?: BookPreset; provider?: string }) {
   const { setAppointments, log, toast, data } = usePortal()
   const { t, td } = useT()
   const x = t.appts, ac = t.accommodations
-  const first = preset?.providerId ?? data.patient.pcpId
+  const first = preset?.providerId ?? provider ?? data.patient.pcpId
   const [providerId, setProviderId] = useState(first)
   const [type, setType] = useState(preset?.type ?? visitTypes[first][0])
   const [slot, setSlot] = useState('')
@@ -136,7 +143,7 @@ export function BookForm({ onDone, taken, preset }: { onDone: () => void; taken:
     }
     setAppointments(list => [...list, {
       id, providerId, type, start: slot, minutes: 30, mode, status: 'Upcoming',
-      location: mode === 'Video visit' ? 'Video link opens 15 minutes before' : providerId === 'shah' ? 'Oakridge Pediatrics, suite 120' : 'Oakridge Family Medicine, suite 210',
+      location: mode === 'Video visit' ? 'Video link opens 15 minutes before' : providers.find(p => p.id === providerId)?.place ?? '',
       note: cleanText(reason, 280) || undefined,
       resultIds: preset?.resultIds,
       accommodations: Object.values(accommodations).some(Boolean) ? accommodations : undefined,
@@ -148,7 +155,7 @@ export function BookForm({ onDone, taken, preset }: { onDone: () => void; taken:
 
   return (
     <form className="card form" onSubmit={submit} noValidate>
-      <div className="card-head"><h2 data-item={preset ? undefined : 'new'} tabIndex={-1}>{preset?.title ?? x.book}</h2><span className="muted small"><NameIn text={x.forName(data.patient.name)} /></span></div>
+      <div className="card-head"><h2 data-item={preset ? undefined : /^new-/.test(routeItem()) ? routeItem() : 'new'} tabIndex={-1}>{preset?.title ?? x.book}</h2><span className="muted small"><NameIn text={x.forName(data.patient.name)} /></span></div>
       <div className="fields">
         <label>{x.whoSee}
           <select value={providerId} onChange={e => { setProviderId(e.target.value); const next = visitTypes[e.target.value]; setType(v => (next.includes(v) ? v : next[0])); setSlot('') }}>

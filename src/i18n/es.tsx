@@ -18,7 +18,7 @@ const doctorOf = (w: Who) => (w.self ? 'su médico' : `el médico de ${w.name}`)
 const es: Dict = {
   meta: { appName: 'Demostración de portal del paciente', portal: 'Portal del paciente', demo: 'Demo', title: (page, name) => `${page} · ${name} · Demostración de portal del paciente`, signInTitle: 'Iniciar sesión', codeTitle: 'Escriba su código' },
   lang: { label: 'Idioma', changed: 'El idioma cambió a español.' },
-  routes: { home: 'Inicio', appointments: 'Citas', messages: 'Mensajes', results: 'Resultados de pruebas', medications: 'Medicamentos', billing: 'Facturación', record: 'Resumen de salud', settings: 'Configuración', security: 'Seguridad y privacidad', glossary: 'Glosario', about: 'Cómo se construyó' },
+  routes: { home: 'Inicio', appointments: 'Citas', messages: 'Mensajes', 'care-team': 'Equipo de atención', results: 'Resultados de pruebas', medications: 'Medicamentos', billing: 'Facturación', record: 'Resumen de salud', settings: 'Configuración', security: 'Seguridad y privacidad', glossary: 'Glosario', about: 'Cómo se construyó' },
   shell: {
     skip: 'Saltar al contenido', navLabel: 'Secciones del portal', menu: 'Menú', closeMenu: 'Cerrar menú',
     collapse: 'Contraer barra lateral', expand: 'Expandir barra lateral',
@@ -237,6 +237,32 @@ const es: Dict = {
     timeoutHint: 'Elija más tiempo si lo necesita. Siempre recibirá un aviso 30 segundos antes, con un botón para seguir conectado.',
     minutes: n => `${n} minuto${n > 1 ? 's' : ''}`, saved: 'Configuración guardada.', reset: 'Volver a los valores predeterminados',
     shortcut: 'Configuración',
+  },
+  team: {
+    title: 'Equipo de atención', lead: w => `Quién hace qué en ${w.self ? 'su equipo de atención' : `el equipo de atención de ${w.name}`} y con quién comunicarse.`,
+    whoToContact: 'Con quién comunicarse', primary: 'Atención primaria', helpsWith: 'Puede ayudar con', where: 'Dónde estamos',
+    message: 'Enviar un mensaje', messageTo: name => ` a ${name}`, call: 'Llamar a la clínica', callFor: name => ` para ${name}`,
+    needs: {
+      nurse: 'Síntomas nuevos, resurtidos o formularios', pcp: 'Exámenes de rutina, afecciones crónicas y resultados de pruebas',
+      park: 'Diabetes, tiroides y otros problemas hormonales', billing: 'Facturas y seguro',
+    },
+    helps: {
+      okafor: ['Exámenes de rutina y vacunas', 'Afecciones crónicas, como la presión arterial alta', 'Enfermedades que necesitan una cita', 'Preguntas sobre resultados de pruebas'],
+      park: ['Planes de atención para la diabetes', 'Tiroides y otros problemas hormonales'],
+      shah: ['Controles de niño sano y vacunas', 'Asma, alergias y otras afecciones de la infancia', 'Enfermedades que necesitan una cita', 'Preguntas sobre resultados de pruebas'],
+      nurse: ['Síntomas nuevos, o si no sabe si necesita una cita', 'Resurtido de medicamentos', 'Formularios escolares, laborales y médicos'],
+      billing: ['Preguntas sobre una factura', 'El seguro y lo que cubre', 'Copias de estados de cuenta'],
+    },
+  },
+  places: {
+    parking: 'Estacionamiento', directions: 'Cómo llegar con:', linkMore: name => `: cómo llegar a ${name} (se abre en una pestaña nueva)`,
+    mapAlt: (name, front, cross) => `Mapa sencillo, sin escala. ${name} da a ${front}, junto a ${cross}. El estacionamiento está detrás del edificio.`,
+    finding: {
+      suite210: 'El consultorio 210 está en el segundo piso. Hay un ascensor junto a la entrada principal. El estacionamiento está detrás del edificio.',
+      suite120: 'El consultorio 120 está en la planta baja, después de la entrada principal. El estacionamiento está detrás del edificio.',
+      specialty: 'Regístrese en la recepción de la planta baja. El estacionamiento está detrás del edificio.',
+    },
+    demo: 'Esta dirección es inventada para la demostración, así que las aplicaciones de mapas quizá no la encuentren.',
   },
   contact: {
     title: 'Comuníquese con la clínica', call: 'Llamar', text: 'Mensaje de texto', relay: 'Servicio de retransmisión', relayHow: 'marque 711', secure: 'Enviar un mensaje seguro',

@@ -32,13 +32,19 @@ export const patient: PatientInfo = {
   pcpId: 'okafor',
 }
 
-export interface Provider { id: string; name: string; role: string }
+export interface Provider {
+  id: string; name: string; role: string
+  /** Where they see patients: a name in data/places.ts. */
+  place?: string
+  /** A team rather than one person: an icon stands in for a photo. */
+  icon?: string
+}
 export const providers: Provider[] = [
-  { id: 'okafor', name: 'Dr. Amara Okafor', role: 'Family medicine, primary care' },
-  { id: 'park', name: 'Dr. Lena Park', role: 'Endocrinology' },
-  { id: 'shah', name: 'Dr. Nina Shah', role: 'Pediatrics' },
-  { id: 'nurse', name: 'Nurse triage team', role: 'Questions, refills, forms' },
-  { id: 'billing', name: 'Billing office', role: 'Statements and insurance' },
+  { id: 'okafor', name: 'Dr. Amara Okafor', role: 'Family medicine, primary care', place: 'Oakridge Family Medicine, suite 210' },
+  { id: 'park', name: 'Dr. Lena Park', role: 'Endocrinology', place: 'Oakridge Specialty Center' },
+  { id: 'shah', name: 'Dr. Nina Shah', role: 'Pediatrics', place: 'Oakridge Pediatrics, suite 120' },
+  { id: 'nurse', name: 'Nurse triage team', role: 'Questions, refills, forms', icon: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10zM12 10v5M9.5 12.5h5' },
+  { id: 'billing', name: 'Billing office', role: 'Statements and insurance', icon: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6' },
 ]
 
 export interface Appointment {

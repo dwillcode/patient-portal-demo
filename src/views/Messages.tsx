@@ -1,3 +1,4 @@
+import { ProviderName, ProviderPhoto } from '../components/Provider'
 import { Terms } from '../components/Terms'
 import { NameIn } from '../components/PersonLink'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
@@ -28,7 +29,7 @@ export function Messages() {
   // A deep link (#messages/<id>) opens that conversation; #messages/new opens a new message.
   const [linked] = useState(() => { const id = routeItem(); return threads.some(th => th.id === id) ? id : '' })
   const [openId, setOpenId] = useState<string>(linked)
-  const [startNew] = useState(() => routeItem() === 'new')
+  const [startNew] = useState(() => /^new(-|$)/.test(routeItem()))
   const [composing, setComposing] = useState(startNew)
   const thread = threads.find(t => t.id === openId)
   useEffect(() => {
@@ -36,7 +37,7 @@ export function Messages() {
     setThreads(ts => ts.map(th => (th.id === linked ? { ...th, unread: false } : th)))
     log('VIEW', `message-thread/${linked}`)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  useFocusItem(linked || (startNew ? 'new' : ''), !!linked || startNew)
+  useFocusItem(linked || (startNew ? routeItem() : ''), !!linked || startNew)
 
   const open = (id: string) => {
     setComposing(false)
@@ -58,7 +59,7 @@ export function Messages() {
             {threads.map(th => (
               <li key={th.id}>
                 <button className={cx('thread-btn', th.id === openId && 'on', th.unread && 'unread')} onClick={() => open(th.id)} aria-current={th.id === openId}>
-                  <span className="t-from">{name(th.providerId)} {th.unread && <Badge tone="info">{x.newBadge}</Badge>}</span>
+                  <span className="t-from"><span className="prov"><ProviderPhoto id={th.providerId} />{name(th.providerId)}</span> {th.unread && <Badge tone="info">{x.newBadge}</Badge>}</span>
                   <span className="t-sub">{th.subject}</span>
                   <span className="t-when">{fmtDateTime(th.messages.at(-1)!.at)}</span>
                 </button>
@@ -72,7 +73,7 @@ export function Messages() {
               <ol className="convo">
                 {thread.messages.map(m => (
                   <li key={m.id} className={cx('bubble', m.from === 'patient' && 'mine')}>
-                    <span className="b-meta">{m.from === 'patient' ? <NameIn text={name(m.from)} /> : name(m.from)} · {fmtDateTime(m.at)}</span>
+                    <span className="b-meta">{m.from === 'patient' ? <NameIn text={name(m.from)} /> : <ProviderName id={m.from} />} · {fmtDateTime(m.at)}</span>
                     {/* Rendered as text, never as HTML */}
                     <p>{m.body}</p>
                   </li>
@@ -135,7 +136,8 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
   const { setThreads, log, toast } = usePortal()
   const { t } = useT()
   const x = t.msgs
-  const [to, setTo] = useState('')
+  // #messages/new-<provider> starts a message to that provider.
+  const [to, setTo] = useState(() => { const id = routeItem().replace(/^new-?/, ''); return providers.some(p => p.id === id) ? id : '' })
   const [subject, setSubject] = useState('')
   const { recordId } = usePortal()
   const [body, setBody] = useEncryptedDraft(`compose-${recordId}`)
@@ -169,7 +171,7 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
 
   return (
     <form className="card form" onSubmit={send} noValidate>
-      <div className="card-head"><h2 data-item="new" tabIndex={-1}>{x.new}</h2></div>
+      <div className="card-head"><h2 data-item={/^new-/.test(routeItem()) ? routeItem() : 'new'} tabIndex={-1}>{x.new}</h2></div>
       {errors.length > 0 && (
         <div className="error-box" role="alert"><strong>{x.fix}</strong><ul>{errors.map(e => <li key={e.text}>{e.text}</li>)}</ul></div>
       )}

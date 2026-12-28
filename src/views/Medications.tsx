@@ -1,3 +1,4 @@
+import { ProviderPhoto, providerByName } from '../components/Provider'
 import { Terms } from '../components/Terms'
 import { NameIn } from '../components/PersonLink'
 import type { Medication } from '../data/patient'
@@ -32,7 +33,7 @@ export function Medications() {
               {m.refillsLeft > 0 ? <Badge tone="good">{x.refillsLeft(m.refillsLeft)}</Badge> : <Badge tone="warn">{x.needsRenewal}</Badge>}
             </div>
             <p className="directions">{td(m.directions)}</p>
-            <p className="muted small">{x.by(m.prescriber, fmtDate(m.lastFilled))}</p>
+            <p className="muted small prov"><ProviderPhoto id={providerByName(m.prescriber)?.id ?? ''} size={28} /><span><NameIn text={x.by(m.prescriber, fmtDate(m.lastFilled))} /></span></p>
             {refills[m.id] ? (
               <p className="done" role="status">{x.requested}</p>
             ) : (
