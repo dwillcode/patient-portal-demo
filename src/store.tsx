@@ -4,6 +4,7 @@ import type { Appointment, Thread } from './data/patient'
 import { readBundle } from './fhir/results'
 import { audit, type AuditAction } from './security/audit'
 import { tr, type Who } from './i18n'
+import { readdress } from './nav'
 import { applyPrefs, loadPrefs, osPrefersReducedMotion, savePrefs, type Prefs } from './prefs'
 
 type Toast = { id: number; text: string }
@@ -51,6 +52,7 @@ function usePortalState(persona: Persona) {
   const scoped = <T,>(set: (fn: (all: ByRecord<T>) => ByRecord<T>) => void) => (v: SetStateAction<T>) =>
     set(all => ({ ...all, [recordId]: typeof v === 'function' ? (v as (p: T) => T)(all[recordId]) : v }))
 
+  /** Opens the record an address names. For a choice made on screen, use chooseRecord. */
   const switchRecord = (id: string) => {
     const next = persona.access.find(a => a.recordId === id)
     if (!next || id === recordId) return
@@ -59,8 +61,15 @@ function usePortalState(persona: Persona) {
     toast(next.relation === 'self' ? tr().toast.own : tr().toast.other(records[id].patient.name))
   }
 
+  /** Opens a record someone picked by hand, and makes the address name it too. */
+  const chooseRecord = (id: string) => {
+    if (id === recordId || !persona.access.some(a => a.recordId === id)) return
+    readdress(id)
+    switchRecord(id)
+  }
+
   return {
-    persona, access, data, recordId, self, switchRecord,
+    persona, access, data, recordId, self, switchRecord, chooseRecord,
     /** Whose record is open, for wording like "Your result" or "Evelyn's result" in any language. */
     who: { self, name: data.patient.preferred } as Who,
     canSee: (s: Section) => canOpen(access, s),

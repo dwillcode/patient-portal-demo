@@ -55,7 +55,7 @@ function Icon({ d }: { d: string }) {
  * Date of birth is shown in full here on purpose; see SECURITY.md.
  */
 function RecordSwitcher() {
-  const { persona, recordId, switchRecord, unreadBy } = usePortal()
+  const { persona, recordId, chooseRecord, unreadBy } = usePortal()
   const { t, td } = useT()
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLDivElement>(null)
@@ -79,7 +79,7 @@ function RecordSwitcher() {
     const list = options(), i = list.indexOf(document.activeElement as HTMLButtonElement)
     list[(i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus()
   }
-  const pick = (id: string) => { setOpen(false); if (id === recordId) toggle.current?.focus(); else switchRecord(id) }
+  const pick = (id: string) => { setOpen(false); if (id === recordId) toggle.current?.focus(); else chooseRecord(id) }
 
   return (
     <div className="switcher" ref={wrap} onKeyDown={keys}>
