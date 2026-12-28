@@ -40,7 +40,7 @@ export function FamilyToggle({ mode, onChange }: { mode: FamilyMode; onChange: (
  * every record on it.
  */
 export function FamilySnapshot() {
-  const { persona, allAppointments, allThreads, switchRecord } = usePortal()
+  const { persona, allAppointments, allThreads, chooseRecord } = usePortal()
   const { t, td } = useT()
   const f = t.family
   const c = t.cta
@@ -103,7 +103,7 @@ export function FamilySnapshot() {
                   href={see('record') ? go('record') : undefined} cta={c.viewReminders} />}
               </ul>
               {a.level === 'limited' && <p className="small">{f.private(pt.preferred)}</p>}
-              {!self && <button className="btn ghost sm" onClick={() => switchRecord(a.recordId)}>{f.open(pt.preferred)}</button>}
+              {!self && <button className="btn ghost sm" onClick={() => chooseRecord(a.recordId)}>{f.open(pt.preferred)}</button>}
             </li>
           )
         })}

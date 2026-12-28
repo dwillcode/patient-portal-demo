@@ -6,8 +6,10 @@
  */
 import { describe, expect, it } from 'vitest'
 import axe from 'axe-core'
-import { $, chooseLanguage, go, mount, signIn, until } from './test-helpers'
+import { act } from 'react'
+import { $, chooseLanguage, click, go, mount, openRecord, signIn, until, wait } from './test-helpers'
 import { parseHash, link } from './nav'
+import { audit } from './security/audit'
 
 const tiles = () => [...$().querySelectorAll<HTMLAnchorElement>('.grid4 a.tile')]
 const nameOf = (el: Element) => (el.getAttribute('aria-labelledby') ?? '').split(' ').map(id => document.getElementById(id)?.textContent ?? '').join(' ').replace(/\s+/g, ' ').trim()
@@ -122,6 +124,76 @@ describe('family view rows', () => {
     expect(current()).not.toContain('Evelyn')
     expect($().textContent).not.toContain('levothyroxine')
     expect(document.activeElement?.id).toBe('page-title')
+  })
+})
+
+describe('choosing a record after following a ?for= link', () => {
+  const switches = () => audit.list().filter(e => e.action === 'RECORD_SWITCHED').map(e => e.resource)
+  const settle = () => act(async () => { await wait(50) })
+  const familyRow = (record: string, label: string) =>
+    [...$().querySelectorAll<HTMLAnchorElement>(`.family-card[data-record="${record}"] a.fam-row`)].find(a => a.querySelector('.fam-k')?.textContent === label)!
+
+  it('keeps the choice, renames the address, logs one switch, and Back returns to the family view', async () => {
+    await mount()
+    await signIn('parent')
+    audit.clear()
+    expect(location.hash).toBe('#home?for=alicia')
+    await click(familyRow('mateo', 'Next visit'))
+    await until(() => current().includes('Mateo'))
+    expect(location.hash).toMatch(/^#appointments\/.+\?for=mateo$/)
+
+    await openRecord('sofia')
+    await settle()
+    expect(current()).toContain('Sofia')
+    expect(location.hash).toMatch(/^#appointments(\/new)?\?for=sofia$/)
+    expect(switches()).toEqual(['Patient/mateo', 'Patient/sofia'])
+
+    await act(async () => { history.back(); await wait(50) })
+    await until(() => current().includes('Alicia'))
+    expect(location.hash).toBe('#home?for=alicia')
+    expect($().querySelector('.family-card[data-record="mateo"]')).not.toBeNull()
+  })
+
+  it('opens the chosen record again after a reload', async () => {
+    await mount()
+    await signIn('parent')
+    await go('appointments/new?for=mateo')
+    await until(() => current().includes('Mateo'))
+    await openRecord('sofia')
+    await settle()
+    const address = location.hash
+    expect(address).toBe('#appointments/new?for=sofia')
+
+    await mount()
+    history.replaceState(null, '', address)
+    await signIn('parent')
+    await until(() => current().includes('Sofia'))
+    expect(current()).toContain('Sofia')
+    expect(location.hash).toBe(address)
+  })
+
+  it("drops the first person's item from the address", async () => {
+    await mount()
+    await signIn('caregiver')
+    await go('messages/et1?for=evelyn')
+    await until(() => current().includes('Evelyn'))
+    await openRecord('marcus')
+    await settle()
+    expect(current()).toContain('Marcus')
+    expect(location.hash).toBe('#messages?for=marcus')
+  })
+
+  it('also holds for the button on a family card, after coming Back to the family view', async () => {
+    await mount()
+    await signIn('parent')
+    await go('home?for=mateo')
+    await until(() => current().includes('Mateo'))
+    await go('home?for=alicia')
+    await until(() => current().includes('Alicia'))
+    await click($().querySelector('.family-card[data-record="sofia"] button'))
+    await settle()
+    expect(current()).toContain('Sofia')
+    expect(location.hash).toBe('#home?for=sofia')
   })
 })
 
