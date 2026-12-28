@@ -75,7 +75,7 @@ const marcus: RecordData = {
   summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-20' }], vitals: [{ label: 'Blood pressure', value: '122/78', unit: 'mmHg', date: '2026-02-11' }] },
   statements: [{ id: 'mbs1', date: '2026-02-11', service: 'Annual physical', charged: 240, insurancePaid: 198, adjustments: 42, youOwe: 0, status: 'Paid' }],
   bundle: bundleOf([]),
-  highlight: { title: 'Your annual physical is on February 9', points: [{ text: 'Nothing needs you on your own record.', about: 'marcus' }, { text: "Evelyn's record has new results.", about: 'evelyn' }, { text: "Switch to Evelyn's record from the record menu at the top." }], href: '#appointments/mb1', cta: 'See appointments' },
+  highlight: { title: 'Your annual physical is on February 9', points: [{ text: 'Nothing needs you on your own record.', about: 'marcus' }, { text: "Evelyn's record has new results.", about: 'evelyn' }], href: '#appointments/mb1', cta: 'See appointments' },
 }
 
 const evRef = { reference: 'Patient/evelyn', display: 'Evelyn Bell' }
@@ -145,7 +145,7 @@ const alicia: RecordData = {
   summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-02' }, { name: 'Tdap', date: '2020-01-09' }] },
   statements: [],
   bundle: bundleOf([]),
-  highlight: { title: 'Nothing is due on your own record', points: [{ text: "Sofia's school asthma plan is due January 6.", about: 'sofia' }, { text: "Switch to a child's record from the record menu at the top." }], href: '#appointments', cta: 'See your visits' },
+  highlight: { title: 'Nothing is due on your own record', points: [{ text: "Sofia's school asthma plan is due January 6.", about: 'sofia' }], href: '#appointments', cta: 'See your visits' },
 }
 
 const kidAddr = alicia.patient.address

@@ -7,6 +7,7 @@ import { useT } from '../i18n'
 import { fmtDate, fmtDay, money } from '../lib'
 import { Avatar } from './Avatar'
 import { Badge } from './ui'
+import { PersonLink } from './PersonLink'
 import { FamilyRow } from './Tile'
 import { link } from '../nav'
 
@@ -78,7 +79,7 @@ export function FamilySnapshot() {
               <div className="family-who">
                 <Avatar recordId={a.recordId} size={72} decorative />
                 <div>
-                  <h3>{pt.name}</h3>
+                  <h3><PersonLink recordId={a.recordId} /></h3>
                   <p className="muted small">{t.dob(fmtDate(pt.dob))} · {self ? f.you : td(a.label)}</p>
                   {a.level === 'limited' && <Badge tone="warn">{t.record.limited}</Badge>}
                 </div>

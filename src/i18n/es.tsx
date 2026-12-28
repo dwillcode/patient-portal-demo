@@ -184,8 +184,8 @@ const es: Dict = {
   },
   billing: {
     title: 'Facturación', lead: w => `${thePl(w, 'estados de cuenta')} de Oakridge Family Medicine, después de lo que pagó el seguro.`,
-    parent: (name, user) => `Las facturas de ${name} se envían a ${user} como padre, madre o tutor.`,
-    caregiver: (full, name) => `Las facturas se envían a ${full}. Su acceso de cuidador le permite verlas y hacer preguntas a la oficina de facturación en nombre de ${name}.`,
+    parent: (name, user) => <>Las facturas de {name} se envían a {user} como padre, madre o tutor.</>,
+    caregiver: (full, name) => <>Las facturas se envían a {full}. Su acceso de cuidador le permite verlas y hacer preguntas a la oficina de facturación en nombre de {name}.</>,
     owes: name => `${name} debe`, youOwe: 'Usted debe',
     dueOn: date => `Vence el 15 de enero de 2027, por la cita del ${date}.`, nothingDue: 'No hay nada pendiente.',
     pay: 'Pagar en línea', payOff: 'Los pagos están desactivados en esta demostración. Un portal real pasaría el pago a un procesador que cumple con PCI, para que los números de tarjeta nunca pasen por el portal.',

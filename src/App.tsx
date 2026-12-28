@@ -21,6 +21,7 @@ import { Security } from './views/Security'
 import { About } from './views/About'
 import { cx, fmtDate } from './lib'
 import { Avatar } from './components/Avatar'
+import { PersonLink } from './components/PersonLink'
 import { ClinicContact } from './components/ui'
 import { parseHash } from './nav'
 
@@ -128,10 +129,10 @@ function WhoseRecord() {
       <Avatar recordId={data.patient.id} size={64} decorative />
       <div>
       {self ? (
-        <p>{t.whose.own(data.patient.name, fmtDate(data.patient.dob))}</p>
+        <p>{t.whose.own(<PersonLink recordId={data.patient.id} />, fmtDate(data.patient.dob))}</p>
       ) : (
         <>
-          <p>{t.whose.other(data.patient.name, fmtDate(data.patient.dob), td(access.label), caregiver,
+          <p>{t.whose.other(<PersonLink recordId={data.patient.id} />, fmtDate(data.patient.dob), td(access.label), caregiver,
             access.grantedBy && caregiver ? { by: access.grantedBy, on: fmtDate(access.grantedOn!) } : undefined)}</p>
           {access.level === 'limited' && <p className="small">{t.whose.limited} {td(access.limitNote)}</p>}
         </>

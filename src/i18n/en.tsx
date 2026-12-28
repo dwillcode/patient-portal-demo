@@ -3,6 +3,7 @@
  * and the same function signatures (TypeScript checks this), so a missing
  * translation fails the build instead of showing up blank.
  */
+import type { ReactNode } from 'react'
 import type { LabResult } from '../fhir/results'
 
 /** Whose record: your own, or someone you have access to (by preferred name). */
@@ -34,8 +35,8 @@ const en = {
   },
   whose: {
     aria: 'Whose record is open',
-    own: (name: string, dob: string) => <>You're viewing <strong>your own record</strong> ({name}, DOB {dob}).</>,
-    other: (name: string, dob: string, label: string, caregiver: boolean, grant?: { by: string; on: string }) =>
+    own: (name: ReactNode, dob: string) => <>You're viewing <strong>your own record</strong> ({name}, DOB {dob}).</>,
+    other: (name: ReactNode, dob: string, label: string, caregiver: boolean, grant?: { by: string; on: string }) =>
       <>You're viewing <strong>{name}'s record</strong> (DOB {dob}, {label.toLowerCase()}) with {caregiver ? 'caregiver' : 'parent or guardian'} access{grant ? `, granted by ${grant.by} on ${grant.on}` : ''}.</>,
     limited: 'Limited access.',
   },
@@ -182,8 +183,8 @@ const en = {
   },
   billing: {
     title: 'Billing', lead: (w: Who) => `${poss(w)} statements from Oakridge Family Medicine, after insurance has paid its share.`,
-    parent: (name: string, user: string) => `Bills for ${name} go to ${user} as the parent or guardian.`,
-    caregiver: (full: string, name: string) => `Bills go to ${full}. Your caregiver access lets you view them and ask the billing office questions on ${name}'s behalf.`,
+    parent: (name: ReactNode, user: ReactNode) => <>Bills for {name} go to {user} as the parent or guardian.</>,
+    caregiver: (full: ReactNode, name: string) => <>Bills go to {full}. Your caregiver access lets you view them and ask the billing office questions on {name}'s behalf.</>,
     owes: (name: string) => `${name} owes`, youOwe: 'You owe',
     dueOn: (date: string) => `Due January 15, 2027 for the visit on ${date}.`, nothingDue: 'Nothing is due.',
     pay: 'Pay online', payOff: 'Payments are turned off in this demo. A live portal would hand off to a PCI-compliant processor so card numbers never touch the portal.',

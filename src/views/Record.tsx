@@ -1,7 +1,7 @@
 import { Badge, Card, Masked, PageHead } from '../components/ui'
 import { Avatar } from '../components/Avatar'
 import { photos } from '../data/photos'
-import { records } from '../data/households'
+import { PersonLink } from '../components/PersonLink'
 import { fmtDate } from '../lib'
 import { maskEmail } from '../security/mask'
 import { usePortal } from '../store'
@@ -20,7 +20,7 @@ function AccessCard() {
           <ul className="list">
             {others.map(a => (
               <li key={a.recordId}>
-                <span><strong>{records[a.recordId].patient.name}</strong><br /><span className="muted small">{x.accessUntil(td(a.label), a.relation === 'caregiver', fmtDate(a.expires!))}</span></span>
+                <span><strong><PersonLink recordId={a.recordId} /></strong><br /><span className="muted small">{x.accessUntil(td(a.label), a.relation === 'caregiver', fmtDate(a.expires!))}</span></span>
                 <Badge tone={a.level === 'full' ? 'good' : 'warn'}>{a.level === 'full' ? x.full : x.limited}</Badge>
               </li>
             ))}
