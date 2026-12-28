@@ -4,6 +4,7 @@ import { act } from 'react'
 import { $, byText, click, go, mount, openRecord, signIn, until } from './test-helpers'
 import { audit } from './security/audit'
 import { AuditLog } from './security/audit'
+import { photos } from './data/photos'
 
 /** Opens a report's panel if it isn't open already. */
 async function openPanel(name: string) {
@@ -174,5 +175,16 @@ describe('parent with several children (Alicia)', () => {
     await act(async () => { document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
     expect($().querySelector('.sw-panel')).toBeNull()
     expect(document.activeElement).toBe(toggle)
+  })
+
+  it('lists the hero items as bullets, with the photo of the patient each one is about', async () => {
+    const items = () => [...$().querySelectorAll('.hero ul.hero-points > li')]
+    await openRecord('alicia')
+    await go('home')
+    expect(items().map(li => li.textContent)).toEqual([
+      "Sofia's school asthma plan is due January 6.",
+      "Switch to a child's record from the record menu at the top.",
+    ])
+    expect(items().map(li => li.querySelector('.avatar')?.getAttribute('data-cell') ?? null)).toEqual([String(photos.sofia.cell), null])
   })
 })

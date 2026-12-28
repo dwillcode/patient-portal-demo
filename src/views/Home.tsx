@@ -7,6 +7,7 @@ import { Badge, Card, ClinicContact } from '../components/ui'
 import { fmtDate, fmtDay, fmtTime, money } from '../lib'
 import { A1C_LOINC, Trend } from './Results'
 import { FamilySnapshot, FamilyToggle, useFamilyMode } from '../components/FamilySnapshot'
+import { Avatar } from '../components/Avatar'
 import { Tile } from '../components/Tile'
 import { link } from '../nav'
 import { useEffect } from 'react'
@@ -47,7 +48,17 @@ export function Home() {
         <div>
           <p className="hello">{h.hello(persona.user.name.split(' ')[0], self ? undefined : data.patient.name)}</p>
           <h1 tabIndex={-1} id="page-title">{td(hl.title)}</h1>
-          <p className="lead">{td(hl.lead)}</p>
+          <ul className="lead hero-points" role="list">
+            {hl.points.map(p => {
+              const photo = multi && p.about
+              return (
+                <li key={p.text} className={photo ? 'has-photo' : undefined}>
+                  {photo && <Avatar recordId={photo} size={40} decorative />}
+                  <span>{td(p.text)}</span>
+                </li>
+              )
+            })}
+          </ul>
           <div className="row">
             <a className="btn primary" href={hl.href}>{td(hl.cta)}</a>
             {canSee('results') && !hl.href.startsWith('#results') && <a className="btn ghost light" href="#results">{h.seeAllResults}</a>}
