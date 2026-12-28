@@ -79,6 +79,7 @@ describe('get ready for your visit', () => {
         expect(acc.textContent, state).toContain(lang === 'en' ? 'AI can make mistakes' : 'La IA puede equivocarse')
         expect(em.textContent, state).toContain('911')
         expect(q('.prep-notices button:not(.term-btn)'), state).toBeNull()
+        expect(q('.prep')!.textContent, state).not.toMatch(/\ba el\b|\bde el\b|\.\.(?!\.)/)
         await ok(`${who} ${lang} ${state}`)
       }
       await notices('start')
