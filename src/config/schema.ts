@@ -17,7 +17,7 @@ export interface Hours { open: string; close: string }
 export const PALETTES = ['teal', 'blue', 'plum', 'slate'] as const
 export type Palette = (typeof PALETTES)[number]
 
-export const FEATURES = ['billing', 'booking', 'visitPrep', 'spanish'] as const
+export const FEATURES = ['billing', 'booking', 'waitlist', 'checkIn', 'visitPrep', 'spanish'] as const
 export type Feature = (typeof FEATURES)[number]
 
 export interface PortalConfig {
@@ -36,7 +36,7 @@ export const DEFAULT_CONFIG: PortalConfig = {
     hours: { mon: weekday, tue: weekday, wed: weekday, thu: weekday, fri: weekday, sat: null, sun: null },
     palette: 'teal',
   },
-  features: { billing: true, booking: true, visitPrep: true, spanish: true },
+  features: { billing: true, booking: true, waitlist: true, checkIn: true, visitPrep: true, spanish: true },
   notice: { on: false, en: '', es: '', from: '', to: '' },
 }
 
@@ -65,7 +65,8 @@ export function shape(raw: unknown): PortalConfig | null {
     hours[d] = { open, close }
   }
   const features = {} as Record<Feature, boolean>
-  for (const k of FEATURES) { if (typeof f[k] !== 'boolean') return null; features[k] = f[k] as boolean }
+  // Settings saved before a feature existed don't mention it: it starts on.
+  for (const k of FEATURES) { if (!(k in f)) { features[k] = true; continue } if (typeof f[k] !== 'boolean') return null; features[k] = f[k] as boolean }
   const [name, phone, text] = [str(p.name, MAX_NAME), str(p.phone, 30), str(p.text, 30)]
   const [en, es, from, to] = [str(n.en, MAX_NOTICE), str(n.es, MAX_NOTICE), str(n.from, 10), str(n.to, 10)]
   if (name === null || phone === null || text === null || en === null || es === null || from === null || to === null) return null

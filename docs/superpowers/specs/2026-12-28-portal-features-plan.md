@@ -1,10 +1,10 @@
 # Portal features: research and plan
 
-**Status:** proposed, waiting for approval. Nothing here is built yet.
+**Status:** approved, with one change: anything that would need a paid or outside service is simulated instead of left out. Step 1 is built.
 
 ## The short version
 
-The demo is already strong on access for family members, plain-language results, accessibility and safety. Its biggest gaps are around the visit itself: patients can't check in online, move a visit, ask for an earlier time, or read what happened afterwards. The plan fills those first, then record sharing, bills and personal choices, in five steps that can each go live alone.
+The demo is already strong on access for family members, plain-language results, accessibility and safety. Its biggest gaps are around the visit itself: patients can't check in online, move a visit, ask for an earlier time, or read what happened afterwards. The plan fills those first, then record sharing, bills and personal choices, in seven steps that can each go live alone.
 
 ## Which three systems
 
@@ -48,7 +48,7 @@ Epic (MyChart), Oracle Health and MEDITECH hold the largest shares of US acute c
 Sizes are relative to work already done: small is like the balance and hero changes, medium is like the glossary, large is like visit preparation.
 
 ### Step 1: Before the visit (large)
-- **Check in online**, from 7 days ahead: confirm contact details and insurance, review medicines and allergies, answer a few questions, and sign a sample form. People can stop and come back. Changes are marked "for the clinic to review" and don't rewrite the record.
+- **Check in online** (opens 30 days ahead in the demo, because its visits are weeks away): confirm contact details and insurance, review medicines and allergies, answer a few questions, and sign a sample form. People can stop and come back. Changes go to the clinic to review and don't rewrite the record. Not offered on a teen's limited record, because some answers are private.
 - **Reschedule** a visit, keeping its reason and interpreter requests. The old time is only given up once the new one is confirmed.
 - **Ask for an earlier time.** A button marked "Demo" plays an offer; accepting swaps the visit and declining keeps it.
 - **Add to calendar.** The file says "Appointment" and the time and place, without the reason or doctor, because other people often see calendars.
@@ -68,14 +68,24 @@ Sizes are relative to work already done: small is like the balance and hero chan
 ### Step 4: Clearer bills (medium)
 - **Estimate** for common visits, marked as an estimate and not a bill.
 - **Payment plan preview:** choose a number of months and see the amounts.
-- **Paying stays switched off**, as now. No card fields, even fake ones, so nobody types a real card number.
+- **Simulated payment:** pay in full or start a plan with a made-up saved card, and get a receipt. There's no box to type a card number in, so nobody enters a real one.
 
 ### Step 5: Your choices (medium)
 - **Results timing:** see results right away (the default) or wait until the doctor has reviewed them. Either can be changed at any time.
 - **What each person can see:** Evelyn's account isn't one of the three sign-ins, so this needs either a fourth demo account or a view-only example. Recommended: the fourth account.
 - **Preferred pharmacy**, used for refills.
-- **Reminders** by text, email or neither. Previews never name a condition, test or medicine.
+- **Reminders** by text, email or neither, with a simulated phone showing what would arrive. Previews never name a condition, test or medicine.
 - **Message topics** that suggest who to write to, such as billing or refills, with 911 shown first.
+
+### Step 6: Simulated connections (large)
+- **Video visit:** a waiting room, a device check and a call screen with a still picture and captions. It never asks for the camera or microphone.
+- **Records from another health system:** connect a made-up hospital and see its entries, each marked with where it came from.
+- **Home readings:** a made-up blood pressure cuff and glucose meter. The page says nobody watches the readings live, and a dangerous reading shows the 911 notice.
+
+### Step 7: Simulated AI helper (large)
+- Answers a set list of questions about finding things, visits, bills and what words mean, with links to the right page.
+- The rules already built for visit preparation apply: the accuracy and 911 notices always show, typed text is checked for urgent words first, and questions about specific results or medicines go to the practice.
+- When it has no written answer it says so and offers a message to the practice.
 
 ### In every step
 - English and Spanish, linked names, glossary terms, ease-out motion that Reduce motion turns off, phone sizes and 200% text.
@@ -83,11 +93,13 @@ Sizes are relative to work already done: small is like the balance and hero chan
 - Family access limits, an access log entry for every action, and tests for both.
 - A pull request each, merged only when approved.
 
-## Left out, and why
+## Rules for anything simulated
 
-- **A general AI helper.** Epic and Oracle both have one, but a scripted version would only answer what was written for it. Visit preparation already shows the idea with its safety limits. A live one needs a paid service and a clinic server.
-- **Real payments, video calls, text messages and links to other health systems.** All need outside services.
-- **Readings from home devices.** Worth a look later; it raises the question of who watches the numbers.
+- It's labeled "Simulated" where it's used, not only on the About page.
+- It contacts no outside service and never asks for real card numbers, camera, microphone or phone access.
+- It uses the same made-up people and records as the rest of the demo.
+- The access log records it like the real thing.
+- The code sits in one place, so a live service could replace it.
 
 ## Limits of this research
 

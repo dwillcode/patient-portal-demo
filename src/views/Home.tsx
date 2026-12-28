@@ -14,9 +14,10 @@ import { NameIn } from '../components/PersonLink'
 import { Tile } from '../components/Tile'
 import { link } from '../nav'
 import { useEffect } from 'react'
+import { canCheckIn } from '../visits'
 
 export function Home() {
-  const { appointments, threads, data, results, persona, self, who, canSee, recordId } = usePortal()
+  const { appointments, threads, data, results, persona, self, who, canSee, recordId, access, checkIns } = usePortal()
   const { t, td } = useT()
   const h = t.home
   const next = appointments.filter(a => a.status === 'Upcoming').sort((a, b) => a.start.localeCompare(b.start))[0]
@@ -26,13 +27,16 @@ export function Home() {
   const openFollowUps = results.reports.flatMap(r => r.results).filter(r => isOpen(followUpFor(r.id, r.flag, appointments))).length
   const trend = trendFor(results.observations, A1C_LOINC)
   const { features } = useConfig()
-  const base = data.highlight
+  // A headline about a visit's date is only true while the visit stays where it was.
+  const asBooked = (id?: string) => !id || data.appointments.find(a => a.id === id)?.start === appointments.find(a => a.id === id && a.status === 'Upcoming')?.start
+  const base = { ...data.highlight, points: data.highlight.points.filter(p => asBooked(p.visitId)), title: asBooked(data.highlight.visitId) ? data.highlight.title : next ? t.visit.nextIs(who, fmtDay(next.start)) : t.visit.noneNext(who) }
   // With online booking off, the hero can't offer it.
   const hl = features.booking ? base : {
     ...base,
     points: base.points.map(p => (p.noBooking === undefined ? p : { ...p, text: p.noBooking })).filter(p => p.text),
     ...(base.href.startsWith('#appointments/new') ? { href: '#appointments', cta: 'See appointments' } : {}),
   }
+  const arriving = features.checkIn && access.level === 'full' && next && canCheckIn(next) && !checkIns[next.id]?.done ? next : undefined
   const newCount = newest ? results.reports.filter(r => r.date === newest.date).length : 0
   const [mode, setMode] = useFamilyMode()
   const family = self && persona.access.length > 1
@@ -85,6 +89,7 @@ export function Home() {
 
       {family && <FamilyToggle mode={mode} onChange={setMode} />}
       {family && mode === 'all' ? <FamilySnapshot /> : <>
+      {arriving && <section className="card due-card"><p><strong>{t.visit.openH}</strong> <NameIn text={t.visit.openFor(who, td(arriving.type), fmtDay(arriving.start))} /></p><a className="btn primary sm" href={link('appointments', `checkin-${arriving.id}`)}>{checkIns[arriving.id] ? t.visit.finish : t.visit.checkIn}</a></section>}
       <div className="grid4">
         <Tile {...pic} href={next ? link('appointments', next.id) : link('appointments', features.booking ? 'new' : undefined)} label={h.nextVisit}
           main={next ? fmtDay(next.start) : h.nothingBooked}

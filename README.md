@@ -55,7 +55,7 @@ When a caregiver or parent opens their own Home page, a toggle chooses between "
 
 ## Portal settings (admin app)
 
-Practice staff have their own app at [`/admin/`](https://dwillcode.github.io/patient-portal-demo/admin/), separate from the patient portal. They can change the practice name, phone numbers, phone hours and color set; turn billing, online booking, visit preparation and Spanish on or off; and show a notice such as a holiday closure. An editor drafts and previews changes, an approver publishes them, and History keeps every version with who, when and why. An approver can publish their own changes, and History marks that nobody else checked them.
+Practice staff have their own app at [`/admin/`](https://dwillcode.github.io/patient-portal-demo/admin/), separate from the patient portal. They can change the practice name, phone numbers, phone hours and color set; turn billing, online booking, earlier-time requests, online check-in, visit preparation and Spanish on or off; and show a notice such as a holiday closure. An editor drafts and previews changes, an approver publishes them, and History keeps every version with who, when and why. An approver can publish their own changes, and History marks that nobody else checked them.
 
 The 911 and AI notices, two-step sign-in, automatic sign-out, activity log, secure messages and main phone number can't be turned off. Damaged or unknown settings are ignored and the portal uses its defaults.
 
@@ -72,6 +72,17 @@ The interface, dates, numbers and the plain-language result notes are available 
 Jordan's January 8 visit and Evelyn's January 12 visit have a "Get ready for this visit" button. A simulated AI drafts a short list from the record, asks about a concern, and the patient edits the list and sends it to the doctor. **No AI service is used:** the replies are written ahead of time in `src/assistant/simulated.ts`, and the page says so. A live version would replace that file with calls to the clinic's own server.
 
 The safety rules around it are working code. An accuracy notice and a 911 notice are always on screen and can't be closed. Typed text is checked for urgent words before the AI gets it. The AI never says what a result means: those questions, and questions about medicines, go to the practice. Lines that don't point to an entry in the record are dropped, and "See a mistake get caught" shows that happening. The urgent word lists are a demo draft that no clinician has reviewed.
+
+## Before a visit
+
+Appointments has four things to do before a visit:
+
+- **Check in online:** contact details, insurance, medicines, allergies, a few questions and a sample form to sign. Answers are marked for the clinic to review and never change the record. A 911 notice is always on screen, and the "what matters most" box is checked for urgent words.
+- **Reschedule:** the old time is kept until the new one is set, and the reason and any interpreter request move with the visit.
+- **Ask for an earlier time (simulated):** a "Demo" button plays the clinic's offer.
+- **Add to calendar:** the file says only "Appointment", the time and any street address, because other people can often see a calendar.
+
+Check-in opens 30 days ahead so the demo has something to show; portals often use about 7 (`CHECK_IN_DAYS` in `src/visits.ts`). It isn't offered on a limited record, such as a teen's, because some answers are private. The practice can turn check-in and earlier-time requests off in the admin app.
 
 ## Test results in plain language
 

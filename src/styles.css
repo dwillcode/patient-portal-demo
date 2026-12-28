@@ -493,5 +493,13 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 @media(prefers-reduced-motion:reduce){.fade-in,.confirm,.prep-edit,.prep-steps,.family,.reader>*,.hours .times{animation:none}}
 .list li.reveal{padding:0}.list li.reveal .prep-line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0}.list li.reveal:first-child .prep-line{padding-top:0}
 
+/* Before a visit: moving it, an earlier time, checking in. */
+.appt .act{display:flex;flex-direction:column;align-items:stretch;gap:8px}.appt-wide,.appt .earlier{grid-column:1/-1}.earlier:empty{display:none}
+.move{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:16px}
+.checkin{display:grid;gap:16px}.checkin>p{margin:0}.checkin h3{margin:8px 0 0}.checkin form,.checkin form>.fade-in{display:grid;gap:16px}.checkin form h2,.checkin form p,.checkin form .facts{margin:0}.checkin section>h2{margin:0 0 8px}.earlier .prep-note p.small{margin-top:10px}.choice legend{font-weight:600}.checkin .facts dd{overflow-wrap:anywhere}
+.checkin-link{justify-self:start}
+.due-card{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}.due-card p{margin:0}
+@media(max-width:900px){.appt .act{flex-direction:row;flex-wrap:wrap}}
+
 /* Hover and selected colors ease instead of snapping. */
 .btn,.nav-item,.nav-toggle,.panel-head,.tile,.slot span,.seg-opt span,.thread-btn,.tracker li,.persona span,.sw-toggle,.sw-option,.switch input,.fam-row.link,.admin-nav a{transition:background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out,box-shadow .15s ease-out,filter .15s ease-out}

@@ -1,3 +1,4 @@
+import { takenTimes } from '../visits'
 import { Reveal } from '../components/Reveal'
 import { ProviderPhoto, providerByName } from '../components/Provider'
 import { Terms, TermScope } from '../components/Terms'
@@ -130,7 +131,7 @@ function FollowUpStatus({ r, f, onBook }: { r: LabResult; f: FollowUp; onBook: (
 }
 
 function ResultItem({ r }: { r: LabResult }) {
-  const { appointments, who, data, prefs } = usePortal()
+  const { appointments, allAppointments, who, data, prefs } = usePortal()
   const { t } = useT()
   const [booking, setBooking] = useState(false)
   const f = followUpFor(r.id, r.flag, appointments)
@@ -171,7 +172,7 @@ function ResultItem({ r }: { r: LabResult }) {
         </div>
       )}
       <FollowUpStatus r={r} f={f} onBook={() => setBooking(true)} />
-      <Reveal>{booking && <BookForm preset={preset} taken={appointments.map(a => a.start)} onDone={() => setBooking(false)} />}</Reveal>
+      <Reveal>{booking && <BookForm preset={preset} taken={takenTimes(allAppointments)} onDone={() => setBooking(false)} />}</Reveal>
     </li>
   )
 }
