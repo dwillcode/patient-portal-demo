@@ -1,3 +1,4 @@
+import { Reveal } from '../components/Reveal'
 import { ProviderPhoto, providerByName } from '../components/Provider'
 import { Terms, TermScope } from '../components/Terms'
 import { NameIn } from '../components/PersonLink'
@@ -170,7 +171,7 @@ function ResultItem({ r }: { r: LabResult }) {
         </div>
       )}
       <FollowUpStatus r={r} f={f} onBook={() => setBooking(true)} />
-      {booking && <BookForm preset={preset} taken={appointments.map(a => a.start)} onDone={() => setBooking(false)} />}
+      <Reveal>{booking && <BookForm preset={preset} taken={appointments.map(a => a.start)} onDone={() => setBooking(false)} />}</Reveal>
     </li>
   )
 }
@@ -252,14 +253,14 @@ export function Results() {
               </span>
               {flagged ? <Badge tone="warn">{x.outside(flagged)}</Badge> : <Badge tone="good">{x.allIn}</Badge>}
             </button></h2>
-            {isOpenPanel && (
+            <Reveal>{isOpenPanel && (
               <div id={`panel-${rep.id}`} className="panel-body">
                 {rep.reviewedBy && rep.conclusion
                   ? <div className="note prov"><ProviderPhoto id={providerByName(rep.reviewedBy)?.id ?? ''} size={44} /><p><strong><NameIn text={x.noteFrom(rep.reviewedBy)} /></strong> <Terms text={td(rep.conclusion)} /></p></div>
                   : <p className="note unreviewed">{x.notReviewedNote(who, <NameIn text={who.name} />)}</p>}
                 <ul className="results">{rep.results.map(r => <ResultItem key={r.id} r={r} />)}</ul>
               </div>
-            )}
+            )}</Reveal>
           </section></TermScope>
         )
       })}

@@ -2,6 +2,7 @@ import { PlaceInfo } from '../components/Place'
 import { ProviderName, ProviderPhoto } from '../components/Provider'
 import { placeFor } from '../data/places'
 import { Terms } from '../components/Terms'
+import { Reveal } from '../components/Reveal'
 import { NameIn } from '../components/PersonLink'
 import { useState, type FormEvent } from 'react'
 import { link, routeItem, useFocusItem } from '../nav'
@@ -79,7 +80,7 @@ function Visits() {
         action={features.booking && !booking && <button className="btn primary" onClick={() => setBooking(true)}>{x.book}</button>}
       />
       {!features.booking && <p className="note no-booking">{x.bookingOff} <a href={`tel:${practice.phone.replace(/\D/g, '')}`}>{x.callToBook(practice.phone)}</a></p>}
-      {booking && <BookForm provider={bookWith} onDone={() => setBooking(false)} taken={appointments.map(a => a.start)} />}
+      <Reveal>{booking && <BookForm provider={bookWith} onDone={() => setBooking(false)} taken={appointments.map(a => a.start)} />}</Reveal>
 
       <Card title={x.comingUp}>
         {upcoming.length ? (
@@ -205,24 +206,24 @@ export function BookForm({ onDone, taken, preset, provider }: { onDone: () => vo
         <legend>{ac.title}</legend>
         <p className="muted small">{ac.hint}</p>
         <label className="checkline"><input type="checkbox" name="acc-sign" checked={!!acc.sign} onChange={e => set('sign', e.target.checked ? 'asl' : undefined)} /><span>{ac.sign}</span></label>
-        {acc.sign && (
+        <Reveal>{acc.sign && (
           <label className="sub">{ac.signWhich}
             <select value={acc.sign} onChange={e => set('sign', e.target.value as 'asl' | 'other')}>
               {Object.entries(ac.signOpts).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </label>
-        )}
+        )}</Reveal>
         <label className="checkline"><input type="checkbox" name="acc-spoken" checked={!!acc.spoken} onChange={e => set('spoken', e.target.checked ? 'es' : undefined)} /><span>{ac.spoken}</span></label>
-        {acc.spoken && (
+        <Reveal>{acc.spoken && (
           <label className="sub">{ac.spokenWhich}
             <select value={acc.spoken} onChange={e => set('spoken', e.target.value)}>
               {Object.entries(ac.spokenOpts).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </label>
-        )}
-        {mode === 'Video visit' && (
+        )}</Reveal>
+        <Reveal>{mode === 'Video visit' && (
           <label className="checkline"><input type="checkbox" name="acc-captions" checked={!!acc.captions} onChange={e => set('captions', e.target.checked)} /><span>{ac.captions}</span></label>
-        )}
+        )}</Reveal>
         <label className="checkline"><input type="checkbox" name="acc-text" checked={!!acc.textOnly} onChange={e => set('textOnly', e.target.checked)} /><span>{ac.textOnly}</span></label>
         <label>{ac.other} <span className="muted">{ac.otherHint}</span>
           <input name="acc-other" maxLength={140} value={acc.other ?? ''} onChange={e => set('other', e.target.value)} />
@@ -231,7 +232,7 @@ export function BookForm({ onDone, taken, preset, provider }: { onDone: () => vo
       <label>{x.reason} <span className="muted">{x.reasonHint}</span>
         <textarea rows={2} maxLength={280} value={reason} onChange={e => setReason(e.target.value)} />
       </label>
-      {error && <p className="error" role="alert">{error}</p>}
+      <Reveal>{error && <p className="error" role="alert">{error}</p>}</Reveal>
       <div className="row">
         <button className="btn primary">{x.bookBtn}</button>
         <button type="button" className="btn ghost" onClick={onDone}>{x.cancel}</button>

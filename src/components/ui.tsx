@@ -55,7 +55,7 @@ export function Masked({ label, value, visible = 4 }: { label: string; value: st
   return (
     <span className="masked">
       <span className="mono" aria-live="polite">
-        {shown ? value : <><span aria-hidden="true">{maskTail(value, visible)}</span><span className="sr">{t.masked.hidden}</span></>}
+        {shown ? <span className="fade-in">{value}</span> : <><span aria-hidden="true">{maskTail(value, visible)}</span><span className="sr">{t.masked.hidden}</span></>}
       </span>
       <button type="button" className="link-btn" onClick={toggle} aria-label={shown ? t.masked.hideLabel(label) : t.masked.showLabel(label)}>
         {shown ? t.masked.hide : t.masked.show}

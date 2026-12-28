@@ -1,3 +1,4 @@
+import { Reveal } from '../components/Reveal'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useConfig } from '../config/live'
 import { SiteNotices } from '../components/SiteNotices'
@@ -116,7 +117,7 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
               onChange={e => setEntry(e.target.value.replace(/\D/g, '').slice(0, 6))}
               aria-invalid={!!error} aria-describedby={error ? 'otp-err' : undefined}
             />
-            {error && <p id="otp-err" className="error" role="alert">{error}</p>}
+            <Reveal>{error && <p id="otp-err" className="error" role="alert">{error}</p>}</Reveal>
             {locked ? (
               <button type="button" className="btn primary wide" onClick={start}>{t.signIn.newCode}</button>
             ) : (

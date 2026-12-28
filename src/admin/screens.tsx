@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { check, DAY_NAMES, DAYS, DEFAULT_CONFIG, FEATURES, MAX_NAME, MAX_NOTICE, noticeShows, PALETTES, sameConfig, tidyPhone, today, type Day, type Hours, type PortalConfig } from '../config/schema'
+import { Reveal } from '../components/Reveal'
 import { changes, FEATURE_INFO, PALETTE_NAMES } from './changes'
 import { staffName, type Staff } from './staff'
 import { canPublish, discard, edit, MAX_REASON, publish, resetDemo, restore, send, sendBack, useAdmin } from './store'
@@ -26,7 +27,7 @@ function Field({ id, label, hint, error, children }: { id: string; label: string
       <label htmlFor={id}>{label}</label>
       {hint && <p className="muted small" id={`${id}-hint`}>{hint}</p>}
       {children({ id, 'aria-invalid': !!error, 'aria-describedby': by || undefined })}
-      {error && <p className="error" id={`${id}-err`}>{error}</p>}
+      <Reveal>{error && <p className="error" id={`${id}-err`}>{error}</p>}</Reveal>
     </div>
   )
 }
@@ -39,7 +40,7 @@ export function Practice({ user }: { user: Staff }) {
   return (
     <>
       <Head title="Practice details">What patients see when they sign in and when they need to reach you.</Head>
-      {failed}
+      <Reveal>{failed}</Reveal>
       <section className="card">
         <h2>Name and contact</h2>
         <Field id="name" label="Practice name" error={error('name')}>{a => <input {...a} maxLength={MAX_NAME} value={p.name} onChange={e => set({ name: e.target.value })} />}</Field>
@@ -51,7 +52,7 @@ export function Practice({ user }: { user: Staff }) {
       <section className="card">
         <h2 id="hours-h">Phone hours</h2>
         <p className="muted small">When someone answers the phone. Shown with your phone number.</p>
-        {error('hours') && <p className="error">{error('hours')}</p>}
+        <Reveal>{error('hours') && <p className="error">{error('hours')}</p>}</Reveal>
         <ul className="hours" aria-labelledby="hours-h">
           {DAYS.map(d => {
             const h = p.hours[d], err = error(`hours-${d}`)
@@ -65,7 +66,7 @@ export function Practice({ user }: { user: Staff }) {
                     <input type="time" aria-label={`${DAY_NAMES[d]}, closes`} aria-invalid={!!err} aria-describedby={err ? `hours-${d}-err` : undefined} value={h.close} onChange={e => setDay(d, { ...h, close: e.target.value })} />
                   </span>
                 ) : <span className="muted">Closed</span>}
-                {err && <p className="error" id={`hours-${d}-err`}>{err}</p>}
+                <Reveal>{err && <p className="error" id={`hours-${d}-err`}>{err}</p>}</Reveal>
               </li>
             )
           })}
@@ -94,7 +95,7 @@ export function Features({ user }: { user: Staff }) {
   return (
     <>
       <Head title="Features">Turn parts of the portal on or off for every patient.</Head>
-      {failed}
+      <Reveal>{failed}</Reveal>
       <section className="card">
         <ul className="list switches">
           {FEATURES.map(k => (
@@ -118,7 +119,7 @@ export function Notices({ user }: { user: Staff }) {
   return (
     <>
       <Head title="Notices">One short message at the top of the portal, such as a holiday closure.</Head>
-      {failed}
+      <Reveal>{failed}</Reveal>
       <section className="card">
         <label className="checkline"><input type="checkbox" name="notice-on" checked={n.on} onChange={e => set({ on: e.target.checked })} /><span>Show a notice</span></label>
         <Field id="en" label="Notice in English" hint={`Up to ${MAX_NOTICE} characters. Don't include anything about a patient.`} error={error('en')}>{a => <textarea {...a} rows={3} maxLength={MAX_NOTICE} value={n.en} onChange={e => set({ en: e.target.value })} />}</Field>
@@ -127,7 +128,7 @@ export function Notices({ user }: { user: Staff }) {
           <Field id="from" label="First day" error={error('from')}>{a => <input {...a} type="date" value={n.from} onChange={e => set({ from: e.target.value })} />}</Field>
           <Field id="to" label="Last day" error={error('to')}>{a => <input {...a} type="date" value={n.to} onChange={e => set({ to: e.target.value })} />}</Field>
         </div>
-        {ok && <p className="prep-note info">{noticeShows(n) ? 'Once published, patients see this today.' : n.to < today() ? 'The last day has passed, so patients won\'t see this.' : 'Once published, patients see this starting on the first day.'}</p>}
+        <Reveal>{ok && <p className="prep-note info">{noticeShows(n) ? 'Once published, patients see this today.' : n.to < today() ? 'The last day has passed, so patients won\'t see this.' : 'Once published, patients see this starting on the first day.'}</p>}</Reveal>
         <p className="muted small">The 911 notice always stays on screen, whatever you write here.</p>
       </section>
     </>
@@ -176,7 +177,7 @@ export function Review({ user }: { user: Staff }) {
     <>
       <Head title="Review and publish">Patients see changes only after an approver publishes them.</Head>
       <p role="status" className={done ? 'notice' : 'sr'}>{done}</p>
-      {error && <p className="error" role="alert">{error}</p>}
+      <Reveal>{error && <p className="error" role="alert">{error}</p>}</Reveal>
       {!draft ? <section className="card"><p>There's nothing to review. The live settings match what you see on the other pages.</p></section> : (
         <>
           {draft.note && <section className="prep-note warn"><p><strong>Sent back by an approver:</strong> {draft.note}</p></section>}
@@ -226,7 +227,7 @@ export function History({ user }: { user: Staff }) {
     <>
       <Head title="History">Every version patients have seen. Restoring one makes a new draft, so nothing is erased.</Head>
       <p role="status" className={done ? 'notice' : 'sr'}>{done}</p>
-      {error && <p className="error" role="alert">{error}</p>}
+      <Reveal>{error && <p className="error" role="alert">{error}</p>}</Reveal>
       {versions.map((v, i) => (
         <section className="card" key={v.rev}>
           <div className="card-head"><h2>Version {v.rev}</h2>{button(v.rev, v.config, `version ${v.rev}`)}</div>

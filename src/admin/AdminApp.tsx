@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { check } from '../config/schema'
+import { Reveal } from '../components/Reveal'
 import { useIdleTimeout } from '../security/idle'
 import { codesMatch, MAX_ATTEMPTS, newCode } from '../security/mfa'
 import { changes } from './changes'
@@ -72,7 +73,7 @@ function SignIn({ onDone, notice }: { onDone: (s: Staff) => void; notice: string
           <label htmlFor="otp">6-digit code</label>
           <input id="otp" ref={input} className="otp mono" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={entry} disabled={locked}
             onChange={e => setEntry(e.target.value.replace(/\D/g, ''))} aria-invalid={!!error} aria-describedby={error ? 'otp-err' : undefined} />
-          {error && <p id="otp-err" className="error" role="alert">{error}</p>}
+          <Reveal>{error && <p id="otp-err" className="error" role="alert">{error}</p>}</Reveal>
           {locked ? <button type="button" className="btn primary wide" onClick={start}>Get a new code</button>
             : <button className="btn primary wide" disabled={entry.length !== 6}>Sign in</button>}
           <button type="button" className="btn ghost wide" onClick={() => { setCode(''); setError('') }}>Back</button>
@@ -124,7 +125,7 @@ function Shell({ user, onSignOut }: { user: Staff; onSignOut: (timedOut: boolean
         </nav>
         <main id="main" className="admin-main">
           <DemoNote />
-          {draft && draft.status === 'submitted' && page.id !== 'review' && <p className="prep-note info">These changes are waiting for approval. Changing anything takes them back to a draft.</p>}
+          <Reveal>{draft && draft.status === 'submitted' && page.id !== 'review' && <p className="prep-note info">These changes are waiting for approval. Changing anything takes them back to a draft.</p>}</Reveal>
           <View user={user} />
         </main>
       </div>
@@ -137,7 +138,7 @@ function Shell({ user, onSignOut }: { user: Staff; onSignOut: (timedOut: boolean
           {page.id !== 'review' && draft && <a className="btn primary sm" href="#review">Review</a>}
         </div>
       </footer>
-      {idle.warning && (
+      <Reveal pop>{idle.warning && (
         <div className="modal-back" role="presentation">
           <div className="modal" role="alertdialog" aria-modal="true" aria-labelledby="to-title" aria-describedby="to-body" ref={modal} onKeyDown={trap}>
             <h2 id="to-title">Still there?</h2>
@@ -145,7 +146,7 @@ function Shell({ user, onSignOut }: { user: Staff; onSignOut: (timedOut: boolean
             <div className="row"><button className="btn primary" autoFocus onClick={idle.extend}>Stay signed in</button><button className="btn ghost" onClick={() => onSignOut(false)}>Sign out</button></div>
           </div>
         </div>
-      )}
+      )}</Reveal>
     </div>
   )
 }

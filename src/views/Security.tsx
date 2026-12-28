@@ -1,3 +1,4 @@
+import { Reveal } from '../components/Reveal'
 import { Terms } from '../components/Terms'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { audit, AuditLog, type AuditEntry } from '../security/audit'
@@ -75,7 +76,7 @@ export function Security() {
       </div>
 
       <Card title={x.log} aside={<div className="row"><button className="btn sm primary" onClick={verify}>{x.verify}</button><button className="btn sm ghost" onClick={tamper}>{x.tamper}</button></div>}>
-        {check && <p className={`check ${check.kind}`} role="status">{check.text}</p>}
+        <Reveal>{check && <p className={`check ${check.kind}`} role="status">{check.text}</p>}</Reveal>
         <div className="scroll log" tabIndex={0} role="region" aria-label={x.logAria}>
           <table>
             <thead><tr>{x.cols.map(c => <th key={c}>{c}</th>)}</tr></thead>
