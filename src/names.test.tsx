@@ -20,7 +20,7 @@ describe('patient names link to their Home page', () => {
     expect(rest).toEqual([])
     expect(a.textContent).toBe('Evelyn')
     expect(a.getAttribute('href')).toBe('#home?for=evelyn')
-    expect(a.getAttribute('aria-label')).toBe('Evelyn Bell, DOB May 21, 1948')
+    expect(a.getAttribute('aria-label')).toBe('Evelyn Bell, Date of birth: May 21, 1948')
     expect($().querySelector('.hero')?.textContent).not.toContain('record menu')
     await click(a)
     await until(() => banner().includes('Evelyn'))
@@ -35,10 +35,10 @@ describe('patient names link to their Home page', () => {
     await signIn('parent')
     expect(hrefs('.family-card h3')).toEqual(['sofia', 'mateo', 'lucas', 'sofia-c'].map(r => `#home?for=${r}`))
     const sofias = names('.family-card h3').filter(a => a.textContent === 'Sofia Moreno').map(a => a.getAttribute('aria-label'))
-    expect(sofias).toEqual(['Sofia Moreno, DOB Jun 3, 2017', 'Sofia Moreno, DOB Feb 10, 2022'])
+    expect(sofias).toEqual(['Sofia Moreno, Date of birth: Jun 3, 2017', 'Sofia Moreno, Date of birth: Feb 10, 2022'])
     await click(names('.family-card[data-record="sofia-c"]')[0])
     await until(() => banner().includes('2022'))
-    expect(banner()).toContain('DOB Feb 10, 2022')
+    expect(banner()).toContain('date of birth Feb 10, 2022')
   })
 
   it('links names in the banner and billing notes, and Back returns to the same person', async () => {

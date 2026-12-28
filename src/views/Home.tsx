@@ -1,3 +1,4 @@
+import { Terms, TermScope } from '../components/Terms'
 import { providers } from '../data/patient'
 import { followUpFor, isOpen } from '../fhir/followup'
 import { trendFor } from '../fhir/results'
@@ -45,10 +46,10 @@ export function Home() {
 
   return (
     <>
-      <header className="hero">
+      <TermScope><header className="hero">
         <div>
           <p className="hello"><NameIn text={h.hello(persona.user.name.split(' ')[0], self ? undefined : data.patient.name)} /></p>
-          <h1 tabIndex={-1} id="page-title">{td(hl.title)}</h1>
+          <h1 tabIndex={-1} id="page-title"><Terms text={td(hl.title)} /></h1>
           <ul className="lead hero-points" role="list">
             {hl.points.map(p => {
               const photo = multi && p.about
@@ -70,10 +71,10 @@ export function Home() {
         ) : (
           <div className="hero-next">
             <p className="tile-k">{h.nextVisit}</p>
-            {next ? <><strong>{fmtDay(next.start)}</strong><span>{fmtTime(next.start)} · {td(next.type)}</span><span>{doc(next.providerId)}</span></> : <strong>{h.nothingBooked}</strong>}
+            {next ? <><strong>{fmtDay(next.start)}</strong><span>{fmtTime(next.start)} · <Terms text={td(next.type)} /></span><span>{doc(next.providerId)}</span></> : <strong>{h.nothingBooked}</strong>}
           </div>
         )}
-      </header>
+      </header></TermScope>
 
       {family && <FamilyToggle mode={mode} onChange={setMode} />}
       {family && mode === 'all' ? <FamilySnapshot /> : <>
@@ -108,7 +109,7 @@ export function Home() {
           {data.summary.careGaps.length ? (
             <ul className="list">
               {data.summary.careGaps.map(g => (
-                <li key={g.label}><span>{td(g.label)}</span><Badge tone={g.due.startsWith('Overdue') ? 'warn' : 'info'}>{td(g.due)}</Badge></li>
+                <li key={g.label}><span><Terms text={td(g.label)} /></span><Badge tone={g.due.startsWith('Overdue') ? 'warn' : 'info'}>{td(g.due)}</Badge></li>
               ))}
             </ul>
           ) : <p className="muted">{h.nothingDueNow}</p>}
@@ -116,7 +117,7 @@ export function Home() {
         </Card>
         {next?.note ? (
           <Card title={h.beforeNext}>
-            <p>{td(next.note)}</p>
+            <p><Terms text={td(next.note)} /></p>
             <p className="muted">{td(next.location)}</p>
           </Card>
         ) : <Card><ClinicContact /></Card>}

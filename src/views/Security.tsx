@@ -1,3 +1,4 @@
+import { Terms } from '../components/Terms'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { audit, AuditLog, type AuditEntry } from '../security/audit'
 import { encryptString, rawDraft, vaultOpen } from '../security/vault'
@@ -66,7 +67,7 @@ export function Security() {
           <label>{x.typeAnything}
             <input value={sample} onChange={e => setSample(e.target.value)} maxLength={200} />
           </label>
-          <p className="tile-k">{x.stored}</p>
+          <p className="tile-k"><Terms text={x.stored} /></p>
           <code className="cipher">{cipher || '…'}</code>
           {draft && <><p className="tile-k">{x.draftStored}</p><code className="cipher">{draft.slice(0, 160)}{draft.length > 160 ? '…' : ''}</code></>}
           <p className="muted small">{x.keyNote}</p>
@@ -98,12 +99,12 @@ export function Security() {
           {x.safeguards.map((s, i) => (
             <article key={s.rule} className="sg">
               <h3>{s.rule} <span className="muted small">{CITES[i]}</span></h3>
-              <p><Badge tone="info">{x.inDemo}</Badge> {s.demo}</p>
-              <p><Badge>{x.inProd}</Badge> {s.prod}</p>
+              <p><Badge tone="info">{x.inDemo}</Badge> <Terms text={s.demo} /></p>
+              <p><Badge>{x.inProd}</Badge> <Terms text={s.prod} /></p>
             </article>
           ))}
         </div>
-        <p className="muted small">{x.hipaaNote}</p>
+        <p className="muted small"><Terms text={x.hipaaNote} /></p>
       </Card>
 
       <Card title={x.headers}>

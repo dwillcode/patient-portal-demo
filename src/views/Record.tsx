@@ -1,3 +1,4 @@
+import { Term, Terms } from '../components/Terms'
 import { Badge, Card, Masked, PageHead } from '../components/ui'
 import { Avatar } from '../components/Avatar'
 import { photos } from '../data/photos'
@@ -56,7 +57,7 @@ export function Record() {
         <Card title={<NameIn text={x.about(who)} />}>
           <figure className="id-photo">
             <Avatar recordId={patient.id} size={160} />
-            <figcaption className="small muted">{x.photoCaption(fmtDate(photos[patient.id]?.takenOn ?? patient.dob))}</figcaption>
+            <figcaption className="small muted"><Terms text={x.photoCaption(fmtDate(photos[patient.id]?.takenOn ?? patient.dob))} /></figcaption>
           </figure>
           <dl className="facts">
             <div><dt>{x.name}</dt><dd><PersonLink recordId={patient.id} /></dd></div>
@@ -82,25 +83,25 @@ export function Record() {
             ) : <p className="muted">{x.noAllergies}</p>}
           </Card>
           <Card title={x.conditions}>
-            {summary.conditions.length ? <ul className="plain">{summary.conditions.map(c => <li key={c}>{td(c)}</li>)}</ul> : <p className="muted">{x.noneOnFile}</p>}
+            {summary.conditions.length ? <ul className="plain">{summary.conditions.map(c => <li key={c}><Terms text={td(c)} /></li>)}</ul> : <p className="muted">{x.noneOnFile}</p>}
           </Card>
         </div>
       )}
       {!limited && summary.vitals.length > 0 && (
         <Card title={x.vitals} aside={<span className="muted small">{x.fromVisit(fmtDate(summary.vitals[0].date))}</span>}>
           <div className="vitals">
-            {summary.vitals.map(v => <div key={v.label}><span className="tile-k">{td(v.label)}</span><strong>{v.value}</strong> <span className="muted">{v.unit}</span></div>)}
+            {summary.vitals.map(v => <div key={v.label}><span className="tile-k"><Terms text={td(v.label)} /></span><strong>{v.value}</strong> <span className="muted">{v.unit === 'in' ? <Term id="in">in</Term> : <Terms text={v.unit} />}</span></div>)}
           </div>
         </Card>
       )}
       <div className="grid2">
         <Card title={x.immunizations}>
-          <ul className="list">{summary.immunizations.map(i => <li key={i.name}><span>{td(i.name)}</span><span className="muted">{fmtDate(i.date)}</span></li>)}</ul>
+          <ul className="list">{summary.immunizations.map(i => <li key={i.name}><span><Terms text={td(i.name)} /></span><span className="muted">{fmtDate(i.date)}</span></li>)}</ul>
         </Card>
         {!limited && (
           <Card title={x.careReminders}>
             {summary.careGaps.length
-              ? <ul className="list">{summary.careGaps.map(g => <li key={g.label}><span>{td(g.label)}</span><Badge tone={g.due.startsWith('Overdue') ? 'warn' : 'info'}>{td(g.due)}</Badge></li>)}</ul>
+              ? <ul className="list">{summary.careGaps.map(g => <li key={g.label}><span><Terms text={td(g.label)} /></span><Badge tone={g.due.startsWith('Overdue') ? 'warn' : 'info'}>{td(g.due)}</Badge></li>)}</ul>
               : <p className="muted">{x.nothingDue}</p>}
           </Card>
         )}

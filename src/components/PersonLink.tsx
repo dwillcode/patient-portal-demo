@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { records } from '../data/households'
 import { fmtDate } from '../lib'
 import { useT } from '../i18n'
+import { Terms } from './Terms'
 import { link, parseHash, pinAddress } from '../nav'
 import { usePortal } from '../store'
 
@@ -24,7 +25,7 @@ export function PersonLink({ recordId, children }: { recordId: string; children?
 }
 
 /**
- * Text that names people, with every name linked: the patient it's about (the
+ * Text that names people, with every name linked and glossary terms marked: the patient it's about (the
  * open record unless recordId says otherwise) and the account holder.
  */
 export function NameIn({ text, recordId }: { text: string; recordId?: string }) {
@@ -34,5 +35,5 @@ export function NameIn({ text, recordId }: { text: string; recordId?: string }) 
   const own = persona.access[0].recordId
   // Longest first, so "Evelyn Bell" is one link and not "Evelyn" plus "Bell".
   const parts = text.split(new RegExp(`\\b(${[name, records[own].patient.name, preferred, records[own].patient.preferred].join('|')})\\b`))
-  return <>{parts.map((part, i) => (i % 2 ? <PersonLink key={i} recordId={part === name || part === preferred ? about : own}>{part}</PersonLink> : part))}</>
+  return <>{parts.map((part, i) => (i % 2 ? <PersonLink key={i} recordId={part === name || part === preferred ? about : own}>{part}</PersonLink> : <Terms key={i} text={part} />))}</>
 }

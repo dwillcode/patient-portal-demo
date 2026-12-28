@@ -20,7 +20,7 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 4. **Skip link.** After sign-in, press Tab once. Expect "Skip to content, link". Activating it should move to the page heading.
 5. **Navigation.** Find the navigation landmark "Portal sections". The current page should be announced as current ("current page").
 6. **Collapse the sidebar.** Find the button "Collapse sidebar, expanded". Press it: it should now read "Expand sidebar, collapsed", and each link in the navigation should still be read with its full name.
-7. **Record switcher (Alicia).** The button should read "Record open: Alicia Moreno, DOB Feb 17, 1986. Change record, collapsed". Press it: focus moves to the open record in the list; Up and Down arrows move between people; each is read with name, date of birth and relationship. Escape closes the list and returns focus to the button. Choosing a person should announce "Now viewing Sofia Moreno's record." and move focus to the new page heading.
+7. **Record switcher (Alicia).** The button should read "Record open: Alicia Moreno, Born Feb 17, 1986. Change record, collapsed". Press it: focus moves to the open record in the list; Up and Down arrows move between people; each is read with name, date of birth and relationship. Escape closes the list and returns focus to the button. Choosing a person should announce "Now viewing Sofia Moreno's record." and move focus to the new page heading.
 8. **Whose record.** Find the region "Whose record is open". It should name the person, date of birth and the kind of access.
 9. **Family view (Alicia's Home).** Find the radio group with "Just me" and "Everyone in my care". With "Everyone in my care", each person's card should be a list item with a heading level 3 (their name). Lucas's card should read "Private" for messages, results and medications.
 10. **Test results (Jordan).** Each report is a heading level 2 containing an expand button with its expanded state. Inside, each result is a heading level 3. Check that "Read aloud the note for Hemoglobin A1c, toggle button, not pressed" is announced, and that pressing it changes the state to pressed. Turn on "Easy-read notes" (a switch) and check that the shorter note is read.
@@ -30,6 +30,7 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 14. **Settings.** Each switch should read its name, "switch" and on or off, then its hint. The text size choices are a radio group named "Text size".
 15. **Timeout warning.** Set the timeout to 1 minute in Settings and wait. The dialog "Are you still there?" should be announced as an alert dialog, focus should be on "Stay signed in", and Tab should stay inside the dialog.
 16. **Images.** On Health summary, the photo should be read as "Photo of …, taken at the new-patient visit on …". Elsewhere photos next to names should not be read at all.
+17. **Definitions (Jordan).** On Home, find "A1c, button, collapsed" in the main heading. Press it: "A1c: Average blood sugar over the past 2 to 3 months." should be announced without moving focus. Escape closes it. The Glossary page should read as four lists of terms, each term followed by its meaning.
 
 ## Known limits to confirm
 

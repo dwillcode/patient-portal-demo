@@ -247,7 +247,7 @@ describe('accessible names and roles', () => {
     expect([...$().querySelectorAll('.lang-pick option')].map(o => o.getAttribute('lang'))).toEqual(['en', 'es'])
     await signIn('parent')
     const sw = $().querySelector('.sw-toggle')!
-    expect(sw.textContent).toMatch(/^Record open: Alicia MorenoDOB Feb 17, 1986\. Change record$/)
+    expect(sw.textContent).toMatch(/^Record open: Alicia MorenoBorn Feb 17, 1986\. Change record$/)
     expect($().querySelector('nav')?.getAttribute('aria-label')).toBe('Portal sections')
     expect($().querySelector('.whose')?.getAttribute('aria-label')).toBe('Whose record is open')
     await go('settings')
