@@ -29,6 +29,7 @@ export function Term({ id, children }: { id: string; children: ReactNode }) {
   const [shift, setShift] = useState(0)
   const wrap = useRef<HTMLSpanElement>(null)
   const box = useRef<HTMLSpanElement>(null)
+  const { lang } = useT()
   const { term, def } = useDefinition()(id)
   const boxId = useId()
 
@@ -56,7 +57,7 @@ export function Term({ id, children }: { id: string; children: ReactNode }) {
   return (
     <span className="term" ref={wrap}>
       <button type="button" className="term-btn" data-term={id} aria-expanded={open} aria-controls={boxId} onClick={() => setOpen(o => !o)}>{children}</button>
-      <span id={boxId} aria-live="polite">
+      <span id={boxId} aria-live="polite" lang={lang}>
         <Reveal as="span" pop>{open && <span className="term-def" ref={box} style={{ left: shift }}><strong>{term}:</strong> {def}</span>}</Reveal>
       </span>
     </span>

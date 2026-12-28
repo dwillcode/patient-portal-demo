@@ -210,11 +210,12 @@ const lucas: RecordData = {
   patient: { id: 'lucas', name: 'Lucas Moreno', preferred: 'Lucas', dob: '2011-04-28', mrn: 'OFM-6620-0389', phone: alicia.patient.phone, email: alicia.patient.email, address: kidAddr, ...plan('66190-0389'), pcp: 'Dr. Nina Shah', pcpId: 'shah' },
   appointments: [
     { id: 'lm1', providerId: 'shah', type: 'Sports physical', start: '2027-01-13T10:40', minutes: 30, mode: 'In person', status: 'Upcoming', location: peds, note: 'Bring the school athletic form.' },
+    { id: 'lm0', providerId: 'shah', type: 'Sick visit', start: '2026-05-01T15:40', minutes: 15, mode: 'In person', status: 'Completed', location: peds },
   ],
   threads: [],
   medications: [],
   summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-12' }, { name: 'HPV, dose 2', date: '2025-11-03' }, { name: 'MenACWY', date: '2023-05-08' }, { name: 'Tdap', date: '2023-05-08' }] },
-  statements: [{ id: 'lms1', date: '2026-05-02', service: 'Sick visit', charged: 145, insurancePaid: 145, adjustments: 0, youOwe: 0, status: 'Paid' }],
+  statements: [{ id: 'lms1', date: '2026-05-01', service: 'Sick visit', charged: 145, insurancePaid: 145, adjustments: 0, youOwe: 0, status: 'Paid' }],
   bundle: bundleOf([]),
   highlight: { title: "Lucas's sports physical is on January 13", visitId: 'lm1', points: [{ text: 'Bring the school athletic form.', about: 'lucas' }, { text: "Some parts of a teen's record stay private between the teen and the care team." }], href: '#appointments/lm1', cta: 'See appointments' },
 }

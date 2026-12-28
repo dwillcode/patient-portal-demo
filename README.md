@@ -84,6 +84,17 @@ Appointments has four things to do before a visit:
 
 Check-in opens 30 days ahead so the demo has something to show; portals often use about 7 (`CHECK_IN_DAYS` in `src/visits.ts`). It isn't offered on a limited record, such as a teen's, because some answers are private. The practice can turn check-in and earlier-time requests off in the admin app.
 
+## After a visit
+
+Each past visit in Appointments has a summary: the reason, what was decided, numbered next steps that link to where they're done, and when to get help. The doctor's note is below it, in the doctor's own words, with hard terms defined.
+
+- **Printing:** black on white with no menus or buttons, with or without the note. Definitions print as a list, because nothing can be tapped on paper.
+- **Spanish:** the summary is translated. The note stays in English and is marked as English, so screen readers pronounce it correctly; its definitions are in Spanish.
+- **Teens:** a parent sees that a visit happened, but its summary isn't in the site's code at all.
+- **Admin app:** there's no switch to hide notes, because patients have a right to them.
+
+The text is in `src/data/summaries.ts`.
+
 ## Test results in plain language
 
 Patients often see lab results before their doctor does, and most portals still show the raw report written for clinicians. The Test results screen reads FHIR-shaped Observations and, for each result, says what the test measures, whether the number is in the lab's range, and what to do next. Reports a doctor hasn't reviewed yet say so. Any result can be booked for a follow-up through the normal appointments flow, and a tracker keeps it open (released, booked, visit done) until the visit is done; cancelling the visit reopens it. The parser skips anything that isn't a final, numeric, LOINC-coded result rather than show it wrong, and every explanation is rendered as plain text.

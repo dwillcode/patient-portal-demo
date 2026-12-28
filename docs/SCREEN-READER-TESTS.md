@@ -39,6 +39,7 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 23. **Publishing (Robin).** On Review and publish, each change should read as its name, then before and after. After Publish, "Published" should be announced.
 24. **Check in (Jordan, Home, "Check in online").** Each step should announce "Step 2 of 5" and its name when it opens. Each medicine should read as a group with its name and three choices. Leave a question empty and press Next: the list of missing answers should be read. On step 3, type "chest pain" and press Next: the 911 notice should be read at once.
 25. **Change a time (Jordan, Appointments).** "Reschedule" should say which visit it's for and whether it's open. After moving the visit, focus should land on that visit's name. Ask for an earlier time and play the offer: the new time should be read out.
+26. **Read a visit summary (Jordan, Appointments, "See the visit summary").** The title should be read first. In "Next steps", each link should be read with its step. Open a definition in the doctor's note. Then switch to Spanish: the note should be read with an English voice and its definitions with a Spanish one.
 
 ## Known limits to confirm
 
