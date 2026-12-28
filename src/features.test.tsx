@@ -48,7 +48,7 @@ describe('Spanish', () => {
     const add = (s?: string) => { if (s) shown.add(s) }
     for (const p of personas) { add(p.title); add(p.summary); for (const a of p.access) { add(a.label); add(a.limitNote); if (a.grantedBy && !a.grantedBy.includes(' Bell')) add(a.grantedBy) } }
     for (const r of Object.values(records)) {
-      add(r.highlight.title); add(r.highlight.lead); add(r.highlight.cta)
+      add(r.highlight.title); r.highlight.points.forEach(p => add(p.text)); add(r.highlight.cta)
       for (const a of r.appointments) { add(a.type); add(a.location); add(a.note) }
       for (const m of r.medications) { add(m.dose); add(m.directions); add(m.forCondition) }
       r.summary.conditions.forEach(add)

@@ -24,8 +24,11 @@ export interface RecordData {
   statements: Statement[]
   bundle: Bundle
   /** The one thing the home screen leads with for this person. */
-  highlight: { title: string; lead: string; href: string; cta: string }
+  /** The Home hero. Each point is one bullet; `about` names the record it concerns, whose photo sits beside it. */
+  highlight: { title: string; points: HeroPoint[]; href: string; cta: string }
 }
+
+export interface HeroPoint { text: string; about?: string }
 
 export interface Access {
   recordId: string
@@ -72,7 +75,7 @@ const marcus: RecordData = {
   summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-20' }], vitals: [{ label: 'Blood pressure', value: '122/78', unit: 'mmHg', date: '2026-02-11' }] },
   statements: [{ id: 'mbs1', date: '2026-02-11', service: 'Annual physical', charged: 240, insurancePaid: 198, adjustments: 42, youOwe: 0, status: 'Paid' }],
   bundle: bundleOf([]),
-  highlight: { title: 'Your annual physical is on February 9', lead: "Nothing needs you on your own record. Evelyn's record has new results; switch to it from the record menu at the top.", href: '#appointments/mb1', cta: 'See appointments' },
+  highlight: { title: 'Your annual physical is on February 9', points: [{ text: 'Nothing needs you on your own record.', about: 'marcus' }, { text: "Evelyn's record has new results.", about: 'evelyn' }, { text: "Switch to Evelyn's record from the record menu at the top." }], href: '#appointments/mb1', cta: 'See appointments' },
 }
 
 const evRef = { reference: 'Patient/evelyn', display: 'Evelyn Bell' }
@@ -129,7 +132,7 @@ const evelyn: RecordData = {
     },
     ...evObs,
   ]),
-  highlight: { title: 'Evelyn has new results that Dr. Okafor hasn\'t reviewed yet', lead: 'Her blood count and thyroid results came back on December 14. Each one has a plain-language note, and you can book a follow-up from there.', href: '#results/ev-dr-cbc-tsh', cta: 'See results' },
+  highlight: { title: 'Evelyn has new results that Dr. Okafor hasn\'t reviewed yet', points: [{ text: 'Her blood count and thyroid results came back on December 14.', about: 'evelyn' }, { text: 'Each one has a plain-language note, and you can book a follow-up from there.' }], href: '#results/ev-dr-cbc-tsh', cta: 'See results' },
 }
 
 // ---------- Alicia Moreno (parent) and her children ----------
@@ -142,7 +145,7 @@ const alicia: RecordData = {
   summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-02' }, { name: 'Tdap', date: '2020-01-09' }] },
   statements: [],
   bundle: bundleOf([]),
-  highlight: { title: 'Nothing is due on your own record', lead: "Sofia's school asthma plan is due January 6. Switch to a child's record from the record menu at the top.", href: '#appointments', cta: 'See your visits' },
+  highlight: { title: 'Nothing is due on your own record', points: [{ text: "Sofia's school asthma plan is due January 6.", about: 'sofia' }, { text: "Switch to a child's record from the record menu at the top." }], href: '#appointments', cta: 'See your visits' },
 }
 
 const kidAddr = alicia.patient.address
@@ -185,7 +188,7 @@ const sofia: RecordData = {
     },
     sf('sf-hgb-2026-06', '718-7', 'Hemoglobin', '2026-06-10', 12.6, 'g/dL', { low: 11.5, high: 15.5 }, 'N'),
   ]),
-  highlight: { title: "Sofia's school asthma plan is due January 6", lead: 'Dr. Shah will fill it in after the video check-in on January 4 and post it in Messages.', href: '#messages/st1', cta: 'Open the message' },
+  highlight: { title: "Sofia's school asthma plan is due January 6", points: [{ text: 'Dr. Shah will fill it in after the video check-in on January 4 and post it in Messages.', about: 'sofia' }], href: '#messages/st1', cta: 'Open the message' },
 }
 
 const mateo: RecordData = {
@@ -198,7 +201,7 @@ const mateo: RecordData = {
   summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-12' }, { name: 'DTaP, dose 5', date: '2024-09-16' }, { name: 'MMR, dose 2', date: '2024-09-16' }], vitals: [{ label: 'Height', value: '45', unit: 'in', date: '2026-11-20' }, { label: 'Weight', value: '44', unit: 'lb', date: '2026-11-20' }], careGaps: [{ label: 'Well-child visit', due: 'Due by March 2027' }] },
   statements: [{ id: 'mms1', date: '2026-11-20', service: 'Sick visit, ear check', charged: 145, insurancePaid: 115, adjustments: 0, youOwe: 30, status: 'Due' }],
   bundle: bundleOf([]),
-  highlight: { title: "Mateo's flu shot is up to date", lead: 'His next well-child visit is due by March. You can book it now.', href: '#appointments/new', cta: 'Book a visit' },
+  highlight: { title: "Mateo's flu shot is up to date", points: [{ text: 'His next well-child visit is due by March.', about: 'mateo' }, { text: 'You can book it now.' }], href: '#appointments/new', cta: 'Book a visit' },
 }
 
 const lucas: RecordData = {
@@ -211,7 +214,7 @@ const lucas: RecordData = {
   summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-12' }, { name: 'HPV, dose 2', date: '2025-11-03' }, { name: 'MenACWY', date: '2023-05-08' }, { name: 'Tdap', date: '2023-05-08' }] },
   statements: [{ id: 'lms1', date: '2026-05-02', service: 'Sick visit', charged: 145, insurancePaid: 145, adjustments: 0, youOwe: 0, status: 'Paid' }],
   bundle: bundleOf([]),
-  highlight: { title: "Lucas's sports physical is on January 13", lead: 'Bring the school athletic form. Some parts of a teen\'s record stay private between the teen and the care team.', href: '#appointments/lm1', cta: 'See appointments' },
+  highlight: { title: "Lucas's sports physical is on January 13", points: [{ text: 'Bring the school athletic form.', about: 'lucas' }, { text: "Some parts of a teen's record stay private between the teen and the care team." }], href: '#appointments/lm1', cta: 'See appointments' },
 }
 
 // Alicia is also legal guardian of her niece, who shares Sofia's name.
@@ -227,13 +230,13 @@ const sofiaC: RecordData = {
   summary: { ...blank, allergies: [{ name: 'Amoxicillin', reaction: 'Rash', severity: 'Mild' }], immunizations: [{ name: 'Influenza', date: '2026-10-12' }, { name: 'DTaP, dose 4', date: '2023-05-22' }], careGaps: [{ label: 'Kindergarten shots (DTaP, polio, MMR, varicella)', due: 'Due before August 2027' }] },
   statements: [],
   bundle: bundleOf([]),
-  highlight: { title: 'Sofia (age 4) has a well-child visit on February 17', lead: "This is your niece's record, not your daughter's. Check the photo and date of birth at the top before you act.", href: '#appointments/sc2', cta: 'See appointments' },
+  highlight: { title: 'Sofia (age 4) has a well-child visit on February 17', points: [{ text: "This is your niece's record, not your daughter's.", about: 'sofia-c' }, { text: 'Check the photo and date of birth at the top before you act.' }], href: '#appointments/sc2', cta: 'See appointments' },
 }
 
 const jordanData: RecordData = {
   patient: jordan.patient, appointments: jordan.appointments, threads: jordan.threads, medications: jordan.medications,
   summary: jordan.record, statements: jordan.statements, bundle: resultsBundle,
-  highlight: { title: 'Your A1c is down to 6.6%', lead: "That's your lowest result in a year. Dr. Okafor left you a note about it.", href: '#messages/t1', cta: 'Read the note' },
+  highlight: { title: 'Your A1c is down to 6.6%', points: [{ text: "That's your lowest result in a year.", about: 'jordan' }, { text: 'Dr. Okafor left you a note about it.' }], href: '#messages/t1', cta: 'Read the note' },
 }
 
 export const records: Record<string, RecordData> = { jordan: jordanData, marcus, evelyn, alicia, sofia, mateo, lucas, 'sofia-c': sofiaC }

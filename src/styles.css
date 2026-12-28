@@ -109,6 +109,9 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;font-size:0.8
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13.125rem),1fr));gap:16px}
 .hero{background:var(--deep);color:#fff;border-radius:20px;padding:clamp(20px,4vw,36px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 .hero .lead{color:#cfe5e2}.hello{color:#9fd6d0;font-weight:600;margin-bottom:6px}
+.hero-points{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.hero-points li{display:flex;gap:10px;align-items:flex-start}.hero-points li.has-photo{align-items:center}
+.hero-points li::before{content:"\2022";content:"\2022" / "";color:#9fd6d0;flex:none}
 .hero .row{margin-top:16px}
 .hero .btn.primary{background:var(--accent-bg);color:#fff}
 .hero-chart{background:#0f5256;border-radius:var(--r);padding:12px 10px 4px}
