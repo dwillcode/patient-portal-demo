@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { type Appointment } from '../data/patient'
 import { useConfig } from '../config/live'
 import { useT } from '../i18n'
@@ -22,7 +22,7 @@ export function SlotPicker({ slots, value, onChange, name = 'slot' }: { slots: s
   )
 }
 
-const focusVisit = (id: string) => window.setTimeout(() => document.querySelector<HTMLElement>(`[data-item="${id}"]`)?.focus(), 0)
+export const focusVisit = (id: string) => window.setTimeout(() => document.querySelector<HTMLElement>(`[data-item="${id}"]`)?.focus(), 0)
 
 /** Swaps a visit's time in one step, so the old time is never lost before the new one is set. */
 function useMove(visit: Appointment) {
@@ -83,20 +83,23 @@ export function EarlierTime({ visit }: { visit: Appointment }) {
   const slot = earlierTime(visit, takenTimes(allAppointments))
   const state = waitlist[visit.id]
   const set = (v?: 'waiting' | 'offered') => setWaitlist(w => ({ ...w, [visit.id]: v }))
+  // The button someone pressed is replaced by a message, so focus moves to it and it's read out.
+  const box = useRef<HTMLDivElement>(null), was = useRef(state)
+  useEffect(() => { if (state && state !== was.current) box.current?.querySelector<HTMLElement>(`[data-state="${state}"]`)?.focus(); was.current = state }, [state])
   if (!slot) return null
   const leave = () => { set(); log('WAITLIST_LEFT', `appointment/${visit.id}`); focusVisit(visit.id) }
   return (
-    <div className="earlier" aria-live="polite">
+    <div className="earlier" ref={box}>
       {!state && <button className="btn ghost sm" onClick={() => { set('waiting'); log('WAITLIST_JOINED', `appointment/${visit.id}`) }}>{x.earlier}<span className="sr">: {td(visit.type)}, {fmtDay(visit.start)}</span></button>}
       <Reveal>{state === 'waiting' && (
         <div className="prep-note info">
-          <p><strong>{x.waitingH}</strong> {x.waiting}</p>
+          <p tabIndex={-1} data-state="waiting"><strong>{x.waitingH}</strong> {x.waiting}</p>
           <div className="row"><button className="btn ghost sm" onClick={() => set('offered')}>{x.playOffer}</button><button className="btn ghost sm" onClick={leave}>{x.leave}</button></div>
         </div>
       )}</Reveal>
       <Reveal>{state === 'offered' && (
         <div className="prep-note info">
-          <p><strong>{x.offerH}</strong> <NameIn text={x.offer(fmtDay(slot), fmtTime(slot), td(providerById(visit.providerId)?.name))} /></p>
+          <p tabIndex={-1} data-state="offered"><strong>{x.offerH}</strong> <NameIn text={x.offer(fmtDay(slot), fmtTime(slot), td(providerById(visit.providerId)?.name))} /></p>
           <p>{x.offerNote(fmtDay(visit.start), fmtTime(visit.start))}</p>
           <div className="row"><button className="btn primary sm" onClick={() => move(slot, 'EARLIER_TIME_TAKEN')}>{x.take}</button><button className="btn ghost sm" onClick={leave}>{x.keepTime}</button></div>
           <p className="muted small">{x.simulatedOffer}</p>

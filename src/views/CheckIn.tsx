@@ -15,12 +15,14 @@ import { usePortal } from '../store'
 import { newCheckIn, type CheckInAnswers } from '../visits'
 
 const MAX = 200
+/** A question still to answer, and the name of its field. */
+type Gap = [field: string, label: string]
 const plainName = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase()
 
 /** One question with a few answers, as a group screen readers announce. */
-function Choice<T extends string>({ name, legend, value, options, onPick }: { name: string; legend: ReactNode; value: T | '' | undefined; options: [T, string][]; onPick: (v: T) => void }) {
+function Choice<T extends string>({ name, legend, value, options, onPick, invalid }: { invalid?: boolean; name: string; legend: ReactNode; value: T | '' | undefined; options: [T, string][]; onPick: (v: T) => void }) {
   return (
-    <fieldset className="choice">
+    <fieldset className="choice" role="radiogroup" aria-required="true" aria-invalid={invalid}>
       <legend>{legend}</legend>
       <div className="seg">
         {options.map(([v, label]) => (
@@ -40,10 +42,12 @@ export function CheckIn({ visit }: { visit: Appointment }) {
   const { t, td } = useT()
   const x = t.checkIn, r = t.record, p = data.patient
   const a = checkIns[visit.id] ?? newCheckIn()
-  const [missing, setMissing] = useState<string[]>([])
+  const [missing, setMissing] = useState<Gap[]>([])
   const [okText, setOkText] = useState('')
   const [warn, setWarn] = useState(false)
   const head = useRef<HTMLHeadingElement>(null)
+  const form = useRef<HTMLFormElement>(null)
+  const errors = useRef<HTMLDivElement>(null)
   const topic = useRef<HTMLTextAreaElement>(null)
   const shown = useRef(a.step)
   const set = (v: Partial<CheckInAnswers>) => { setMissing([]); setCheckIns(all => ({ ...all, [visit.id]: { ...(all[visit.id] ?? newCheckIn()), ...v } })) }
@@ -51,24 +55,28 @@ export function CheckIn({ visit }: { visit: Appointment }) {
   useEffect(() => { if (!checkIns[visit.id]) { log('CHECKIN_STARTED', `appointment/${visit.id}`); set({}) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (shown.current !== a.step || a.done) { shown.current = a.step; head.current?.focus() } }, [a.step, a.done])
 
+  useEffect(() => { if (missing.length) errors.current?.focus() }, [missing])
+
   const kind = urgent(a.topic)
   const yesNo: ['yes' | 'no', string][] = [['yes', x.yes], ['no', x.no]]
   const same: ['ok' | 'change', string][] = [['ok', x.right], ['change', x.changed]]
   const signed = plainName(a.sign) === plainName(persona.user.name)
 
-  const gaps = (): string[] => {
-    const out: string[] = []
-    const need = (ok: unknown, label: string) => { if (!ok) out.push(label) }
+  const gaps = (): Gap[] => {
+    const out: Gap[] = []
+    const need = (ok: unknown, field: string, label: string) => { if (!ok) out.push([field, label]) }
     if (a.step === 0) {
-      need(a.contact, x.contactQ); need(a.contact !== 'change' || a.contactNote.trim(), x.whatChanged)
-      need(a.plan, x.planQ); need(a.plan !== 'change' || a.planNote.trim(), x.whatChanged)
+      need(a.contact, 'contact', x.contactQ); need(a.contact !== 'change' || a.contactNote.trim(), 'contactNote', x.missingNote(x.contactShort))
+      need(a.plan, 'plan', x.planQ); need(a.plan !== 'change' || a.planNote.trim(), 'planNote', x.missingNote(x.planShort))
     } else if (a.step === 1) {
-      for (const m of data.medications) need(a.meds[m.id], td(m.name))
-      need(a.allergies, x.allergyQ); need(a.allergies !== 'change' || a.allergyNote.trim(), x.whatChanged)
-    } else if (a.step === 2) { need(a.hospital, x.hospital); need(a.sick, x.sick); need(a.ride, x.ride) }
-    else if (a.step === 3) { need(a.agree, x.agree); need(signed, x.signAs(persona.user.name)) }
-    return [...new Set(out)]
+      for (const m of data.medications) need(a.meds[m.id], `med-${m.id}`, td(m.name))
+      need(a.allergies, 'allergies', x.allergyQ); need(a.allergies !== 'change' || a.allergyNote.trim(), 'allergyNote', x.missingNote(r.allergies))
+    } else if (a.step === 2) { need(a.hospital, 'hospital', x.hospital); need(a.sick, 'sick', x.sick); need(a.ride, 'ride', x.ride) }
+    else if (a.step === 3) { need(a.agree, 'agree', x.agree); need(signed, 'sign', x.signAs(persona.user.name)) }
+    return out
   }
+  const bad = (field: string) => missing.some(m => m[0] === field) || undefined
+  const toField = (field: string) => form.current?.querySelector<HTMLElement>(`[name="${field}"]`)?.focus()
   const next = (e: FormEvent) => {
     e.preventDefault()
     const g = gaps()
@@ -86,7 +94,7 @@ export function CheckIn({ visit }: { visit: Appointment }) {
   }
   const note = (key: 'contactNote' | 'planNote' | 'allergyNote' | 'otherMeds', label: string) => (
     <label className="sub">{label}
-      <input name={key} maxLength={MAX} value={a[key]} onChange={e => set({ [key]: cleanText(e.target.value, MAX) })} />
+      <input name={key} aria-invalid={bad(key)} maxLength={MAX} value={a[key]} onChange={e => set({ [key]: cleanText(e.target.value, MAX) })} />
     </label>
   )
   const said = (v: '' | 'ok' | 'change', text: string) => (v === 'change' ? `${x.changed}: ${text}` : x.right)
@@ -110,40 +118,41 @@ export function CheckIn({ visit }: { visit: Appointment }) {
         </section>
       ) : (
         <Card>
-          <form className="form" noValidate onSubmit={next}>
+          <form ref={form} className="form" noValidate onSubmit={next}>
             <h2 ref={head} tabIndex={-1}><span className="muted small">{x.step(a.step + 1, 5)}</span><br />{x.steps[a.step]}</h2>
+            {a.step < 4 && <p className="muted small">{x.required}</p>}
             <div key={a.step} className="fade-in form">
               {a.step === 0 && <>
                 <dl className="facts">
                   <div><dt>{r.phone}</dt><dd><Masked label={r.phoneLabel} value={p.phone} /></dd></div>
                   <div><dt>{r.address}</dt><dd><Masked label={r.addressLabel} value={p.address} visible={8} /></dd></div>
                 </dl>
-                <Choice name="contact" legend={x.contactQ} value={a.contact} options={same} onPick={v => set({ contact: v })} />
+                <Choice name="contact" invalid={bad('contact')} legend={x.contactQ} value={a.contact} options={same} onPick={v => set({ contact: v })} />
                 <Reveal>{a.contact === 'change' && note('contactNote', x.whatChanged)}</Reveal>
                 <dl className="facts">
                   <div><dt>{t.billing.plan}</dt><dd><Terms text={p.plan} /></dd></div>
                   <div><dt>{t.billing.memberId}</dt><dd><Masked label={t.billing.memberIdLabel} value={p.memberId} /></dd></div>
                 </dl>
-                <Choice name="plan" legend={x.planQ} value={a.plan} options={same} onPick={v => set({ plan: v })} />
+                <Choice name="plan" invalid={bad('plan')} legend={x.planQ} value={a.plan} options={same} onPick={v => set({ plan: v })} />
                 <Reveal>{a.plan === 'change' && note('planNote', x.whatChanged)}</Reveal>
               </>}
               {a.step === 1 && <>
                 <p>{data.medications.length ? x.medsLead : x.noMeds}</p>
                 {data.medications.map(m => (
-                  <Choice key={m.id} name={`med-${m.id}`} legend={<><Terms text={td(m.name)} />, <Terms text={td(m.dose)} /></>} value={a.meds[m.id]}
+                  <Choice key={m.id} name={`med-${m.id}`} invalid={bad(`med-${m.id}`)} legend={<><Terms text={td(m.name)} />, <Terms text={td(m.dose)} /></>} value={a.meds[m.id]}
                     options={[['yes', x.taking], ['no', x.notTaking], ['unsure', x.unsure]]} onPick={v => set({ meds: { ...a.meds, [m.id]: v } })} />
                 ))}
                 <p className="note">{x.dontStop}</p>
                 {note('otherMeds', x.otherMeds)}
                 <h3>{r.allergies}</h3>
                 {data.summary.allergies.length ? <ul>{data.summary.allergies.map(g => <li key={g.name}>{td(g.name)}: {td(g.reaction)}</li>)}</ul> : <p>{r.noAllergies}</p>}
-                <Choice name="allergies" legend={x.allergyQ} value={a.allergies} options={same} onPick={v => set({ allergies: v })} />
+                <Choice name="allergies" invalid={bad('allergies')} legend={x.allergyQ} value={a.allergies} options={same} onPick={v => set({ allergies: v })} />
                 <Reveal>{a.allergies === 'change' && note('allergyNote', x.whatChanged)}</Reveal>
               </>}
               {a.step === 2 && <>
-                <Choice name="hospital" legend={x.hospital} value={a.hospital} options={yesNo} onPick={v => set({ hospital: v })} />
-                <Choice name="sick" legend={x.sick} value={a.sick} options={yesNo} onPick={v => set({ sick: v })} />
-                <Choice name="ride" legend={x.ride} value={a.ride} options={yesNo} onPick={v => set({ ride: v })} />
+                <Choice name="hospital" invalid={bad('hospital')} legend={x.hospital} value={a.hospital} options={yesNo} onPick={v => set({ hospital: v })} />
+                <Choice name="sick" invalid={bad('sick')} legend={x.sick} value={a.sick} options={yesNo} onPick={v => set({ sick: v })} />
+                <Choice name="ride" invalid={bad('ride')} legend={x.ride} value={a.ride} options={yesNo} onPick={v => set({ ride: v })} />
                 <label>{x.topic} <span className="muted">{x.topicHint}</span>
                   <textarea ref={topic} name="topic" rows={3} maxLength={MAX} value={a.topic} onChange={e => { setWarn(false); set({ topic: cleanText(e.target.value, MAX) }) }} />
                 </label>
@@ -158,9 +167,9 @@ export function CheckIn({ visit }: { visit: Appointment }) {
               </>}
               {a.step === 3 && <>
                 <p className="note"><strong>{x.formSample}</strong> <NameIn text={x.formText(who)} /></p>
-                <label className="checkline"><input type="checkbox" name="agree" checked={a.agree} onChange={e => set({ agree: e.target.checked })} /><span>{x.agree}</span></label>
+                <label className="checkline"><input type="checkbox" name="agree" aria-invalid={bad('agree')} checked={a.agree} onChange={e => set({ agree: e.target.checked })} /><span>{x.agree}</span></label>
                 <label>{x.sign}
-                  <input name="sign" autoComplete="off" maxLength={80} value={a.sign} onChange={e => set({ sign: cleanText(e.target.value, 80) })} />
+                  <input name="sign" aria-invalid={bad('sign')} autoComplete="off" maxLength={80} value={a.sign} onChange={e => set({ sign: cleanText(e.target.value, 80) })} />
                 </label>
               </>}
               {a.step === 4 && <>
@@ -179,7 +188,12 @@ export function CheckIn({ visit }: { visit: Appointment }) {
                 </dl>
               </>}
             </div>
-            <Reveal>{missing.length > 0 && <div className="error-box" role="alert"><strong>{x.missing}</strong><ul>{missing.map(m => <li key={m}><NameIn text={m} /></li>)}</ul></div>}</Reveal>
+            {missing.length > 0 && (
+              <div className="error-box" ref={errors} tabIndex={-1} role="group" aria-labelledby="gaps-h">
+                <strong id="gaps-h">{x.missing}</strong>
+                <ul>{missing.map(([field, label]) => <li key={field}><button type="button" className="link-btn" onClick={() => toField(field)}>{label}</button></li>)}</ul>
+              </div>
+            )}
             <div className="row">
               <button className="btn primary">{a.step === 4 ? x.send : x.next}</button>
               {a.step > 0 && <button type="button" className="btn ghost" onClick={() => { setWarn(false); set({ step: a.step - 1 }) }}>{x.back}</button>}

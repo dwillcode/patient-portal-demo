@@ -201,7 +201,7 @@ const en = {
     agree: 'I have read this and agree', sign: 'Type your full name to sign', signAs: (name: string) => `Sign with the name on this account: ${name}`,
     reviewLead: 'Check everything before you send it.', change: 'Change', changeLabel: (what: string) => `Change: ${what}`,
     contactShort: 'Contact information', planShort: 'Insurance', otherShort: 'Not on the list', topicShort: 'To talk about', signShort: 'Signed by',
-    missing: 'Before you go on, please answer:', next: 'Next', back: 'Back', send: 'Finish check-in',
+    required: 'Please answer every question, unless it says optional.', missing: 'Before you go on, please answer:', missingNote: (what: string) => `${what}: what changed?`, next: 'Next', back: 'Back', send: 'Finish check-in',
     kept: 'Your answers are kept until you sign out. Nothing is sent until you finish.',
     doneH: "You're checked in", done: (w: Who) => `The clinic will review the answers before the visit. ${poss(w)} record hasn't changed. In this demo, nothing is sent to a real clinic.`,
   },

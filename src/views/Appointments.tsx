@@ -17,7 +17,7 @@ import { testName } from '../fhir/explain'
 import { canPrepare } from '../assistant/simulated'
 import { VisitPrep } from './VisitPrep'
 import { CheckIn } from './CheckIn'
-import { CalendarButton, EarlierTime, MoveVisit, SlotPicker } from '../components/VisitActions'
+import { CalendarButton, EarlierTime, focusVisit, MoveVisit, SlotPicker } from '../components/VisitActions'
 import { canCheckIn, checkInOpens, takenTimes } from '../visits'
 
 const visitTypes: Record<string, string[]> = {
@@ -116,7 +116,7 @@ function Visits() {
                       <div className="confirm" role="group" aria-label={x.confirmAria}>
                         <span>{x.cancelQ}</span>
                         <button className="btn danger sm" onClick={() => cancel(a)}>{x.yesCancel}</button>
-                        <button className="btn ghost sm" onClick={() => setConfirmId('')}>{x.keep}</button>
+                        <button autoFocus className="btn ghost sm" onClick={() => { setConfirmId(''); focusVisit(a.id) }}>{x.keep}</button>
                       </div>
                     ) : (
                       <button className="btn ghost sm" onClick={() => { setMoveId(''); setConfirmId(a.id) }}>{x.cancel}<span className="sr">: {td(a.type)}, {fmtDay(a.start)}</span></button>

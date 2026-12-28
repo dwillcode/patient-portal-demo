@@ -199,7 +199,7 @@ const es: Dict = {
     agree: 'Leí esto y estoy de acuerdo', sign: 'Escriba su nombre completo para firmar', signAs: name => `Firme con el nombre de esta cuenta: ${name}`,
     reviewLead: 'Revise todo antes de enviarlo.', change: 'Cambiar', changeLabel: what => `Cambiar: ${what}`,
     contactShort: 'Datos de contacto', planShort: 'Seguro', otherShort: 'Fuera de la lista', topicShort: 'Para hablar', signShort: 'Firmado por',
-    missing: 'Antes de seguir, responda:', next: 'Siguiente', back: 'Atrás', send: 'Terminar el registro',
+    required: 'Responda todas las preguntas, excepto las opcionales.', missing: 'Antes de seguir, responda:', missingNote: what => `${what}: ¿qué cambió?`, next: 'Siguiente', back: 'Atrás', send: 'Terminar el registro',
     kept: 'Sus respuestas se conservan hasta que cierre la sesión. No se envía nada hasta que termine.',
     doneH: 'Registro completo', done: w => `La clínica revisará las respuestas antes de la cita. ${the(w, 'expediente')} no ha cambiado. En esta demostración no se envía nada a una clínica real.`,
   },
