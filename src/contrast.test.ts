@@ -6,16 +6,19 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { PALETTES } from './config/schema'
 
 const css = readFileSync(fileURLToPath(new URL('./styles.css', import.meta.url)), 'utf8')
 
 const HC_START = css.indexOf(':root.hc{')
-const base = HC_START < 0 ? css : css.slice(0, HC_START)
+const PAL_START = css.indexOf(':root[data-palette=')
+const base = css.slice(0, PAL_START)
+const paletteBlock = (p: string) => { const i = css.indexOf(`:root[data-palette=${p}]{`); return i < 0 ? '' : css.slice(i, css.indexOf('}', i)) }
 const hcBlock = HC_START < 0 ? '' : css.slice(HC_START, css.indexOf('}', HC_START))
 
 /** Tokens for a theme; with hc, the high-contrast overrides are laid over the base tokens. */
-function tokens(theme: 0 | 1, hc = false): Record<string, string> {
-  return { ...parse(base, theme), ...(hc ? parse(hcBlock, theme) : {}) }
+function tokens(theme: 0 | 1, palette: string, hc = false): Record<string, string> {
+  return { ...parse(base, theme), ...parse(paletteBlock(palette), theme), ...(hc ? parse(hcBlock, theme) : {}) }
 }
 function parse(src: string, theme: 0 | 1): Record<string, string> {
   const out: Record<string, string> = {}
@@ -43,15 +46,21 @@ const TEXT: [string, string][] = [
   ['teal', 'bg'], ['teal', 'panel'], ['teal', 'soft'], ['on-teal', 'teal'],
   ['good', 'good-bg'], ['warn', 'warn-bg'], ['bad', 'bad-bg'], ['info', 'info-bg'],
   ['accent-ink', 'panel'], ['#ffffff', 'accent-bg'], ['#ffffff', 'deep'], ['#ffffff', 'danger-bg'],
-  ['#d6ebe8', 'deep'], ['#9fd6d0', 'deep'], ['#cfe5e2', 'deep'], ['#d6ebe8', 'deep2'], ['deep', '#e8f4f2'],
+  ['on-deep', 'deep'], ['on-deep2', 'deep'], ['on-deep3', 'deep'], ['on-deep', 'deep2'], ['on-deep2', 'deep2'], ['#ffffff', 'deep2'], ['deep', 'nav-on'],
 ]
 const NON_TEXT: [string, string][] = [
   ['accent', 'bg'], ['accent', 'panel'], ['accent', 'deep'], ['field', 'bg'], ['field', 'panel'],
 ]
 
-describe('colour contrast from the design tokens', () => {
+it('every colour set in the settings has its colours in the stylesheet, before high contrast', () => {
+  expect(PAL_START).toBeGreaterThan(0)
+  expect(HC_START).toBeGreaterThan(css.lastIndexOf(':root[data-palette='))
+  for (const p of PALETTES) if (p !== 'teal') expect(paletteBlock(p), p).toContain('--teal')
+})
+
+describe.each([...PALETTES])('colour contrast from the design tokens: %s', palette => {
   for (const theme of [0, 1] as const) {
-    const t = tokens(theme)
+    const t = tokens(theme, palette)
     const c = (k: string) => (k.startsWith('#') ? k : t[k])
     const name = theme ? 'dark' : 'light'
     it(`${name} theme: text is at least 4.5:1`, () => {
@@ -67,7 +76,7 @@ describe('colour contrast from the design tokens', () => {
 
   // High contrast aims higher: 7:1 for body text (WCAG AAA 1.4.6), 4.5:1 for everything else.
   for (const theme of [0, 1] as const) {
-    const t = tokens(theme, true)
+    const t = tokens(theme, palette, true)
     const c = (k: string) => (k.startsWith('#') ? k : t[k])
     const name = theme ? 'dark' : 'light'
     it(`high contrast, ${name}: body text is at least 7:1 and all text at least 4.5:1`, () => {

@@ -44,6 +44,11 @@ const es: Dict = {
       <>Está viendo <strong>el expediente de {name}</strong> (fecha de nacimiento: {dob}, {label.toLowerCase()}) con acceso de {caregiver ? 'cuidador' : 'padre, madre o tutor'}{grant && <>, otorgado por {grant.by} el {grant.on}</>}.</>,
     limited: 'Acceso limitado.',
   },
+  site: {
+    notice: 'Aviso de la clínica', preview: 'Vista previa', previewBody: 'Esta configuración no está publicada. Los pacientes no la ven.',
+    previewBad: 'El borrador falta o tiene problemas, así que se muestra la configuración publicada.',
+    off: phone => `Esa página no está disponible en este momento. Si necesita ayuda, llame al ${phone}.`,
+  },
   restricted: {
     title: name => `Esta parte del expediente de ${name} es privada`,
     body: name => `${name} puede verla con su propia cuenta. Si es urgente, llame a la clínica.`,
@@ -75,7 +80,7 @@ const es: Dict = {
     a1c: 'Hemoglobina A1c, %', bookForGaps: 'Pedir una cita para esto',
   },
   cta: {
-    viewVisit: 'Ver cita', bookVisit: 'Pedir una cita',
+    viewVisit: 'Ver cita', bookVisit: 'Pedir una cita', viewVisits: 'Ver citas',
     readMessage: 'Leer mensaje', viewMessages: 'Ver mensajes', sendMessage: 'Enviar un mensaje',
     viewResult: 'Ver resultado', viewResults: 'Ver resultados',
     viewBill: 'Ver factura', viewBilling: 'Ver facturación',
@@ -144,6 +149,8 @@ const es: Dict = {
   appts: {
     title: 'Citas',
     lead: w => `Haga, revise o cancele ${thePlLower(w, 'citas', true)}. Cancele con al menos 24 horas de anticipación para evitar un cargo.`,
+    leadNoBooking: w => `Revise o cancele ${thePlLower(w, 'citas', true)}. Cancele con al menos 24 horas de anticipación para evitar un cargo.`,
+    bookingOff: 'Las citas en línea no están disponibles en este momento.', callToBook: phone => `Llame al ${phone} para hacer una cita`,
     book: 'Hacer una cita', comingUp: 'Próximas', minutes: n => `${n} min`,
     followUpFor: names => `Seguimiento de ${names}`, aTestResult: 'un resultado de prueba',
     confirmAria: 'Confirmar cancelación', cancelQ: '¿Cancelar esta cita?', yesCancel: 'Sí, cancelar', keep: 'Conservarla', cancel: 'Cancelar',
@@ -228,7 +235,7 @@ const es: Dict = {
     refillSent: med => `Se envió el resurtido de ${med} a su farmacia.`, renewAsked: (who, med) => `Se pidió a ${who} que renueve ${med}.`,
   },
   billing: {
-    title: 'Facturación', lead: w => `${thePl(w, 'estados de cuenta')} de Oakridge Family Medicine, después de lo que pagó el seguro.`,
+    title: 'Facturación', lead: (w, practice) => `${thePl(w, 'estados de cuenta')} de ${practice}, después de lo que pagó el seguro.`,
     parent: (name, user) => <>Las facturas de {name} se envían a {user} como padre, madre o tutor.</>,
     caregiver: (full, name) => <>Las facturas se envían a {full}. Su acceso de cuidador le permite verlas y hacer preguntas a la oficina de facturación en nombre de {name}.</>,
     owes: name => `${name} debe`, youOwe: 'Usted debe',
@@ -310,7 +317,7 @@ const es: Dict = {
   },
   contact: {
     title: 'Comuníquese con la clínica', call: 'Llamar', text: 'Mensaje de texto', relay: 'Servicio de retransmisión', relayHow: 'marque 711', secure: 'Enviar un mensaje seguro',
-    emergency: 'En una emergencia, llame o envíe un mensaje de texto al 911.', hours: 'Se contestan llamadas de lunes a viernes de 8 a. m. a 6 p. m. Los mensajes de texto y los mensajes seguros se responden en 1 día hábil.',
+    emergency: 'En una emergencia, llame o envíe un mensaje de texto al 911.', hours: when => `Se contestan llamadas ${when.replace(/\.$/, '')}. Los mensajes de texto y los mensajes seguros se responden en 1 día hábil.`,
   },
   accommodations: {
     title: 'Adaptaciones (opcional)', hint: 'Díganos lo que necesita y lo organizaremos antes de la cita.',

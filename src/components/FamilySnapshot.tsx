@@ -3,6 +3,7 @@ import { canOpen, records } from '../data/households'
 import { followUpFor, isOpen } from '../fhir/followup'
 import { audit } from '../security/audit'
 import { resultsFor, usePortal } from '../store'
+import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { fmtDate, fmtDay, money } from '../lib'
 import { Avatar } from './Avatar'
@@ -45,6 +46,7 @@ export function FamilySnapshot() {
   const { t, td } = useT()
   const f = t.family
   const c = t.cta
+  const { features } = useConfig()
 
   useEffect(() => {
     for (const a of persona.access) audit.record(persona.user.id, 'FAMILY_VIEW', `Patient/${a.recordId}/snapshot`)
@@ -86,8 +88,8 @@ export function FamilySnapshot() {
               </div>
               <ul className="family-facts">
                 <FamilyRow person={pt.name} label={f.nextVisit} value={next ? `${fmtDay(next.start)} · ${td(next.type)}` : f.noVisit}
-                  href={see('appointments') ? (next ? go('appointments', next.id) : go('appointments', 'new')) : undefined}
-                  cta={next ? c.viewVisit : c.bookVisit} />
+                  href={see('appointments') ? (next ? go('appointments', next.id) : go('appointments', features.booking ? 'new' : undefined)) : undefined}
+                  cta={next ? c.viewVisit : features.booking ? c.bookVisit : c.viewVisits} />
                 <FamilyRow person={pt.name} label={f.messages} value={see('messages') ? f.unread(unread) : f.privateShort}
                   href={see('messages') ? (unread === 1 ? go('messages', unreadList[0].id) : unread ? go('messages') : go('messages', 'new')) : undefined}
                   cta={unread === 1 ? c.readMessage : unread ? c.viewMessages : c.sendMessage} />
@@ -97,9 +99,9 @@ export function FamilySnapshot() {
                 <FamilyRow person={pt.name} label={f.meds} value={see('medications') ? f.renewals(renewals) : f.privateShort}
                   href={see('medications') ? (renewals === 1 ? go('medications', renewList[0].id) : go('medications')) : undefined}
                   cta={renewals === 1 ? c.requestRenewal : c.viewMeds} />
-                <FamilyRow person={pt.name} label={f.balance} value={money(due)}
+                {features.billing && <FamilyRow person={pt.name} label={f.balance} value={money(due)}
                   href={see('billing') ? (dueBills.length === 1 ? go('billing', dueBills[0].id) : go('billing')) : undefined}
-                  cta={dueBills.length === 1 ? c.viewBill : c.viewBilling} />
+                  cta={dueBills.length === 1 ? c.viewBill : c.viewBilling} />}
                 {a.level === 'full' && <FamilyRow person={pt.name} label={f.reminders} value={f.remindersLine(d.summary.careGaps.length)}
                   href={see('record') ? go('record') : undefined} cta={c.viewReminders} />}
               </ul>

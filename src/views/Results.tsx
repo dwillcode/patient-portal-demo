@@ -8,6 +8,7 @@ import { followUpFor, isOpen, trackerStep, type FollowUp } from '../fhir/followu
 import { useMotionOK, usePortal } from '../store'
 import { routeItem, useFocusItem } from '../nav'
 import { Badge, Card, PageHead, ReadAloud } from '../components/ui'
+import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { BookForm, type BookPreset } from './Appointments'
 import { cx, fmtDate, fmtDay, fmtTime, num } from '../lib'
@@ -95,7 +96,12 @@ function Tracker({ f }: { f: FollowUp }) {
 function FollowUpStatus({ r, f, onBook }: { r: LabResult; f: FollowUp; onBook: () => void }) {
   const { setAppointments, log, toast } = usePortal()
   const { t, td } = useT()
+  const { features, practice } = useConfig()
   const x = t.results
+  /** With online booking off, following up is a phone call. */
+  const book = (label: string, cls: string) => features.booking
+    ? <button className={cls} onClick={onBook}>{label}</button>
+    : <a className="btn ghost sm" href={`tel:${practice.phone.replace(/\D/g, '')}`}>{t.appts.callToBook(practice.phone)}</a>
   const complete = () => {
     if (f.kind !== 'booked') return
     setAppointments(list => list.map(a => (a.id === f.appt.id ? { ...a, status: 'Completed' } : a)))
@@ -104,11 +110,11 @@ function FollowUpStatus({ r, f, onBook }: { r: LabResult; f: FollowUp; onBook: (
   }
   switch (f.kind) {
     case 'not-needed':
-      return <div className="fu"><span className="muted small">{x.notNeeded}</span><button className="link-btn" onClick={onBook}>{x.bookAnyway}</button></div>
+      return <div className="fu"><span className="muted small">{x.notNeeded}</span>{features.booking && book(x.bookAnyway, 'link-btn')}</div>
     case 'suggested':
-      return <div className="fu"><Badge tone="warn">{x.suggested}</Badge><button className="btn primary sm" onClick={onBook}>{x.bookFollowUp}</button></div>
+      return <div className="fu"><Badge tone="warn">{x.suggested}</Badge>{book(x.bookFollowUp, 'btn primary sm')}</div>
     case 'cancelled':
-      return <div className="fu"><Badge tone="bad">{x.fuCancelled}</Badge><button className="btn primary sm" onClick={onBook}>{x.bookAgain}</button></div>
+      return <div className="fu"><Badge tone="bad">{x.fuCancelled}</Badge>{book(x.bookAgain, 'btn primary sm')}</div>
     case 'booked':
       return (
         <div className="fu col">

@@ -4,6 +4,7 @@ import type { Appointment, Thread } from './data/patient'
 import { readBundle } from './fhir/results'
 import { audit, type AuditAction } from './security/audit'
 import { tr, type Who } from './i18n'
+import { useConfig } from './config/live'
 import { readdress } from './nav'
 import type { PrepLine } from './views/VisitPrep'
 import { applyPrefs, loadPrefs, osPrefersReducedMotion, savePrefs, type Prefs } from './prefs'
@@ -27,6 +28,7 @@ function byRecord<T>(persona: Persona, pick: (d: RecordData) => T): ByRecord<T> 
 }
 
 function usePortalState(persona: Persona) {
+  const { features } = useConfig()
   const [recordId, setRecordId] = useState(persona.access[0].recordId)
   const [appts, setAppts] = useState(() => byRecord(persona, d => d.appointments))
   const [threadsBy, setThreadsBy] = useState(() => byRecord(persona, d => d.threads))
@@ -75,7 +77,8 @@ function usePortalState(persona: Persona) {
     persona, access, data, recordId, self, switchRecord, chooseRecord,
     /** Whose record is open, for wording like "Your result" or "Evelyn's result" in any language. */
     who: { self, name: data.patient.preferred } as Who,
-    canSee: (s: Section) => canOpen(access, s),
+    /** Allowed for this account and turned on by the practice. */
+    canSee: (s: Section) => canOpen(access, s) && (s !== 'billing' || features.billing),
     results: resultsFor(recordId),
     appointments: appts[recordId] as Appointment[], setAppointments: scoped<Appointment[]>(setAppts),
     threads: threadsBy[recordId] as Thread[], setThreads: scoped<Thread[]>(setThreadsBy),

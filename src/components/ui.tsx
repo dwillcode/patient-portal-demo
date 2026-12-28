@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { maskTail } from '../security/mask'
 import { usePortal } from '../store'
 import { cx } from '../lib'
-import { clinic } from '../data/patient'
+import { useConfig } from '../config/live'
+import { hoursText } from '../config/hours'
 import { useT } from '../i18n'
 import { Terms, TermScope } from './Terms'
 
@@ -72,7 +73,8 @@ export function Empty({ children }: { children: ReactNode }) {
  * number, so no one has to make a voice call.
  */
 export function ClinicContact({ compact = false }: { compact?: boolean }) {
-  const { t } = useT()
+  const { t, lang } = useT()
+  const { practice: clinic } = useConfig()
   const tel = (n: string) => `tel:${n.replace(/\D/g, '')}`
   const sms = (n: string) => `sms:${n.replace(/\D/g, '')}`
   return (
@@ -84,7 +86,7 @@ export function ClinicContact({ compact = false }: { compact?: boolean }) {
         <li><span className="contact-k">{t.contact.relay}</span> <a href="tel:711">711</a> <span className="muted">({t.contact.relayHow})</span></li>
         <li><a href="#messages">{t.contact.secure}</a></li>
       </ul>
-      {!compact && <p className="muted small">{t.contact.hours}</p>}
+      {!compact && <p className="muted small">{t.contact.hours(hoursText(clinic.hours, lang))}</p>}
       <p className="small"><strong>{t.contact.emergency}</strong></p>
     </div>
   )

@@ -3,6 +3,7 @@ import { Badge, Card, Masked, PageHead } from '../components/ui'
 import { NameIn, PersonLink } from '../components/PersonLink'
 import { fmtDate, money } from '../lib'
 import { usePortal } from '../store'
+import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { useState } from 'react'
 import { routeItem, useFocusItem } from '../nav'
@@ -11,6 +12,7 @@ export function Billing() {
   const { data, access, persona, who } = usePortal()
   const { t, td } = useT()
   const x = t.billing
+  const { practice } = useConfig()
   const { patient, statements } = data
   const dueOn = statements.find(s => s.status === 'Due')
   const due = statements.filter(s => s.status === 'Due').reduce((n, s) => n + s.youOwe, 0)
@@ -18,7 +20,7 @@ export function Billing() {
   useFocusItem(linked, !!linked)
   return (
     <>
-      <PageHead title={x.title} lead={<NameIn text={x.lead(who)} />} />
+      <PageHead title={x.title} lead={<NameIn text={x.lead(who, practice.name)} />} />
       {access.relation === 'parent' && <p className="note">{x.parent(<PersonLink recordId={patient.id}>{patient.preferred}</PersonLink>, <PersonLink recordId={persona.access[0].recordId} />)}</p>}
       {access.relation === 'caregiver' && <p className="note">{x.caregiver(<PersonLink recordId={patient.id} />, <PersonLink recordId={patient.id}>{patient.preferred}</PersonLink>)}</p>}
       <div className="grid2">

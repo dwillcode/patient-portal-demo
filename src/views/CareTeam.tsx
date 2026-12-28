@@ -4,7 +4,8 @@ import { NameIn } from '../components/PersonLink'
 import { PlaceInfo } from '../components/Place'
 import { ProviderPhoto, useCareTeam } from '../components/Provider'
 import { Terms } from '../components/Terms'
-import { clinic, openSlots, type Provider } from '../data/patient'
+import { useConfig } from '../config/live'
+import { openSlots, type Provider } from '../data/patient'
 import { placeFor, type Place } from '../data/places'
 import { link, routeItem, useFocusItem } from '../nav'
 import { usePortal } from '../store'
@@ -13,6 +14,7 @@ import { useT } from '../i18n'
 /** Message this provider, or call the clinic where the account can't open messages. */
 function Contact({ p, primary }: { p: Provider; primary?: boolean }) {
   const { canSee } = usePortal()
+  const { practice: clinic } = useConfig()
   const { t, td } = useT()
   const x = t.team
   const cls = primary ? 'btn primary sm' : 'btn ghost sm'
@@ -23,6 +25,7 @@ function Contact({ p, primary }: { p: Provider; primary?: boolean }) {
 
 export function CareTeam() {
   const { data, who } = usePortal()
+  const { features } = useConfig()
   const { t, td } = useT()
   const x = t.team
   const team = useCareTeam()
@@ -66,7 +69,7 @@ export function CareTeam() {
             {p.place && <p className="muted">{td(p.place)}</p>}
             <div className="row">
               <Contact p={p} primary />
-              {openSlots[p.id] && <a className="btn ghost sm" href={link('appointments', `new-${p.id}`)}>{t.appts.book}<span className="sr">{t.appts.withDoc(td(p.name))}</span></a>}
+              {features.booking && openSlots[p.id] && <a className="btn ghost sm" href={link('appointments', `new-${p.id}`)}>{t.appts.book}<span className="sr">{t.appts.withDoc(td(p.name))}</span></a>}
             </div>
           </Card>
         ))}

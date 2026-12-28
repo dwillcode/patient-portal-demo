@@ -2,12 +2,13 @@
  * A small, typed translation layer. Each language is one dictionary file with
  * the same shape as English (TypeScript enforces it), plus an optional map
  * for the demo data. To add a language: copy es.tsx, translate it, and add
- * one line to `languages` below. A provider can turn languages on or off by
- * editing that list.
+ * one line to `languages` below. The practice turns Spanish on or off in the
+ * admin app.
  */
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 import en, { type Dict, type Who } from './en'
 import es from './es'
+import { getConfig } from '../config/live'
 import { dataEs } from './data-es'
 
 export const languages = {
@@ -21,6 +22,7 @@ const KEY = 'ppd.lang'
 const isLang = (v: unknown): v is Lang => typeof v === 'string' && v in languages
 
 function initialLang(): Lang {
+  if (!getConfig().features.spanish) return 'en'
   try {
     const q = new URLSearchParams(location.search).get('lang')
     if (isLang(q)) return q

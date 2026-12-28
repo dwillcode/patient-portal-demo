@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { clinic } from '../data/patient'
+import { useConfig } from '../config/live'
+import { SiteNotices } from '../components/SiteNotices'
 import { personaById, personas, records } from '../data/households'
 import { audit } from '../security/audit'
 import { codesMatch, MAX_ATTEMPTS, newCode } from '../security/mfa'
@@ -8,7 +9,10 @@ import { useT } from '../i18n'
 import { LanguagePicker } from '../components/LanguagePicker'
 
 export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string) => void; notice?: string }) {
-  const { t, td, lang } = useT()
+  const { t, td, lang, setLang } = useT()
+  const { practice: clinic, features } = useConfig()
+  // Spanish was turned off: anyone mid-visit keeps it, a new sign-in starts in English.
+  useEffect(() => { if (!features.spanish && lang === 'es') setLang('en') }, [features.spanish, lang, setLang])
   const [personaId, setPersonaId] = useState<string>(personas[0].id)
   const user = personaById(personaId).user
   const [step, setStep] = useState<'start' | 'code'>('start')
@@ -68,6 +72,7 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
       </div>
 
       <div className="signin-panel">
+        <SiteNotices />
         <div className="signin-top"><LanguagePicker /></div>
         <div className="demo-note" role="note">
           <strong>{t.signIn.demoOnly}</strong> {t.signIn.demoNote}

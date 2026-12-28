@@ -7,6 +7,7 @@ import { useState, type FormEvent } from 'react'
 import { link, routeItem, useFocusItem } from '../nav'
 import { openSlots, providers, type Accommodations, type Appointment } from '../data/patient'
 import { usePortal } from '../store'
+import { useConfig } from '../config/live'
 import { useT, type Dict } from '../i18n'
 import { Badge, Card, Empty, PageHead } from '../components/ui'
 import { fmtDateTime, fmtDay, fmtTime } from '../lib'
@@ -48,9 +49,10 @@ function Visits() {
   const { appointments, setAppointments, log, toast, results, who, access } = usePortal()
   const { t, td } = useT()
   const x = t.appts
+  const { features, practice } = useConfig()
   const resultNames = (ids: string[]) =>
     ids.map(id => { const r = results.observations.find(o => o.id === id); return r ? testName(r) : x.aTestResult }).join(', ')
-  const [startNew] = useState(() => /^new(-|$)/.test(routeItem()))
+  const [startNew] = useState(() => features.booking && /^new(-|$)/.test(routeItem()))
   // #appointments/new-<provider> opens the form with that provider chosen.
   const [bookWith] = useState(() => { const id = routeItem().replace(/^new-?/, ''); return openSlots[id] ? id : undefined })
   const [booking, setBooking] = useState(startNew)
@@ -73,9 +75,10 @@ function Visits() {
     <>
       <PageHead
         title={x.title}
-        lead={<NameIn text={x.lead(who)} />}
-        action={!booking && <button className="btn primary" onClick={() => setBooking(true)}>{x.book}</button>}
+        lead={<NameIn text={features.booking ? x.lead(who) : x.leadNoBooking(who)} />}
+        action={features.booking && !booking && <button className="btn primary" onClick={() => setBooking(true)}>{x.book}</button>}
       />
+      {!features.booking && <p className="note no-booking">{x.bookingOff} <a href={`tel:${practice.phone.replace(/\D/g, '')}`}>{x.callToBook(practice.phone)}</a></p>}
       {booking && <BookForm provider={bookWith} onDone={() => setBooking(false)} taken={appointments.map(a => a.start)} />}
 
       <Card title={x.comingUp}>
@@ -94,7 +97,7 @@ function Visits() {
                     {a.resultIds?.length ? <span className="muted small"><Terms text={x.followUpFor(resultNames(a.resultIds))} /></span> : null}
                     {acc.length > 0 && <span className="acc"><strong>{t.accommodations.requested}</strong> <Terms text={acc.join(' · ')} /></span>}
                     {a.note && <span className="tip"><NameIn text={td(a.note)} /></span>}
-                    {access.level === 'full' && canPrepare(a.id) && <a className="btn ghost sm prep-link" href={link('appointments', `prep-${a.id}`)}>{t.prep.cta}</a>}
+                    {features.visitPrep && access.level === 'full' && canPrepare(a.id) && <a className="btn ghost sm prep-link" href={link('appointments', `prep-${a.id}`)}>{t.prep.cta}</a>}
                   </div>
                   <div className="act">
                     {confirmId === a.id ? (
