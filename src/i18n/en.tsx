@@ -15,7 +15,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const en = {
   meta: { appName: 'Patient portal demo', portal: 'Patient portal', demo: 'Demo', title: (page: string, name: string) => `${page} · ${name} · Patient portal demo`, signInTitle: 'Sign in', codeTitle: 'Enter your code' },
   lang: { label: 'Language', changed: 'Language changed to English.' },
-  routes: { home: 'Home', appointments: 'Appointments', messages: 'Messages', results: 'Test results', medications: 'Medications', billing: 'Billing', record: 'Health summary', settings: 'Settings', security: 'Security & privacy', about: 'How it was built' },
+  routes: { home: 'Home', appointments: 'Appointments', messages: 'Messages', results: 'Test results', medications: 'Medications', billing: 'Billing', record: 'Health summary', settings: 'Settings', security: 'Security & privacy', glossary: 'Glossary', about: 'How it was built' },
   shell: {
     skip: 'Skip to content', navLabel: 'Portal sections', menu: 'Menu', closeMenu: 'Close menu',
     collapse: 'Collapse sidebar', expand: 'Expand sidebar',
@@ -28,16 +28,18 @@ const en = {
     unreadTitle: (n: number) => `(${n}) `, warningTitle: 'Are you still there?',
     signedOut: 'You have signed out.', timedOut: 'You were signed out after a period of inactivity.',
   },
-  dob: (d: string) => `DOB ${d}`,
+  dob: (d: string) => `Date of birth: ${d}`,
   switcher: {
+    /** Short, so the top bar stays on one line. */
+    born: (d: string) => `Born ${d}`,
     recordOpen: 'Record open: ', change: '. Change record', title: 'Records you can open', limited: 'Limited access', open: 'Open',
     newMessages: (n: number) => plural(n, 'new message', 'new messages'),
   },
   whose: {
     aria: 'Whose record is open',
-    own: (name: ReactNode, dob: string) => <>You're viewing <strong>your own record</strong> ({name}, DOB {dob}).</>,
+    own: (name: ReactNode, dob: string) => <>You're viewing <strong>your own record</strong> ({name}, date of birth {dob}).</>,
     other: (name: ReactNode, dob: string, label: string, caregiver: boolean, grant?: { by: ReactNode; on: string }) =>
-      <>You're viewing <strong>{name}'s record</strong> (DOB {dob}, {label.toLowerCase()}) with {caregiver ? 'caregiver' : 'parent or guardian'} access{grant && <>, granted by {grant.by} on {grant.on}</>}.</>,
+      <>You're viewing <strong>{name}'s record</strong> (date of birth {dob}, {label.toLowerCase()}) with {caregiver ? 'caregiver' : 'parent or guardian'} access{grant && <>, granted by {grant.by} on {grant.on}</>}.</>,
     limited: 'Limited access.',
   },
   restricted: {
@@ -296,6 +298,11 @@ const en = {
     hipaaNote: "This is a front-end demo with synthetic data. It shows how the safeguards look and behave; it isn't itself a HIPAA-compliant system, which also needs a covered back end, a business associate agreement and administrative controls.",
     headers: 'Response headers for a production deploy', headersAria: 'Production response headers', noStore: 'no-store (on every response that carries patient data)',
     headersNote: "Shipped with the source for Netlify, Cloudflare Pages and Vercel. The live demo runs on GitHub Pages, which can't send response headers, so there only the Content Security Policy applies, as a meta tag, and it can't block other sites from framing the page.",
+  },
+  glossary: {
+    title: 'Glossary', lead: 'What the abbreviations and terms in this portal mean. On other pages, choose a term with a dotted underline to see its meaning there.',
+    groups: { results: 'Test results and measurements', care: 'Medicines, vaccines and care', billing: 'Insurance and billing', tech: 'Security and technology' },
+    note: "These are general meanings, not medical advice. For questions about your care, message your care team.",
   },
   about: {
     title: 'How it was built', lead: 'A working patient portal front end, built with AI-driven development by an engineer who spent years in patient engagement software.',

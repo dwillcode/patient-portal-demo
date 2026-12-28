@@ -1,3 +1,4 @@
+import { Terms, TermScope } from '../components/Terms'
 import { NameIn } from '../components/PersonLink'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { trendFor, rangeText, type LabResult } from '../fhir/results'
@@ -138,11 +139,11 @@ function ResultItem({ r }: { r: LabResult }) {
   return (
     <li className="result">
       <div className="result-top">
-        <div><h3 data-item={r.id} tabIndex={-1}>{name}</h3><span className="muted small"> · {fmtDate(r.date)}</span></div>
-        <div className="result-val"><strong>{num(r.value)}</strong> <span className="muted">{r.unit}</span> <FlagBadge r={r} /></div>
+        <div><h3 data-item={r.id} tabIndex={-1}><Terms text={name} /></h3><span className="muted small"> · {fmtDate(r.date)}</span></div>
+        <div className="result-val"><strong>{num(r.value)}</strong> <span className="muted"><Terms text={r.unit} /></span> <FlagBadge r={r} /></div>
       </div>
       <RangeBar r={r} />
-      <p className="muted small range-txt">{t.results.normalRange(rangeText(r))}</p>
+      <p className="muted small range-txt"><Terms text={t.results.normalRange(rangeText(r))} /></p>
       {/* Plain-language explanation, rendered as text */}
       {prefs.easyRead ? (
         <div className="explain easy">
@@ -155,8 +156,8 @@ function ResultItem({ r }: { r: LabResult }) {
       ) : (
         <div className="explain">
           <p className="explain-h">{e.status}</p>
-          <p><strong>{t.results.whatItMeasures}</strong> {e.meaning}</p>
-          <p><NameIn text={e.comparison} />{e.context ? ` ${e.context}` : ''}</p>
+          <p><strong>{t.results.whatItMeasures}</strong> <Terms text={e.meaning} /></p>
+          <p><NameIn text={e.comparison} />{e.context && <> <Terms text={e.context} /></>}</p>
           <p className="muted">{e.nextStep}</p>
           <ReadAloud text={spoken} name={name} />
         </div>
@@ -215,7 +216,7 @@ export function Results() {
           <ul className="list">
             {tracked.map(({ r, f }) => (
               <li key={r.id}>
-                <span><strong>{testName(r)}</strong> <span className="muted small">{num(r.value)} {r.unit}, {fmtDate(r.date)}</span></span>
+                <span><strong><Terms text={testName(r)} /></strong> <span className="muted small">{num(r.value)} <Terms text={r.unit} />, {fmtDate(r.date)}</span></span>
                 <Badge tone={f.kind === 'done' ? 'good' : f.kind === 'booked' ? 'info' : f.kind === 'cancelled' ? 'bad' : 'warn'}>
                   {f.kind === 'done' ? x.done : f.kind === 'booked' ? x.booked(fmtDate(f.appt.start)) : f.kind === 'cancelled' ? x.cancelled : x.notBooked}
                 </Badge>
@@ -236,7 +237,7 @@ export function Results() {
         const flagged = rep.results.filter(r => r.flag !== 'normal').length
         const isOpenPanel = open === rep.id
         return (
-          <section key={rep.id} className="card panel">
+          <TermScope key={rep.id}><section className="card panel">
             <h2 className="panel-h"><button data-item={rep.id} className="panel-head" aria-expanded={isOpenPanel} aria-controls={`panel-${rep.id}`} onClick={() => toggle(rep.id)}>
               <span>
                 <strong>{td(rep.name)}</strong><span className="muted"> · {fmtDate(rep.date)}</span><br />
@@ -247,12 +248,12 @@ export function Results() {
             {isOpenPanel && (
               <div id={`panel-${rep.id}`} className="panel-body">
                 {rep.reviewedBy && rep.conclusion
-                  ? <p className="note"><strong>{x.noteFrom(rep.reviewedBy)}</strong> {td(rep.conclusion)}</p>
+                  ? <p className="note"><strong>{x.noteFrom(rep.reviewedBy)}</strong> <Terms text={td(rep.conclusion)} /></p>
                   : <p className="note unreviewed">{x.notReviewedNote(who, <NameIn text={who.name} />)}</p>}
                 <ul className="results">{rep.results.map(r => <ResultItem key={r.id} r={r} />)}</ul>
               </div>
             )}
-          </section>
+          </section></TermScope>
         )
       })}
 

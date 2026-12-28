@@ -4,13 +4,17 @@ import { usePortal } from '../store'
 import { cx } from '../lib'
 import { clinic } from '../data/patient'
 import { useT } from '../i18n'
+import { Terms, TermScope } from './Terms'
 
-export function PageHead({ title, lead, action }: { title: string; lead?: ReactNode; action?: ReactNode }) {
+/** Plain text gets its glossary terms marked, unless `plain` is set. */
+const withTerms = (x: ReactNode, plain?: boolean) => (typeof x === 'string' && !plain ? <Terms text={x} /> : x)
+
+export function PageHead({ title, lead, action, plain }: { title: string; lead?: ReactNode; action?: ReactNode; plain?: boolean }) {
   return (
     <header className="page-head">
       <div>
         <h1 tabIndex={-1} id="page-title">{title}</h1>
-        {lead && <p className="lead">{lead}</p>}
+        {lead && <p className="lead"><TermScope>{withTerms(lead, plain)}</TermScope></p>}
       </div>
       {action}
     </header>
@@ -18,12 +22,14 @@ export function PageHead({ title, lead, action }: { title: string; lead?: ReactN
 }
 
 /** `item` marks the card as a deep-link target: its heading takes focus when a link points at it. */
-export function Card({ title, children, className, aside, item }: { title?: ReactNode; children: ReactNode; className?: string; aside?: ReactNode; item?: string }) {
+export function Card({ title, children, className, aside, item, plain }: { title?: ReactNode; children: ReactNode; className?: string; aside?: ReactNode; item?: string; plain?: boolean }) {
   return (
-    <section className={cx('card', className, item && 'is-target')}>
-      {title && <div className="card-head"><h2 data-item={item} tabIndex={item ? -1 : undefined}>{title}</h2>{aside}</div>}
-      {children}
-    </section>
+    <TermScope>
+      <section className={cx('card', className, item && 'is-target')}>
+        {title && <div className="card-head"><h2 data-item={item} tabIndex={item ? -1 : undefined}>{withTerms(title, plain)}</h2>{aside}</div>}
+        {children}
+      </section>
+    </TermScope>
   )
 }
 

@@ -1,3 +1,4 @@
+import { Terms } from '../components/Terms'
 import { Badge, Card, Masked, PageHead } from '../components/ui'
 import { NameIn, PersonLink } from '../components/PersonLink'
 import { fmtDate, money } from '../lib'
@@ -26,22 +27,22 @@ export function Billing() {
           <strong className="big">{money(due)}</strong>
           <p className="muted">{dueOn ? x.dueOn(fmtDate(dueOn.date)) : x.nothingDue}</p>
           <button className="btn primary" disabled aria-describedby="pay-off">{x.pay}</button>
-          <p id="pay-off" className="muted small">{x.payOff}</p>
+          <p id="pay-off" className="muted small"><Terms text={x.payOff} /></p>
         </Card>
         <Card title={x.insurance}>
           <dl className="facts">
-            <div><dt>{x.plan}</dt><dd>{patient.plan}</dd></div>
+            <div><dt>{x.plan}</dt><dd><Terms text={patient.plan} /></dd></div>
             <div><dt>{x.memberId}</dt><dd><Masked label={x.memberIdLabel} value={patient.memberId} /></dd></div>
           </dl>
         </Card>
       </div>
       <Card title={x.statements}>
         <table className="stack">
-          <thead><tr>{x.cols.map(c => <th key={c}>{c}</th>)}</tr></thead>
+          <thead><tr>{x.cols.map(c => <th key={c}><Terms text={c} /></th>)}</tr></thead>
           <tbody>
             {statements.map(s => (
               <tr key={s.id} className={s.id === linked ? 'is-target' : undefined}>
-                <td><strong data-item={s.id} tabIndex={-1}>{td(s.service)}</strong><br /><span className="muted">{fmtDate(s.date)}</span></td>
+                <td><strong data-item={s.id} tabIndex={-1}><Terms text={td(s.service)} /></strong><br /><span className="muted">{fmtDate(s.date)}</span></td>
                 <td>{money(s.charged)}</td>
                 <td>{money(s.insurancePaid)}</td>
                 <td>{money(s.adjustments)}</td>

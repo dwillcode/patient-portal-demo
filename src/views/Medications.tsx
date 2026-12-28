@@ -1,3 +1,4 @@
+import { Terms } from '../components/Terms'
 import { NameIn } from '../components/PersonLink'
 import type { Medication } from '../data/patient'
 import { usePortal } from '../store'
@@ -27,7 +28,7 @@ export function Medications() {
         {medications.map(m => (
           <Card key={m.id} className={m.id === linked ? 'med is-target' : 'med'}>
             <div className="med-top">
-              <div><h2 data-item={m.id} tabIndex={-1}>{td(m.name)}</h2><span className="muted">{td(m.dose)} · {x.forCondition(td(m.forCondition))}</span></div>
+              <div><h2 data-item={m.id} tabIndex={-1}><Terms text={td(m.name)} /></h2><span className="muted"><Terms text={td(m.dose)} /> · {x.forCondition(td(m.forCondition))}</span></div>
               {m.refillsLeft > 0 ? <Badge tone="good">{x.refillsLeft(m.refillsLeft)}</Badge> : <Badge tone="warn">{x.needsRenewal}</Badge>}
             </div>
             <p className="directions">{td(m.directions)}</p>

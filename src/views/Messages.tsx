@@ -1,3 +1,4 @@
+import { Terms } from '../components/Terms'
 import { NameIn } from '../components/PersonLink'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { providers } from '../data/patient'
@@ -185,7 +186,7 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
       </label>
       <div className="attach">
         <label className="btn ghost sm file-btn">{x.attach}<input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={pick} /></label>
-        <span className="muted small">{file ? x.fileInfo(file.name, Math.ceil(file.size / 1024)) : x.fileHint}</span>
+        <span className="muted small">{file ? x.fileInfo(file.name, Math.ceil(file.size / 1024)) : <Terms text={x.fileHint} />}</span>
         {fileErr && <p className="error" role="alert">{fileErr}</p>}
       </div>
       <div className="row"><button className="btn primary">{x.send}</button></div>

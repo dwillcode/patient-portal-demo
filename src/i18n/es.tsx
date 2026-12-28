@@ -18,7 +18,7 @@ const doctorOf = (w: Who) => (w.self ? 'su médico' : `el médico de ${w.name}`)
 const es: Dict = {
   meta: { appName: 'Demostración de portal del paciente', portal: 'Portal del paciente', demo: 'Demo', title: (page, name) => `${page} · ${name} · Demostración de portal del paciente`, signInTitle: 'Iniciar sesión', codeTitle: 'Escriba su código' },
   lang: { label: 'Idioma', changed: 'El idioma cambió a español.' },
-  routes: { home: 'Inicio', appointments: 'Citas', messages: 'Mensajes', results: 'Resultados de pruebas', medications: 'Medicamentos', billing: 'Facturación', record: 'Resumen de salud', settings: 'Configuración', security: 'Seguridad y privacidad', about: 'Cómo se construyó' },
+  routes: { home: 'Inicio', appointments: 'Citas', messages: 'Mensajes', results: 'Resultados de pruebas', medications: 'Medicamentos', billing: 'Facturación', record: 'Resumen de salud', settings: 'Configuración', security: 'Seguridad y privacidad', glossary: 'Glosario', about: 'Cómo se construyó' },
   shell: {
     skip: 'Saltar al contenido', navLabel: 'Secciones del portal', menu: 'Menú', closeMenu: 'Cerrar menú',
     collapse: 'Contraer barra lateral', expand: 'Expandir barra lateral',
@@ -33,6 +33,7 @@ const es: Dict = {
   },
   dob: d => `Fecha de nacimiento: ${d}`,
   switcher: {
+    born: d => `Fecha de nacimiento: ${d}`,
     recordOpen: 'Expediente abierto: ', change: '. Cambiar de expediente', title: 'Expedientes que puede abrir', limited: 'Acceso limitado', open: 'Abierto',
     newMessages: n => plural(n, 'mensaje nuevo', 'mensajes nuevos'),
   },
@@ -298,6 +299,11 @@ const es: Dict = {
     hipaaNote: 'Esta es una demostración del lado del cliente con datos ficticios. Muestra cómo se ven y funcionan las medidas de seguridad; no es en sí un sistema que cumpla con HIPAA, que además necesita un servidor protegido, un acuerdo de socio comercial y controles administrativos.',
     headers: 'Encabezados de respuesta para producción', headersAria: 'Encabezados de respuesta para producción', noStore: 'no-store (en cada respuesta que lleve datos de pacientes)',
     headersNote: 'Se incluyen con el código para Netlify, Cloudflare Pages y Vercel. La demostración en vivo usa GitHub Pages, que no puede enviar encabezados de respuesta, así que allí solo se aplica la política de seguridad de contenido, como etiqueta meta, y no puede impedir que otros sitios muestren la página dentro de un marco.',
+  },
+  glossary: {
+    title: 'Glosario', lead: 'Qué significan las abreviaturas y los términos de este portal. En otras páginas, elija un término con subrayado de puntos para ver ahí su significado.',
+    groups: { results: 'Resultados y medidas', care: 'Medicamentos, vacunas y atención', billing: 'Seguro y facturación', tech: 'Seguridad y tecnología' },
+    note: 'Son significados generales, no consejos médicos. Si tiene preguntas sobre su atención, escriba a su equipo de atención.',
   },
   about: {
     title: 'Cómo se construyó', lead: 'El lado del cliente de un portal del paciente que funciona, construido con desarrollo guiado por IA por un ingeniero con años de experiencia en software de atención al paciente.',

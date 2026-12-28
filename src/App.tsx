@@ -18,6 +18,7 @@ import { Billing } from './views/Billing'
 import { Record } from './views/Record'
 import { Settings } from './views/Settings'
 import { Security } from './views/Security'
+import { Glossary } from './views/Glossary'
 import { About } from './views/About'
 import { cx, fmtDate } from './lib'
 import { Avatar } from './components/Avatar'
@@ -36,6 +37,7 @@ export const routes = [
   { id: 'record', label: 'Health summary', icon: 'M6 3h9l4 4v14H6zM9 12h6M9 16h6M12 9v6', View: Record },
   { id: 'settings', label: 'Settings', icon: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L4.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4z', View: Settings },
   { id: 'security', label: 'Security & privacy', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', View: Security },
+  { id: 'glossary', label: 'Glossary', icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6', View: Glossary },
   { id: 'about', label: 'How it was built', icon: 'M12 8v5M12 16v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', View: About },
 ] as const
 
@@ -86,7 +88,7 @@ function RecordSwitcher() {
     <div className="switcher" ref={wrap} onKeyDown={keys}>
       <button ref={toggle} className="sw-toggle" aria-expanded={open} aria-controls="record-list" onClick={() => setOpen(o => !o)}>
         <Avatar recordId={recordId} size={40} decorative />
-        <span className="sw-cur"><span className="sr">{t.switcher.recordOpen}</span><strong>{cur.name}</strong><span className="small">{t.dob(fmtDate(cur.dob))}</span></span>
+        <span className="sw-cur"><span className="sr">{t.switcher.recordOpen}</span><strong>{cur.name}</strong><span className="small">{t.switcher.born(fmtDate(cur.dob))}</span></span>
         <span className="sr">{t.switcher.change}</span>
         <svg viewBox="0 0 24 24" className="icon sm" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
@@ -254,7 +256,10 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
       <div className="main-col" inert={idle.warning || undefined}>
         <header className="topbar">
           <span className="demo-pill">{t.meta.demo}</span>
-          <span className="who-top">{t.shell.signedInAs} <strong><PersonLink recordId={persona.access[0].recordId} /></strong></span>
+          <span className="who-top">
+            <Avatar recordId={persona.access[0].recordId} size={32} decorative />
+            <span>{t.shell.signedInAs} <strong><PersonLink recordId={persona.access[0].recordId} /></strong></span>
+          </span>
           <RecordSwitcher />
           <LanguagePicker onChange={() => { log('LANGUAGE_CHANGED', 'settings'); toast(tr().lang.changed) }} />
           <span className="timer" title={t.shell.sessionEnds}>

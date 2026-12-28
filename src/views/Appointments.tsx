@@ -1,3 +1,4 @@
+import { Terms } from '../components/Terms'
 import { NameIn } from '../components/PersonLink'
 import { useState, type FormEvent } from 'react'
 import { routeItem, useFocusItem } from '../nav'
@@ -71,12 +72,12 @@ export function Appointments() {
                 <li key={a.id} className="appt">
                   <div className="when"><strong>{fmtDay(a.start)}</strong><span>{fmtTime(a.start)} · {x.minutes(a.minutes)}</span></div>
                   <div className="what">
-                    <strong data-item={a.id} tabIndex={-1}>{td(a.type)}</strong>
+                    <strong data-item={a.id} tabIndex={-1}><Terms text={td(a.type)} /></strong>
                     <span>{doc(a.providerId)} · <Badge tone={a.mode === 'Video visit' ? 'info' : 'neutral'}>{x.mode[a.mode]}</Badge></span>
                     <span className="muted">{td(a.location)}</span>
-                    {a.resultIds?.length ? <span className="muted small">{x.followUpFor(resultNames(a.resultIds))}</span> : null}
-                    {acc.length > 0 && <span className="acc"><strong>{t.accommodations.requested}</strong> {acc.join(' · ')}</span>}
-                    {a.note && <span className="tip">{td(a.note)}</span>}
+                    {a.resultIds?.length ? <span className="muted small"><Terms text={x.followUpFor(resultNames(a.resultIds))} /></span> : null}
+                    {acc.length > 0 && <span className="acc"><strong>{t.accommodations.requested}</strong> <Terms text={acc.join(' · ')} /></span>}
+                    {a.note && <span className="tip"><Terms text={td(a.note)} /></span>}
                   </div>
                   <div className="act">
                     {confirmId === a.id ? (
@@ -100,7 +101,7 @@ export function Appointments() {
         <ul className="list">
           {past.map(a => (
             <li key={a.id}>
-              <span><strong data-item={a.id} tabIndex={-1}>{td(a.type)}</strong>{x.withDoc(doc(a.providerId))}<br /><span className="muted">{fmtDateTime(a.start)}</span></span>
+              <span><strong data-item={a.id} tabIndex={-1}><Terms text={td(a.type)} /></strong>{x.withDoc(doc(a.providerId))}<br /><span className="muted">{fmtDateTime(a.start)}</span></span>
               <Badge tone={a.status === 'Cancelled' ? 'bad' : 'neutral'}>{x.status[a.status]}</Badge>
             </li>
           ))}
