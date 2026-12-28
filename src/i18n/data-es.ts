@@ -25,6 +25,7 @@ export const dataEs: Record<string, string> = {
   "Evelyn has new results that Dr. Okafor hasn't reviewed yet": 'Evelyn tiene resultados nuevos que la Dra. Okafor aún no ha revisado',
   'Her blood count and thyroid results came back on December 14.': 'Sus resultados de hemograma y tiroides llegaron el 14 de diciembre.',
   'Each one has a plain-language note, and you can book a follow-up from there.': 'Cada uno tiene una nota en lenguaje sencillo, y desde ahí puede hacer una cita de seguimiento.',
+  'Each one has a plain-language note.': 'Cada uno tiene una nota en lenguaje sencillo.',
   'Nothing is due on your own record': 'No hay nada pendiente en su propio expediente',
   "Sofia's school asthma plan is due January 6.": 'El plan escolar para el asma de Sofia vence el 6 de enero.',
   "Sofia's school asthma plan is due January 6": 'El plan escolar para el asma de Sofia vence el 6 de enero',

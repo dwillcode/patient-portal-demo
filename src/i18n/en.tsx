@@ -42,6 +42,12 @@ const en = {
       <>You're viewing <strong>{name}'s record</strong> (date of birth {dob}, {label.toLowerCase()}) with {caregiver ? 'caregiver' : 'parent or guardian'} access{grant && <>, granted by {grant.by} on {grant.on}</>}.</>,
     limited: 'Limited access.',
   },
+  /** Messages about what the practice has set, from the admin app. */
+  site: {
+    notice: 'Notice from the practice', preview: 'Preview', previewBody: "These settings aren't live. Patients don't see them.",
+    previewBad: "The draft is missing or has problems, so this shows the live settings.",
+    off: (phone: string) => `That page isn't available right now. For help, call ${phone}.`,
+  },
   restricted: {
     title: (name: string) => `This part of ${name}'s record is private`,
     body: (name: string) => `${name} can see it with their own account. For anything urgent, call the clinic.`,
@@ -74,7 +80,7 @@ const en = {
   },
   /** What a tile or row does when tapped. Shown on screen and read first by screen readers. */
   cta: {
-    viewVisit: 'View visit', bookVisit: 'Book a visit',
+    viewVisit: 'View visit', bookVisit: 'Book a visit', viewVisits: 'View visits',
     readMessage: 'Read message', viewMessages: 'View messages', sendMessage: 'Send a message',
     viewResult: 'View result', viewResults: 'View results',
     viewBill: 'View bill', viewBilling: 'View billing',
@@ -144,6 +150,8 @@ const en = {
   appts: {
     title: 'Appointments',
     lead: (w: Who) => `Book, review or cancel ${possLower(w)} visits. Cancel at least 24 hours ahead to avoid a fee.`,
+    leadNoBooking: (w: Who) => `Review or cancel ${possLower(w)} visits. Cancel at least 24 hours ahead to avoid a fee.`,
+    bookingOff: "Online booking isn't available right now.", callToBook: (phone: string) => `Call ${phone} to book`,
     book: 'Book a visit', comingUp: 'Coming up', minutes: (n: number) => `${n} min`,
     followUpFor: (names: string) => `Follow-up for ${names}`, aTestResult: 'a test result',
     confirmAria: 'Confirm cancellation', cancelQ: 'Cancel this visit?', yesCancel: 'Yes, cancel', keep: 'Keep it', cancel: 'Cancel',
@@ -229,7 +237,7 @@ const en = {
     refillSent: (med: string) => `Refill sent to your pharmacy for ${med}.`, renewAsked: (who: string, med: string) => `Asked ${who} to renew ${med}.`,
   },
   billing: {
-    title: 'Billing', lead: (w: Who) => `${poss(w)} statements from Oakridge Family Medicine, after insurance has paid its share.`,
+    title: 'Billing', lead: (w: Who, practice: string) => `${poss(w)} statements from ${practice}, after insurance has paid its share.`,
     parent: (name: ReactNode, user: ReactNode) => <>Bills for {name} go to {user} as the parent or guardian.</>,
     caregiver: (full: ReactNode, name: ReactNode) => <>Bills go to {full}. Your caregiver access lets you view them and ask the billing office questions on {name}'s behalf.</>,
     owes: (name: string) => `${name} owes`, youOwe: 'You owe',
@@ -311,7 +319,7 @@ const en = {
   },
   contact: {
     title: 'Contact the clinic', call: 'Call', text: 'Text', relay: 'Relay service', relayHow: 'dial 711', secure: 'Send a secure message',
-    emergency: 'In an emergency, call or text 911.', hours: 'Phones are answered weekdays 8 AM to 6 PM. Text and secure messages are answered within 1 business day.',
+    emergency: 'In an emergency, call or text 911.', hours: (when: string) => `Phones are answered ${when}. Text and secure messages are answered within 1 business day.`,
   },
   accommodations: {
     title: 'Accommodations (optional)', hint: "Tell us what you need and we'll arrange it before the visit.",
@@ -413,6 +421,7 @@ const en = {
     a11yNot: "Not yet done: testing with screen readers, in real browsers at 400% zoom, or with people with disabilities, and no independent audit. So it doesn't claim full conformance.",
     real: "What's real and what's simulated", realCols: ['Feature', 'Status', 'Demo difference'],
     realRows: [
+      ['Portal settings and admin app', 'Working screens, demo roles', 'Settings stay in this browser. A real one needs a server that checks staff roles'],
       ['Get ready for your visit', 'Simulated AI, real safety checks', 'The replies are written ahead of time. Reading the record, checking sources, catching urgent words and sending are working code'],
       ['Second factor, lockout, constant-time check', 'Real logic', 'The code arrives on screen instead of by text'],
       ['Inactivity timeout and warning', 'Real', 'Shortened so you can watch it happen'],

@@ -35,6 +35,8 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 19. **Maps (Jordan, Appointments).** The in-person visit's map should read as one image that names the clinic and its streets. Each map link should read like "Apple Maps: directions to Oakridge Family Medicine, suite 210 (opens in a new tab)". The video visit should have no map.
 20. **Get ready for a visit (Jordan, Appointments).** On the page, the accuracy and emergency notices should be read before the "Make my list" button. While the list is made, each step should be announced once, then focus should land on "Your list for the visit". Each Edit and Remove button should name its line.
 21. **Urgent words.** In "What's on your mind", type "chest pain" and press Add. The 911 message should be announced at once, without moving focus. "Change what I wrote" should return focus to the box with the text still there.
+22. **Admin app (`/admin/`, Dana).** On Practice details, clear the main phone. Moving back to the field should read its error. The bar at the bottom should announce the number of changes and problems, without repeating on every key.
+23. **Publishing (Robin).** On Review and publish, each change should read as its name, then before and after. After Publish, "Published" should be announced.
 
 ## Known limits to confirm
 

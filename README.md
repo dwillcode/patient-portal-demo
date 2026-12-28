@@ -25,6 +25,8 @@ npm run build    # static build in dist/, deployable to any static host
 | `src/data/patient.ts`, `src/data/fhir-bundle.ts` | All synthetic data. Lab results are FHIR R4 Observation and DiagnosticReport resources in a searchset Bundle |
 | `src/fhir/` | FHIR parser, plain-language explanations, follow-up tracking, and their tests |
 | `src/assistant/` | The simulated AI for visit preparation, and the fixed safety rules every AI line and typed word goes through |
+| `src/config/` | The settings a practice can change, the rules they must pass, and read-only access for the portal |
+| `src/admin/`, `admin/index.html` | The admin app, a second page in the same build. The only code that writes settings |
 | `src/views/` | One file per screen |
 | `public/_headers` | Production security headers (CSP, HSTS and more) for Netlify or Cloudflare Pages |
 | `.github/workflows/pages.yml` | Runs the tests on every push to `main` and deploys the build to GitHub Pages, with the Content Security Policy in a meta tag since Pages can't send headers |
@@ -50,6 +52,16 @@ Each record has a profile photo, the kind a clinic takes at the new-patient visi
 ## Family view
 
 When a caregiver or parent opens their own Home page, a toggle chooses between "Just me" and "Everyone in my care". The family view shows a card for each record the account can open, with the next visit, unread messages, new results and open follow-ups, renewals due, balance and care reminders, and a button to open that record. Each card shows only what the account's access allows: Lucas's card says his messages, results and medications are private. Showing the family view writes one entry per record to the access log (`Patient/lucas/snapshot`), and the toggle is remembered for the session.
+
+## Portal settings (admin app)
+
+Practice staff have their own app at [`/admin/`](https://dwillcode.github.io/patient-portal-demo/admin/), separate from the patient portal. They can change the practice name, phone numbers, phone hours and color set; turn billing, online booking, visit preparation and Spanish on or off; and show a notice such as a holiday closure. An editor drafts and previews changes, an approver publishes them, and History keeps every version with who, when and why. An approver can publish their own changes, and History marks that nobody else checked them.
+
+The 911 and AI notices, two-step sign-in, automatic sign-out, activity log, secure messages and main phone number can't be turned off. Damaged or unknown settings are ignored and the portal uses its defaults.
+
+**In the demo**, settings are saved in the browser, so changes show only in the browser they were made in, and the staff roles show how approval works without enforcing it: anyone can open the page. A real deployment needs a server that stores the settings, checks the role on every change and keeps a history nobody can edit.
+
+To try it, open the admin app and the portal in two tabs, publish a change, and watch the portal update. "Reset the demo" on the History page puts everything back.
 
 ## Languages
 

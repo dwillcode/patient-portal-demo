@@ -26,6 +26,7 @@ const cspMeta = (): Plugin => ({
 export default defineConfig({
   base: './',
   plugins: [react(), cspMeta()],
-  build: { sourcemap: false, target: 'es2022' },
+  // Two pages: the patient portal and the admin app. bundles.test.ts checks neither carries the other's code.
+  build: { sourcemap: false, target: 'es2022', rollupOptions: { input: { portal: 'index.html', admin: 'admin/index.html' } } },
   test: { environment: 'node' },
 } as any)

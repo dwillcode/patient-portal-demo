@@ -1,4 +1,5 @@
 import { usePortal } from '../store'
+import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { Card, PageHead } from '../components/ui'
 import { LanguagePicker } from '../components/LanguagePicker'
@@ -7,7 +8,8 @@ import { defaultPrefs, TEXT_SCALES, TIMEOUTS, type Prefs } from '../prefs'
 /** Language, display and session settings. Each change applies at once and is saved for this account. */
 export function Settings() {
   const { prefs, setPref, resetPrefs, toast, log } = usePortal()
-  const { t } = useT()
+  const { t, lang } = useT()
+  const { features } = useConfig()
   const x = t.settings
   const toggle = (k: 'contrast' | 'reduceMotion' | 'bigTargets' | 'easyRead', label: string, hint: string) => (
     <div className="setting">
@@ -22,10 +24,10 @@ export function Settings() {
     <>
       <PageHead title={x.title} lead={x.lead} />
       <div className="grid2">
-        <Card title={x.language}>
+        {(features.spanish || lang !== 'en') && <Card title={x.language}>
           <LanguagePicker className="wide" onChange={() => { log('LANGUAGE_CHANGED', 'settings') }} />
           <p className="muted small">{x.languageHint}</p>
-        </Card>
+        </Card>}
         <Card title={x.session}>
           <label>{x.timeout}
             <select name="timeout" value={prefs.timeoutMin} aria-describedby="timeout-hint" onChange={e => setPref('timeoutMin', Number(e.target.value) as Prefs['timeoutMin'])}>

@@ -2,7 +2,6 @@
  * SYNTHETIC DATA ONLY. Every person, clinic, plan and number here is made up
  * for the demo. No real protected health information is used anywhere.
  */
-export const clinic = { name: 'Oakridge Family Medicine', phone: '(555) 010-4400', text: '(555) 010-4401' }
 
 export interface PatientInfo {
   id: string; name: string; preferred: string; dob: string; mrn: string; phone: string; email: string

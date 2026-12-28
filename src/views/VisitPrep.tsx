@@ -5,9 +5,10 @@ import { examples, mistake, simulatedAssistant as assistant } from '../assistant
 import { NameIn } from '../components/PersonLink'
 import { ProviderPhoto, providerById } from '../components/Provider'
 import { Badge, Card, PageHead } from '../components/ui'
-import { clinic, type Appointment } from '../data/patient'
+import { type Appointment } from '../data/patient'
 import { testName } from '../fhir/explain'
 import type { LabResult } from '../fhir/results'
+import { useConfig } from '../config/live'
 import { useT, type Lang } from '../i18n'
 import { fmtDate, fmtDay, fmtTime, nowStamp, num } from '../lib'
 import { link } from '../nav'
@@ -60,6 +61,7 @@ function Notices() {
 /** Sends questions about a result or a medicine to the practice. */
 function AskPractice({ about, providerId, children }: { about: 'result' | 'medicine'; providerId: string; children?: ReactNode }) {
   const { who } = usePortal()
+  const { practice: clinic } = useConfig()
   const { t, td } = useT()
   const x = t.prep
   const doc = td(providerById(providerId)?.name)
@@ -77,6 +79,7 @@ function AskPractice({ about, providerId, children }: { about: 'result' | 'medic
 
 function UrgentNotice({ kind, onChange }: { kind: NonNullable<Urgent>; onChange?: () => void }) {
   const { t } = useT()
+  const { practice: clinic } = useConfig()
   const x = t.prep, crisis = kind === 'crisis'
   return (
     <div className="prep-note bad urgent" role="alert" data-notice={kind}>

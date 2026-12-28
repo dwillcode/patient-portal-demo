@@ -28,7 +28,8 @@ export interface RecordData {
   highlight: { title: string; points: HeroPoint[]; href: string; cta: string }
 }
 
-export interface HeroPoint { text: string; about?: string }
+/** `noBooking` replaces the text while online booking is off; empty drops the point. */
+export interface HeroPoint { text: string; about?: string; noBooking?: string }
 
 export interface Access {
   recordId: string
@@ -132,7 +133,7 @@ const evelyn: RecordData = {
     },
     ...evObs,
   ]),
-  highlight: { title: 'Evelyn has new results that Dr. Okafor hasn\'t reviewed yet', points: [{ text: 'Her blood count and thyroid results came back on December 14.', about: 'evelyn' }, { text: 'Each one has a plain-language note, and you can book a follow-up from there.' }], href: '#results/ev-dr-cbc-tsh', cta: 'See results' },
+  highlight: { title: 'Evelyn has new results that Dr. Okafor hasn\'t reviewed yet', points: [{ text: 'Her blood count and thyroid results came back on December 14.', about: 'evelyn' }, { text: 'Each one has a plain-language note, and you can book a follow-up from there.', noBooking: 'Each one has a plain-language note.' }], href: '#results/ev-dr-cbc-tsh', cta: 'See results' },
 }
 
 // ---------- Alicia Moreno (parent) and her children ----------
@@ -201,7 +202,7 @@ const mateo: RecordData = {
   summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-12' }, { name: 'DTaP, dose 5', date: '2024-09-16' }, { name: 'MMR, dose 2', date: '2024-09-16' }], vitals: [{ label: 'Height', value: '45', unit: 'in', date: '2026-11-20' }, { label: 'Weight', value: '44', unit: 'lb', date: '2026-11-20' }], careGaps: [{ label: 'Well-child visit', due: 'Due by March 2027' }] },
   statements: [{ id: 'mms1', date: '2026-11-20', service: 'Sick visit, ear check', charged: 145, insurancePaid: 115, adjustments: 0, youOwe: 30, status: 'Due' }],
   bundle: bundleOf([]),
-  highlight: { title: "Mateo's flu shot is up to date", points: [{ text: 'His next well-child visit is due by March.', about: 'mateo' }, { text: 'You can book it now.' }], href: '#appointments/new', cta: 'Book a visit' },
+  highlight: { title: "Mateo's flu shot is up to date", points: [{ text: 'His next well-child visit is due by March.', about: 'mateo' }, { text: 'You can book it now.', noBooking: '' }], href: '#appointments/new', cta: 'Book a visit' },
 }
 
 const lucas: RecordData = {

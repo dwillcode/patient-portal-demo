@@ -3,6 +3,7 @@ import { ProviderName, ProviderPhoto, providerById } from '../components/Provide
 import { followUpFor, isOpen } from '../fhir/followup'
 import { trendFor } from '../fhir/results'
 import { usePortal } from '../store'
+import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { Badge, Card, ClinicContact } from '../components/ui'
 import { fmtDate, fmtDay, fmtTime, money } from '../lib'
@@ -24,7 +25,14 @@ export function Home() {
   const newest = results.reports[0]
   const openFollowUps = results.reports.flatMap(r => r.results).filter(r => isOpen(followUpFor(r.id, r.flag, appointments))).length
   const trend = trendFor(results.observations, A1C_LOINC)
-  const hl = data.highlight
+  const { features } = useConfig()
+  const base = data.highlight
+  // With online booking off, the hero can't offer it.
+  const hl = features.booking ? base : {
+    ...base,
+    points: base.points.map(p => (p.noBooking === undefined ? p : { ...p, text: p.noBooking })).filter(p => p.text),
+    ...(base.href.startsWith('#appointments/new') ? { href: '#appointments', cta: 'See appointments' } : {}),
+  }
   const newCount = newest ? results.reports.filter(r => r.date === newest.date).length : 0
   const [mode, setMode] = useFamilyMode()
   const family = self && persona.access.length > 1
@@ -78,10 +86,10 @@ export function Home() {
       {family && <FamilyToggle mode={mode} onChange={setMode} />}
       {family && mode === 'all' ? <FamilySnapshot /> : <>
       <div className="grid4">
-        <Tile {...pic} href={next ? link('appointments', next.id) : link('appointments', 'new')} label={h.nextVisit}
+        <Tile {...pic} href={next ? link('appointments', next.id) : link('appointments', features.booking ? 'new' : undefined)} label={h.nextVisit}
           main={next ? fmtDay(next.start) : h.nothingBooked}
           detail={next ? <>{fmtTime(next.start)} · {td(next.type)}<span className="prov"><ProviderPhoto id={next.providerId} size={28} />{td(providerById(next.providerId)!.name)}</span></> : undefined}
-          cta={next ? c.viewVisit : c.bookVisit} />
+          cta={next ? c.viewVisit : features.booking ? c.bookVisit : c.viewVisits} />
         {canSee('messages') && (
           <Tile {...pic} label={h.messages}
             href={unread.length === 1 ? link('messages', unread[0].id) : unread.length ? link('messages') : link('messages', 'new')}
@@ -96,11 +104,11 @@ export function Home() {
             detail={newest ? h.released(fmtDate(newest.date), openFollowUps) : h.showHere}
             cta={newest && newCount === 1 ? c.viewResult : c.viewResults} />
         )}
-        <Tile {...pic} label={h.balance}
+        {canSee('billing') && <Tile {...pic} label={h.balance}
           href={dueBills.length === 1 ? link('billing', dueBills[0].id) : link('billing')}
           main={money(due)}
           detail={due ? h.visitOn(who, fmtDate(dueBills[0].date)) : h.nothingDue}
-          cta={dueBills.length === 1 ? c.viewBill : c.viewBilling} />
+          cta={dueBills.length === 1 ? c.viewBill : c.viewBilling} />}
       </div>
 
       <div className="grid2">
@@ -112,7 +120,7 @@ export function Home() {
               ))}
             </ul>
           ) : <p className="muted">{h.nothingDueNow}</p>}
-          {data.summary.careGaps.length > 0 && canSee('appointments') && <p><a className="btn ghost sm" href={link('appointments', 'new')}>{h.bookForGaps}</a></p>}
+          {data.summary.careGaps.length > 0 && features.booking && <p><a className="btn ghost sm" href={link('appointments', 'new')}>{h.bookForGaps}</a></p>}
         </Card>
         {next?.note ? (
           <Card title={h.beforeNext}>

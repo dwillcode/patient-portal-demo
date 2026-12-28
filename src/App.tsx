@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { clinic } from './data/patient'
-import { personaById, records, type Persona } from './data/households'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { getConfig, useConfig } from './config/live'
+import { SiteNotices } from './components/SiteNotices'
+import { canOpen, personaById, records, type Persona } from './data/households'
 import { audit } from './security/audit'
 import { useIdleTimeout } from './security/idle'
 import { closeVault, openVault } from './security/vault'
@@ -25,7 +26,7 @@ import { cx, fmtDate } from './lib'
 import { Avatar } from './components/Avatar'
 import { NameIn, PersonLink } from './components/PersonLink'
 import { ClinicContact } from './components/ui'
-import { parseHash } from './nav'
+import { link, parseHash, type Loc } from './nav'
 
 /** `label` is the English name, kept for tests and as a fallback; the UI reads the active language. */
 export const routes = [
@@ -46,6 +47,13 @@ export const routes = [
 export type RouteId = (typeof routes)[number]['id']
 const isRoute = (h: string): h is RouteId => routes.some(r => r.id === h)
 const readHash = (): RouteId => { const h = parseHash().route; return isRoute(h) ? h : 'home' }
+
+/** Which feature an address needs, if the practice has it turned off. */
+const turnedOff = (l: Loc): 'billing' | 'prep' | null => {
+  const { features } = getConfig()
+  if (l.route === 'billing' && !features.billing) return 'billing'
+  return l.route === 'appointments' && l.item.startsWith('prep-') && !features.visitPrep ? 'prep' : null
+}
 
 export function go(id: RouteId) { location.hash = id }
 
@@ -170,10 +178,13 @@ function useNavCollapsed() {
 }
 
 function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void }) {
-  const { log, toasts, toast, timeoutMin, unreadBy, recordId, persona, canSee, switchRecord } = usePortal()
+  const { log, toasts, toast, timeoutMin, unreadBy, recordId, persona, access, canSee, switchRecord } = usePortal()
+  const { practice } = useConfig()
   const { t, lang } = useT()
-  const [route, setRoute] = useState<RouteId>(readHash)
-  const [loc, setLoc] = useState(parseHash)
+  const [route, setRoute] = useState<RouteId>(() => (turnedOff(parseHash()) ? 'home' : readHash()))
+  const [loc, setLoc] = useState(() => { const l = parseHash(); return turnedOff(l) ? { ...l, route: 'home', item: '' } : l })
+  const now = useRef({ loc, recordId })
+  now.current = { loc, recordId }
   const [menuOpen, setMenuOpen] = useState(false)
   const [collapsed, toggleCollapsed] = useNavCollapsed()
   const modalRef = useRef<HTMLDivElement>(null)
@@ -181,10 +192,23 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
   const totalUnread = Object.values(unreadBy).reduce((a, b) => a + b, 0)
 
   useEffect(() => {
-    const on = () => { setRoute(readHash()); setLoc(parseHash()) }
+    // A link to a feature the practice turned off opens Home and says so. Someone already
+    // on that page when it was turned off keeps it until they leave, so no work is lost.
+    const on = () => {
+      let next = parseHash()
+      const off = turnedOff(next), was = now.current
+      const staying = off && off === turnedOff(was.loc) && (!next.forRec || next.forRec === was.recordId)
+      if (off && !staying) {
+        next = { route: 'home', item: '', forRec: next.forRec }
+        try { history.replaceState(null, '', location.pathname + location.search + link('home', '', next.forRec)) } catch { /* ignore */ }
+        toast(tr().site.off(getConfig().practice.phone))
+      }
+      setRoute(isRoute(next.route) ? next.route : 'home'); setLoc(next)
+    }
+    if (turnedOff(parseHash())) on()
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
-  }, [])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // A link with ?for= opens another record first; switchRecord ignores any record this account can't open.
   const pending = !!loc.forRec && loc.forRec !== recordId && persona.access.some(a => a.recordId === loc.forRec)
@@ -237,7 +261,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
         <div className="side-top">
           <div className="brand">
             <svg viewBox="0 0 24 24" className="brand-mark" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" /></svg>
-            <div className="brand-text"><strong>{clinic.name}</strong><span>{t.meta.portal}</span></div>
+            <div className="brand-text"><strong>{practice.name}</strong><span>{t.meta.portal}</span></div>
           </div>
           <button className="btn sm menu-btn" aria-expanded={menuOpen} aria-controls="portal-nav" onClick={() => setMenuOpen(o => !o)}>{menuOpen ? t.shell.closeMenu : t.shell.menu}</button>
           <button className="nav-toggle" aria-expanded={!collapsed} aria-controls="portal-nav" aria-label={collapsed ? t.shell.expand : t.shell.collapse} title={collapsed ? t.shell.expand : t.shell.collapse} onClick={toggleCollapsed}>
@@ -271,8 +295,9 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
           </span>
           <button className="btn ghost sm" onClick={() => onSignOut('user')}>{t.shell.signOut}</button>
         </header>
+        <SiteNotices linked />
         <WhoseRecord />
-        <main id="main" className="content" key={recordId}>{pending ? null : canSee(route) ? <View key={loc.item} /> : <Restricted label={label} />}</main>
+        <main id="main" className="content" key={recordId}>{pending ? null : canOpen(access, route) ? <View key={loc.item} /> : <Restricted label={label} />}</main>
       </div>
 
       {idle.warning && (
@@ -317,6 +342,10 @@ function Root() {
     setNotice(reason)
     try { history.replaceState(null, '', location.pathname + location.search) } catch { location.hash = '' }
   }, [])
+
+  // The practice's colour set. High contrast still wins over it.
+  const { practice: { palette } } = useConfig()
+  useLayoutEffect(() => { document.documentElement.dataset.palette = palette }, [palette])
 
   const t = useT().t
   return persona
