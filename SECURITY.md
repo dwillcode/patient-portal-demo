@@ -15,6 +15,7 @@ This demo shows how a patient portal's front end carries its share of the HIPAA 
 ## Other controls
 
 - **Settings on the device.** Display and session settings (text size, contrast, motion, target size, easy-read notes, timeout) are saved in localStorage under the demo user's id. They hold no health information. The language choice is kept in sessionStorage.
+- **Portal settings.** The admin app saves practice settings in localStorage. They hold no patient information, and the portal checks them before use. The admin roles in the demo are not a security control; see `docs/THREAT-MODEL.md`.
 - **Family view.** The snapshot on a caregiver's or parent's Home page is built only from the sections their access allows for each record, and showing it logs one `FAMILY_VIEW` entry per record, so a teen's record shows that items are private without revealing them.
 - **Telling patients apart.** The record switcher and the whose-record banner show each person's photo, full name and date of birth, because two dependents can share a name and picking the wrong one is a patient-safety risk. Name plus date of birth are the two identifiers clinics use to confirm a patient. Date of birth is shown there in full only to the signed-in account holder, and only for records they are allowed to open; opening a record is logged. Everywhere else (the health summary) it stays masked until revealed, and the reveal is logged.
 - **Minimum necessary display.** Date of birth, record number, phone, address and member ID are masked. Showing one is logged and it re-hides after 10 seconds.

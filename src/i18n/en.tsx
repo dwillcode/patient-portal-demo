@@ -421,6 +421,7 @@ const en = {
     a11yNot: "Not yet done: testing with screen readers, in real browsers at 400% zoom, or with people with disabilities, and no independent audit. So it doesn't claim full conformance.",
     real: "What's real and what's simulated", realCols: ['Feature', 'Status', 'Demo difference'],
     realRows: [
+      ['Portal settings and admin app', 'Working screens, demo roles', 'Settings stay in this browser. A real one needs a server that checks staff roles'],
       ['Get ready for your visit', 'Simulated AI, real safety checks', 'The replies are written ahead of time. Reading the record, checking sources, catching urgent words and sending are working code'],
       ['Second factor, lockout, constant-time check', 'Real logic', 'The code arrives on screen instead of by text'],
       ['Inactivity timeout and warning', 'Real', 'Shortened so you can watch it happen'],

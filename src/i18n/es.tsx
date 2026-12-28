@@ -420,6 +420,7 @@ const es: Dict = {
     a11yNot: 'Pendiente: pruebas con lectores de pantalla, en navegadores reales con 400 % de zoom o con personas con discapacidad, y una auditoría independiente. Por eso no afirma conformidad total.',
     real: 'Qué es real y qué es simulado', realCols: ['Función', 'Estado', 'Diferencia en la demostración'],
     realRows: [
+      ['Configuración del portal y aplicación de administración', 'Pantallas que funcionan, funciones de demostración', 'La configuración se queda en este navegador. Una real necesita un servidor que verifique los permisos del personal'],
       ['Prepárese para su cita', 'IA simulada, controles de seguridad reales', 'Las respuestas se escribieron de antemano. Leer el expediente, revisar las fuentes, detectar palabras urgentes y enviar son código que funciona'],
       ['Segundo factor, bloqueo, comparación en tiempo constante', 'Lógica real', 'El código aparece en pantalla en vez de llegar por mensaje de texto'],
       ['Cierre por inactividad y aviso', 'Real', 'Acortado para que pueda verlo'],

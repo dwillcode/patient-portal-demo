@@ -1,6 +1,6 @@
 # Admin app for portal settings: design
 
-**Status:** waiting for approval. Nothing is built.
+**Status:** approved and built.
 
 ## Why
 The people who run the practice need to change how the portal looks and works without asking a developer. Today those settings are fixed in the code.
@@ -95,5 +95,5 @@ Logo upload, care team editing, message routing, teen and caregiver policies, si
 4. Approval, history and restore
 5. Docs, threat model and full checks
 
-## Open question
-Can an approver publish changes they made themselves? **Suggested: yes, and History marks it "published without a second person".** A small practice may have only one administrator, and a wrong phone number needs a fast fix. Requiring two people is safer but can hold up urgent changes.
+## Publishing your own changes
+Can an approver publish changes they made themselves? **Yes, and History marks it "published without a second person".** A small practice may have only one administrator, and a wrong phone number needs a fast fix. Requiring two people is safer but can hold up urgent changes.
