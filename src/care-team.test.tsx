@@ -34,7 +34,7 @@ describe('provider names and photos', () => {
         if (persona !== 'single') await openRecord(a.recordId)
         await go('care-team')
         const team = [...$().querySelectorAll('.provider h2')].map(h => h.getAttribute('data-item'))
-        for (const r of [...routes.map(r => r.id).filter(r => r !== 'care-team'), 'appointments/new']) {
+        for (const r of [...routes.map(r => r.id).filter(r => r !== 'care-team'), 'appointments/new', 'appointments/prep-a1', 'appointments/prep-eb1']) {
           await go(r)
           for (const b of $().querySelectorAll('.panel-head[aria-expanded="false"]')) await click(b)
           if (r === 'messages') await click($().querySelector('.thread-btn') ?? $().querySelector('h1'))

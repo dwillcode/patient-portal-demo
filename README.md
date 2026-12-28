@@ -24,6 +24,7 @@ npm run build    # static build in dist/, deployable to any static host
 | `src/security/` | Audit hash chain, second-factor code, idle timeout, AES-GCM draft vault, masking, input and attachment checks, and their tests |
 | `src/data/patient.ts`, `src/data/fhir-bundle.ts` | All synthetic data. Lab results are FHIR R4 Observation and DiagnosticReport resources in a searchset Bundle |
 | `src/fhir/` | FHIR parser, plain-language explanations, follow-up tracking, and their tests |
+| `src/assistant/` | The simulated AI for visit preparation, and the fixed safety rules every AI line and typed word goes through |
 | `src/views/` | One file per screen |
 | `public/_headers` | Production security headers (CSP, HSTS and more) for Netlify or Cloudflare Pages |
 | `.github/workflows/pages.yml` | Runs the tests on every push to `main` and deploys the build to GitHub Pages, with the Content Security Policy in a meta tag since Pages can't send headers |
@@ -53,6 +54,12 @@ When a caregiver or parent opens their own Home page, a toggle chooses between "
 ## Languages
 
 The interface, dates, numbers and the plain-language result notes are available in English and Spanish, from a picker on the sign-in page, in the top bar and in Settings, or with `?lang=es` in the address. The page's `lang` attribute changes with it, so screen readers switch voice. Each language is one file in `src/i18n/`, and TypeScript fails the build if a translation is missing a key, so a provider can add languages without anything going blank. Messages from the care team stay in the language they were written in, as they would in a real portal. The Spanish is a demo translation: a real deployment would have it reviewed by qualified medical translators.
+
+## Get ready for your visit (simulated AI)
+
+Jordan's January 8 visit and Evelyn's January 12 visit have a "Get ready for this visit" button. A simulated AI drafts a short list from the record, asks about a concern, and the patient edits the list and sends it to the doctor. **No AI service is used:** the replies are written ahead of time in `src/assistant/simulated.ts`, and the page says so. A live version would replace that file with calls to the clinic's own server.
+
+The safety rules around it are working code. An accuracy notice and a 911 notice are always on screen and can't be closed. Typed text is checked for urgent words before the AI gets it. The AI never says what a result means: those questions, and questions about medicines, go to the practice. Lines that don't point to an entry in the record are dropped, and "See a mistake get caught" shows that happening. The urgent word lists are a demo draft that no clinician has reviewed.
 
 ## Test results in plain language
 

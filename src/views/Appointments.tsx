@@ -4,7 +4,7 @@ import { placeFor } from '../data/places'
 import { Terms } from '../components/Terms'
 import { NameIn } from '../components/PersonLink'
 import { useState, type FormEvent } from 'react'
-import { routeItem, useFocusItem } from '../nav'
+import { link, routeItem, useFocusItem } from '../nav'
 import { openSlots, providers, type Accommodations, type Appointment } from '../data/patient'
 import { usePortal } from '../store'
 import { useT, type Dict } from '../i18n'
@@ -12,6 +12,8 @@ import { Badge, Card, Empty, PageHead } from '../components/ui'
 import { fmtDateTime, fmtDay, fmtTime } from '../lib'
 import { cleanText } from '../security/sanitize'
 import { testName } from '../fhir/explain'
+import { canPrepare } from '../assistant/simulated'
+import { VisitPrep } from './VisitPrep'
 
 const visitTypes: Record<string, string[]> = {
   okafor: ['Follow-up visit', 'Results follow-up', 'Sick visit', 'Medication review'],
@@ -34,8 +36,16 @@ export function accommodationList(a: Accommodations | undefined, t: Dict): strin
   ].filter((v): v is string => !!v)
 }
 
+/** The visits page, or #appointments/prep-<visit> to get ready for one. Not offered on limited records: the list could show private results or messages. */
 export function Appointments() {
-  const { appointments, setAppointments, log, toast, results, who } = usePortal()
+  const { appointments, access } = usePortal()
+  const [id] = useState(() => /^prep-/.test(routeItem()) ? routeItem().slice(5) : '')
+  const visit = appointments.find(a => a.id === id && a.status === 'Upcoming' && canPrepare(a.id))
+  return visit && access.level === 'full' ? <VisitPrep visit={visit} /> : <Visits />
+}
+
+function Visits() {
+  const { appointments, setAppointments, log, toast, results, who, access } = usePortal()
   const { t, td } = useT()
   const x = t.appts
   const resultNames = (ids: string[]) =>
@@ -84,6 +94,7 @@ export function Appointments() {
                     {a.resultIds?.length ? <span className="muted small"><Terms text={x.followUpFor(resultNames(a.resultIds))} /></span> : null}
                     {acc.length > 0 && <span className="acc"><strong>{t.accommodations.requested}</strong> <Terms text={acc.join(' · ')} /></span>}
                     {a.note && <span className="tip"><NameIn text={td(a.note)} /></span>}
+                    {access.level === 'full' && canPrepare(a.id) && <a className="btn ghost sm prep-link" href={link('appointments', `prep-${a.id}`)}>{t.prep.cta}</a>}
                   </div>
                   <div className="act">
                     {confirmId === a.id ? (

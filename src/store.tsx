@@ -5,6 +5,7 @@ import { readBundle } from './fhir/results'
 import { audit, type AuditAction } from './security/audit'
 import { tr, type Who } from './i18n'
 import { readdress } from './nav'
+import type { PrepLine } from './views/VisitPrep'
 import { applyPrefs, loadPrefs, osPrefersReducedMotion, savePrefs, type Prefs } from './prefs'
 
 type Toast = { id: number; text: string }
@@ -30,6 +31,8 @@ function usePortalState(persona: Persona) {
   const [appts, setAppts] = useState(() => byRecord(persona, d => d.appointments))
   const [threadsBy, setThreadsBy] = useState(() => byRecord(persona, d => d.threads))
   const [refillsBy, setRefillsBy] = useState(() => byRecord<Record<string, string>>(persona, () => ({})))
+  /** Visit lists in progress, by visit. In memory only, so they're gone at sign-out. */
+  const [visitLists, setVisitLists] = useState<Record<string, PrepLine[]>>({})
   const [toasts, setToasts] = useState<Toast[]>([])
   const [prefs, setPrefsState] = useState<Prefs>(() => { const p = loadPrefs(persona.user.id); applyPrefs(p); return p })
   const setPref = <K extends keyof Prefs>(k: K, v: Prefs[K]) => setPrefsState(p => { const next = { ...p, [k]: v }; savePrefs(persona.user.id, next); applyPrefs(next); return next })
@@ -80,6 +83,7 @@ function usePortalState(persona: Persona) {
     /** Every record's live appointments and threads, for the family snapshot on Home. */
     allAppointments: appts as ByRecord<Appointment[]>, allThreads: threadsBy as ByRecord<Thread[]>,
     unreadBy: Object.fromEntries(Object.entries(threadsBy).map(([k, ts]) => [k, ts.filter(t => t.unread).length])) as Record<string, number>,
+    visitLists, setVisitLists,
     toasts, toast, log, prefs, setPref, resetPrefs,
     timeoutMin: prefs.timeoutMin,
   }
