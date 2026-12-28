@@ -1,6 +1,6 @@
 # Get ready for your visit, with a simulated AI
 
-**Status:** waiting for approval. Nothing is built.
+**Status:** approved and built.
 
 **Why:** show clients what a live AI assistant would do in a patient portal, using made-up data and no paid service. It gathers what matters for an upcoming visit into a short list the patient edits and sends to the doctor.
 
