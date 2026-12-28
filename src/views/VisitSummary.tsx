@@ -8,8 +8,7 @@ import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { Card, PageHead } from '../components/ui'
 import { NameIn, PersonLink } from '../components/PersonLink'
-import { Terms, useDefinition } from '../components/Terms'
-import { findTerms } from '../i18n/glossary'
+import { Terms, WordList } from '../components/Terms'
 import { fmtDate } from '../lib'
 
 /**
@@ -19,17 +18,13 @@ import { fmtDate } from '../lib'
  */
 export function VisitSummary({ visit, summary }: { visit: Appointment; summary: Summary }) {
   const { data, log, recordId } = usePortal()
-  const { t, td, lang } = useT()
-  const define = useDefinition()
+  const { t, td } = useT()
   const { practice } = useConfig()
   const x = t.summary, p = data.patient
   const [withNote, setWithNote] = useState(true)
   const doc = providers.find(d => d.id === visit.providerId)!.name
   const about = x.about(td(visit.type), doc, fmtDate(visit.start.slice(0, 10)))
   useEffect(() => { log('VISIT_SUMMARY_OPENED', `appointment/${visit.id}`) }, [visit.id]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Definitions can't be opened on paper, so they print as a list.
-  const words = [...new Set(summary.note.flatMap(([, text]) => findTerms(text, lang).flatMap(w => w.id ?? [])))].map(define)
 
   const print = () => { log('VISIT_SUMMARY_PRINTED', `appointment/${visit.id}`); window.print() }
 
@@ -59,7 +54,7 @@ export function VisitSummary({ visit, summary }: { visit: Appointment; summary: 
         <div lang="en" className="doctor-note">
           {summary.note.map(([part, text]) => <section key={part}><h3>{part}</h3><p><Terms text={text} /></p></section>)}
         </div>
-        {words.length > 0 && <div className="print-only"><h3>{x.words}</h3><ul>{words.map(w => <li key={w.term}><strong>{w.term}:</strong> {w.def}</li>)}</ul></div>}
+        <WordList texts={summary.note.map(n => n[1])} title={x.words} />
         <p className="no-print ask">{x.wrong} <a href={link('messages', `new-${visit.providerId}`)}>{x.ask}</a></p>
       </Card>
       <p className="print-only small">{withNote && x.printedNote} {x.demo}</p>
@@ -85,7 +80,7 @@ function Step({ text, to }: { text: string; to?: StepLink }) {
   const go = target()
   return (
     <li>
-      <span id={id}><NameIn text={text} /></span>
+      <span id={id} className="step-text"><NameIn text={text} /></span>
       {go && <a className="btn ghost sm no-print" href={go[0]} aria-describedby={id}>{go[1]}</a>}
     </li>
   )

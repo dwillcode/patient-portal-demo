@@ -55,7 +55,7 @@ When a caregiver or parent opens their own Home page, a toggle chooses between "
 
 ## Portal settings (admin app)
 
-Practice staff have their own app at [`/admin/`](https://dwillcode.github.io/patient-portal-demo/admin/), separate from the patient portal. They can change the practice name, phone numbers, phone hours and color set; turn billing, online booking, earlier-time requests, online check-in, visit preparation and Spanish on or off; and show a notice such as a holiday closure. An editor drafts and previews changes, an approver publishes them, and History keeps every version with who, when and why. An approver can publish their own changes, and History marks that nobody else checked them.
+Practice staff have their own app at [`/admin/`](https://dwillcode.github.io/patient-portal-demo/admin/), separate from the patient portal. They can change the practice name, phone numbers, phone hours and color set; turn billing, online booking, earlier-time requests, online check-in, visit preparation, share codes and Spanish on or off; and show a notice such as a holiday closure. An editor drafts and previews changes, an approver publishes them, and History keeps every version with who, when and why. An approver can publish their own changes, and History marks that nobody else checked them.
 
 The 911 and AI notices, two-step sign-in, automatic sign-out, activity log, secure messages and main phone number can't be turned off. Damaged or unknown settings are ignored and the portal uses its defaults.
 
@@ -94,6 +94,16 @@ Each past visit in Appointments has a summary: the reason, what was decided, num
 - **Admin app:** there's no switch to hide notes, because patients have a right to them.
 
 The text is in `src/data/summaries.ts`.
+
+## Take your record with you
+
+From Health summary, a patient can choose which parts to take, then:
+
+- **Print or save as PDF:** black on white, with definitions listed at the end.
+- **Download a file:** a FHIR R4 file (`health-record.json`) that another health system could read. Every entry is marked as test data. It's in English in both languages.
+- **Share with a doctor (simulated):** a code that lasts 1 hour, 1 day or 7 days and can be stopped early. "See what they see" shows the other person's view. Nothing leaves the browser.
+
+Each is in the access log, without the code or who it was for. `src/portable.ts` decides which parts can leave, so all three follow the same rule: for a teen, a parent gets only contact information and immunizations. The practice can turn share codes off in the admin app, but not printing or downloading, because patients have a right to a copy.
 
 ## Test results in plain language
 

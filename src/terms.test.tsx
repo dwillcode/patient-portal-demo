@@ -49,7 +49,7 @@ describe('definitions', () => {
       const missing = new Set<string>(), unmarked = new Set<string>()
       for (const a of personaById(persona).access) {
         if (persona !== 'single') await openRecord(a.recordId)
-        for (const r of [...routes.map(r => r.id), 'appointments/new', 'messages/new', ...records[a.recordId].appointments.filter(v => v.status === 'Completed').map(v => `appointments/summary-${v.id}`)]) {
+        for (const r of [...routes.map(r => r.id), 'appointments/new', 'messages/new', 'record/download', 'record/share', ...records[a.recordId].appointments.filter(v => v.status === 'Completed').map(v => `appointments/summary-${v.id}`)]) {
           await go(r)
           for (const b of $().querySelectorAll('.panel-head[aria-expanded="false"]')) await click(b)
           check(lang, `${a.recordId} ${r}`, missing, unmarked)

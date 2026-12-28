@@ -79,6 +79,7 @@ export const glossary: Entry[] = [
   e('pci', 'billing', ['PCI', 'The payment card industry, whose security rules protect card numbers.'], ['PCI', 'La industria de tarjetas de pago, cuyas reglas de seguridad protegen los números de tarjeta.']),
   // Security and technology
   e('hipaa', 'tech', ['HIPAA', 'The United States law that protects the privacy and security of health information.'], ['HIPAA', 'La ley de Estados Unidos que protege la privacidad y la seguridad de la información de salud.']),
+  e('pdf', 'tech', ['PDF', 'A kind of file that looks the same on every device and is easy to print.'], ['PDF', 'Un tipo de archivo que se ve igual en todos los dispositivos y es fácil de imprimir.']),
   e('fhir', 'tech', ['FHIR', 'A standard way for health systems to share records. R4 is one version of it.', 'FHIR R4'], ['FHIR', 'Una forma estándar de compartir expedientes entre sistemas de salud. R4 es una de sus versiones.', 'FHIR R4']),
   e('smart', 'tech', ['SMART on FHIR', 'A standard way for apps to connect safely to health record systems.'], ['SMART on FHIR', 'Una forma estándar de conectar aplicaciones de manera segura con sistemas de expedientes de salud.']),
   e('loinc', 'tech', ['LOINC', 'A shared set of codes that names each lab test the same way everywhere.'], ['LOINC', 'Un conjunto de códigos que nombra cada análisis de laboratorio igual en todas partes.']),
