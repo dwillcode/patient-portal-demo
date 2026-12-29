@@ -114,6 +114,10 @@ Each is in the access log, without the code or who it was for. `src/portable.ts`
 
 Balances on Home, in the family view and on Billing all follow a payment. The sums are in `src/bills.ts`. The practice can turn paying online off in the admin app; bills and estimates stay.
 
+## A menu you can search
+
+Pages are grouped under Care, Health record, Account and Help, with a search above them. It knows everyday words ("labs", "shots", "pay") and goes straight to common tasks, such as paying a bill or changing pharmacy. It only offers what the account can open, and never searches the record itself. The groups and tasks are in `src/menu.ts`, and the words in `src/i18n/`.
+
 ## Your choices
 
 - **Who can see your record:** Evelyn can turn off visits, messages, results, medicines, health summary or bills for Marcus, or stop all sharing. Sign out and back in as Marcus to see the difference.
