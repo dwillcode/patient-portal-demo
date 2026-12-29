@@ -1,3 +1,4 @@
+import { dueBills, settle, sum } from '../bills'
 import { useEffect, useState } from 'react'
 import { canOpen, records } from '../data/households'
 import { followUpFor, isOpen } from '../fhir/followup'
@@ -42,7 +43,7 @@ export function FamilyToggle({ mode, onChange }: { mode: FamilyMode; onChange: (
  * every record on it.
  */
 export function FamilySnapshot() {
-  const { persona, allAppointments, allThreads, chooseRecord } = usePortal()
+  const { persona, allAppointments, allPayments, allThreads, chooseRecord } = usePortal()
   const { t, td } = useT()
   const f = t.family
   const c = t.cta
@@ -71,8 +72,8 @@ export function FamilySnapshot() {
           const openFu = res.reports.flatMap(r => r.results).filter(r => isOpen(followUpFor(r.id, r.flag, appts))).length
           const renewList = d.medications.filter(m => m.refillsLeft === 0)
           const renewals = renewList.length
-          const dueBills = d.statements.filter(s => s.status === 'Due')
-          const due = dueBills.reduce((n, s) => n + s.youOwe, 0)
+          const bills = dueBills(settle(d.statements, allPayments[a.recordId]))
+          const due = sum(bills)
           const rec = a.recordId
           const go = (route: string, item?: string) => link(route, item, rec)
           const self = a.relation === 'self'
@@ -100,8 +101,8 @@ export function FamilySnapshot() {
                   href={see('medications') ? (renewals === 1 ? go('medications', renewList[0].id) : go('medications')) : undefined}
                   cta={renewals === 1 ? c.requestRenewal : c.viewMeds} />
                 {features.billing && <FamilyRow person={pt.name} label={f.balance} value={money(due)}
-                  href={see('billing') ? (dueBills.length === 1 ? go('billing', dueBills[0].id) : go('billing')) : undefined}
-                  cta={dueBills.length === 1 ? c.viewBill : c.viewBilling} />}
+                  href={see('billing') ? (bills.length === 1 ? go('billing', bills[0].id) : go('billing')) : undefined}
+                  cta={bills.length === 1 ? c.viewBill : c.viewBilling} />}
                 {a.level === 'full' && <FamilyRow person={pt.name} label={f.reminders} value={f.remindersLine(d.summary.careGaps.length)}
                   href={see('record') ? go('record') : undefined} cta={c.viewReminders} />}
               </ul>

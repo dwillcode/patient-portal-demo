@@ -217,6 +217,32 @@ const en = {
     copy: 'Copy code', copied: 'Code copied.', notCopied: "The code couldn't be copied. You can select it and copy it by hand.",
     view: 'See what they see', hideView: 'Hide what they see', viewNote: 'Simulated. This is what someone with the code would see.', stop: 'Stop sharing', skip: 'Demo: skip to the end time',
   },
+  /** Simulated payments. */
+  pay: {
+    title: 'Pay a bill', back: '← Back to billing', lead: (name: string) => `Bills for ${name}.`,
+    simulated: 'Simulated.', simulatedNote: 'No money moves. The saved card is made up, and there is nowhere to enter a real one.',
+    chooseH: 'Choose how to pay', checkH: 'Check before you pay', how: 'How do you want to pay?', full: (sum: string) => `All of it, ${sum}`, plan: 'A little each month',
+    months: 'How many months?', monthsOpt: (n: number) => `${n} months`, preview: 'Your payments', todayPay: (sum: string) => `Today: ${sum}`, laterPay: (day: string, sum: string) => `${day}: ${sum}`,
+    noFees: (sum: string) => `The total is ${sum}. There's no interest and no fee.`,
+    tooSmall: 'This amount is too small to split into months.', noPlan: (name: string) => `You can pay the full amount with your own card. Only ${name} can start a payment plan, because it's an agreement to pay later.`,
+    card: 'Saved card:', cardIs: 'demo card ending in 0000', cardNote: 'A made-up card for this demo.',
+    review: 'Review payment', payNow: 'Pay today', payLater: 'Pay later', payer: 'Paid by', payBtn: (sum: string) => `Pay ${sum}`, start: (sum: string) => `Pay ${sum} and start the plan`, change: 'Go back and change',
+    trouble: 'Trouble paying, or something looks wrong?', askBilling: 'Message the billing office',
+    receipt: 'Payment receipt', planReceipt: 'Payment plan receipt', done: (sum: string) => `Thank you. Your payment of ${sum} went through.`, planDone: (sum: string) => `Thank you. Your first payment of ${sum} went through, and your plan has started.`,
+    receiptNote: 'This is a demo receipt. No money moved.', details: 'Details', number: 'Receipt number', date: 'Date', for: 'For', amount: 'Amount paid', paidFor: 'What this covers', print: 'Print the receipt',
+    left: (sum: string) => `${sum} left on a payment plan`, planLine: (left: string, day: string, next: string) => `Payment plan: ${left} left. Next payment: ${next} on ${day}.`,
+  },
+  estimate: {
+    title: 'Estimate a cost', lead: (name: string) => `What a common visit might cost ${name}.`, notBill: "This is an estimate, not a bill.", simulated: 'Simulated, with made-up prices.',
+    which: 'What do you want to estimate?', pick: 'Choose one', yourPart: 'Your part, about', range: (a: string, b: string) => `${a} to ${b}`, charge: 'Full price', insurance: 'Insurance may pay',
+    why: {
+      preventive: 'Insurance usually pays all of a yearly check-up. If you also talk about another health problem, that part may be billed as its own visit.',
+      visit: 'Your part is usually a copay. It can be higher if you have tests at the visit.',
+      specialist: 'A visit with a specialist often has a higher copay.',
+      lab: 'Your part depends on why the test was ordered and how much of your yearly amount you have already paid.',
+    },
+    changeH: 'What could change the cost', change: ['Tests, shots or treatment you have at the visit', 'More than one health problem at the same visit', 'Changes to your insurance', "How much you've already paid toward your plan this year"],
+  },
   /** Online check-in. */
   checkIn: {
     title: 'Check in online', step: (n: number, of: number) => `Step ${n} of ${of}`,
@@ -316,13 +342,13 @@ const en = {
   billing: {
     title: 'Billing', lead: (w: Who, practice: string) => `${poss(w)} statements from ${practice}, after insurance has paid its share.`,
     parent: (name: ReactNode, user: ReactNode) => <>Bills for {name} go to {user} as the parent or guardian.</>,
-    caregiver: (full: ReactNode, name: ReactNode) => <>Bills go to {full}. Your caregiver access lets you view them and ask the billing office questions on {name}'s behalf.</>,
-    owes: (name: string) => `${name} owes`, youOwe: 'You owe',
+    caregiver: (full: ReactNode, name: ReactNode) => <>Bills go to {full}. Your caregiver access lets you view them, ask the billing office questions for {name}, and pay with your own card.</>,
+    owes: (name: string) => `${name} owes`, youOwe: 'You owe', dueNow: 'Due now',
     dueOn: (date: string) => `Due January 15, 2027 for the visit on ${date}.`, nothingDue: 'Nothing is due.',
-    pay: 'Pay online', payOff: 'Payments are turned off in this demo. A live portal would hand off to a PCI-compliant processor so card numbers never touch the portal.',
+    pay: 'Pay online', estimate: 'Estimate a cost', payNote: 'Simulated: no money moves in this demo.', payOff: "Paying online isn't available.", receipts: 'Receipts',
     insurance: 'Insurance on file', plan: 'Plan', memberId: 'Member ID', memberIdLabel: 'member ID',
     statements: 'Statements', cols: ['Visit', 'Charged', 'Insurance paid', 'Adjustments', 'Your part'],
-    status: { Due: 'Due', Paid: 'Paid' } as Record<string, string>,
+    status: { Due: 'Due', Paid: 'Paid', Plan: 'On a payment plan' } as Record<string, string>,
   },
   record: {
     title: 'Health summary',
@@ -441,7 +467,7 @@ const en = {
       SIGN_IN_STARTED: 'Sign-in started', MFA_SUCCESS: 'Second factor passed', MFA_FAILED: 'Wrong code', MFA_LOCKED: 'Locked after wrong codes',
       VIEW: 'Viewed', PHI_REVEAL: 'Revealed', MESSAGE_SENT: 'Message sent', APPOINTMENT_BOOKED: 'Visit booked',
       APPOINTMENT_CANCELLED: 'Visit cancelled', FOLLOWUP_COMPLETED: 'Follow-up done', RECORD_SWITCHED: 'Opened record', REFILL_REQUESTED: 'Refill requested', ATTACHMENT_REJECTED: 'Attachment blocked',
-      SESSION_EXTENDED: 'Session extended', SESSION_TIMEOUT: 'Timed out', SIGN_OUT: 'Signed out', LANGUAGE_CHANGED: 'Language changed', FAMILY_VIEW: 'Family snapshot', RECORD_PRINTED: 'Record printed', RECORD_DOWNLOADED: 'Record downloaded', SHARE_CREATED: 'Share code made', SHARE_OPENED: 'Share code opened', SHARE_STOPPED: 'Sharing stopped', SHARE_EXPIRED: 'Share code ended', VISIT_SUMMARY_OPENED: 'Visit summary opened', VISIT_SUMMARY_PRINTED: 'Visit summary printed', APPOINTMENT_MOVED: 'Visit moved', WAITLIST_JOINED: 'Asked for an earlier time', WAITLIST_LEFT: 'Left the earlier-time list', EARLIER_TIME_TAKEN: 'Took an earlier time', CALENDAR_SAVED: 'Calendar file saved', CHECKIN_STARTED: 'Check-in started', CHECKIN_SENT: 'Checked in online', VISIT_LIST_STARTED: 'Visit list started', URGENT_NOTICE_SHOWN: 'Emergency notice shown',
+      SESSION_EXTENDED: 'Session extended', SESSION_TIMEOUT: 'Timed out', SIGN_OUT: 'Signed out', LANGUAGE_CHANGED: 'Language changed', FAMILY_VIEW: 'Family snapshot', RECORD_PRINTED: 'Record printed', RECORD_DOWNLOADED: 'Record downloaded', PAYMENT_MADE: 'Payment made', PAYMENT_PLAN_STARTED: 'Payment plan started', SHARE_CREATED: 'Share code made', SHARE_OPENED: 'Share code opened', SHARE_STOPPED: 'Sharing stopped', SHARE_EXPIRED: 'Share code ended', VISIT_SUMMARY_OPENED: 'Visit summary opened', VISIT_SUMMARY_PRINTED: 'Visit summary printed', APPOINTMENT_MOVED: 'Visit moved', WAITLIST_JOINED: 'Asked for an earlier time', WAITLIST_LEFT: 'Left the earlier-time list', EARLIER_TIME_TAKEN: 'Took an earlier time', CALENDAR_SAVED: 'Calendar file saved', CHECKIN_STARTED: 'Check-in started', CHECKIN_SENT: 'Checked in online', VISIT_LIST_STARTED: 'Visit list started', URGENT_NOTICE_SHOWN: 'Emergency notice shown',
     } as Record<string, string>,
     hipaa: 'HIPAA technical safeguards, mapped', inDemo: 'In this demo', inProd: 'In production',
     safeguards: [
@@ -516,7 +542,8 @@ const en = {
       ['Plain-language results on FHIR data', 'Real parser and explanations', 'Reads a synthetic FHIR R4 Bundle instead of a live server'],
       ['Follow-up tracking from a result', 'Working', '"Mark visit done" stands in for the clinic closing the visit'],
       ['English and Spanish', 'Working, with room for more languages', 'Demo translation, not reviewed by medical translators. Messages from the care team stay in the language they were written in'],
-      ['Payments', 'Turned off', 'Would hand off to a PCI-compliant processor'],
+      ['Payments and payment plans', 'Simulated', 'No money moves and there is no box for a card number. A real portal hands off to a PCI-compliant processor'],
+      ['Cost estimates', 'Simulated', 'Made-up prices. Real ones come from the insurance company'],
     ],
   },
 }

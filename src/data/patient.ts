@@ -133,7 +133,7 @@ export const record: ClinicalSummary = {
   ],
 }
 
-export interface Statement { id: string; date: string; service: string; charged: number; insurancePaid: number; adjustments: number; youOwe: number; status: 'Due' | 'Paid' }
+export interface Statement { id: string; date: string; service: string; charged: number; insurancePaid: number; adjustments: number; youOwe: number; status: 'Due' | 'Paid' | 'Plan' }
 export const statements: Statement[] = [
   { id: 's1', date: '2026-10-02', service: 'Annual physical with diabetes management', charged: 312, insurancePaid: 214, adjustments: 53, youOwe: 45, status: 'Due' },
   { id: 's2', date: '2026-07-15', service: 'Endocrinology consult', charged: 285, insurancePaid: 182, adjustments: 63, youOwe: 40, status: 'Paid' },

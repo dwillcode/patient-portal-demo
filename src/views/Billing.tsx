@@ -6,16 +6,30 @@ import { usePortal } from '../store'
 import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { useState } from 'react'
-import { routeItem, useFocusItem } from '../nav'
+import { dueBills, planLeft, sum } from '../bills'
+import { EstimateCost, PayBill, PayHelp, Receipt } from './PayBill'
+import { link, routeItem, useFocusItem } from '../nav'
 
+/** The billing page, #billing/pay, #billing/estimate, #billing/receipt-<payment>, or #billing/<statement> to focus one bill. */
 export function Billing() {
-  const { data, access, persona, who } = usePortal()
+  const { payments } = usePortal()
+  const { features } = useConfig()
+  const [item] = useState(routeItem)
+  const receipt = payments.find(p => `receipt-${p.id}` === item)
+  if (receipt) return <Receipt payment={receipt} />
+  if (item === 'pay' && features.payments) return <PayBill />
+  return item === 'estimate' ? <EstimateCost /> : <Bills />
+}
+
+function Bills() {
+  const { data, access, persona, who, statements, payments } = usePortal()
   const { t, td } = useT()
   const x = t.billing
-  const { practice } = useConfig()
-  const { patient, statements } = data
+  const { practice, features } = useConfig()
+  const { patient } = data
+  const plans = payments.filter(p => p.plan)
   const dueOn = statements.find(s => s.status === 'Due')
-  const due = statements.filter(s => s.status === 'Due').reduce((n, s) => n + s.youOwe, 0)
+  const due = sum(dueBills(statements))
   const [linked] = useState(() => { const id = routeItem(); return statements.some(s => s.id === id) ? id : '' })
   useFocusItem(linked, !!linked)
   return (
@@ -25,11 +39,15 @@ export function Billing() {
       {access.relation === 'caregiver' && <p className="note">{x.caregiver(<PersonLink recordId={patient.id} />, <PersonLink recordId={patient.id}>{patient.preferred}</PersonLink>)}</p>}
       <div className="grid2">
         <Card className={due > 0 ? 'balance due' : 'balance'}>
-          <span className="tile-k">{access.relation === 'caregiver' ? <NameIn text={x.owes(patient.preferred)} /> : x.youOwe}</span>
+          <span className="tile-k">{plans.length ? x.dueNow : access.relation === 'caregiver' ? <NameIn text={x.owes(patient.preferred)} /> : x.youOwe}</span>
           <strong className="big">{money(due)}</strong>
           <p className="muted">{dueOn ? x.dueOn(fmtDate(dueOn.date)) : x.nothingDue}</p>
-          <button className="btn primary" disabled aria-describedby="pay-off">{x.pay}</button>
-          <p id="pay-off" className="muted small"><Terms text={x.payOff} /></p>
+          {plans.map(p => <p key={p.id}>{t.pay.planLine(money(planLeft(p)), fmtDate(p.plan![1].date), money(p.plan![1].amount))}</p>)}
+          <div className="row">
+            {due > 0 && features.payments && <a className="btn primary" href={link('billing', 'pay')}>{x.pay}</a>}
+            <a className="btn ghost" href={link('billing', 'estimate')}>{x.estimate}</a>
+          </div>
+          {due > 0 && (features.payments ? <p className="muted small">{x.payNote}</p> : <p>{x.payOff} <a href={`tel:${practice.phone.replace(/\D/g, '')}`}>{t.appts.callToBook(practice.phone)}</a></p>)}
         </Card>
         <Card title={x.insurance}>
           <dl className="facts">
@@ -48,12 +66,20 @@ export function Billing() {
                 <td>{money(s.charged)}</td>
                 <td>{money(s.insurancePaid)}</td>
                 <td>{money(s.adjustments)}</td>
-                <td><strong>{money(s.youOwe)}</strong> <Badge tone={s.status === 'Due' ? 'warn' : 'good'}>{x.status[s.status]}</Badge></td>
+                <td><strong>{money(s.youOwe)}</strong> <Badge tone={s.status === 'Due' ? 'warn' : s.status === 'Plan' ? 'info' : 'good'}>{x.status[s.status]}</Badge></td>
               </tr>
             ))}
           </tbody>
         </table>
       </Card>
+      {payments.length > 0 && (
+        <Card title={x.receipts}>
+          <ul className="list">{payments.map(p => (
+            <li key={p.id}><span><a href={link('billing', `receipt-${p.id}`)}>{p.plan ? t.pay.planReceipt : t.pay.receipt}<span className="sr">: {money(p.amount)}, {fmtDate(p.date)}</span></a><br /><span className="muted">{fmtDate(p.date)} · {t.pay.simulated}</span></span><strong>{money(p.amount)}</strong></li>
+          ))}</ul>
+        </Card>
+      )}
+      <PayHelp />
     </>
   )
 }

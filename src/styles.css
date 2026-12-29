@@ -516,6 +516,7 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 .take-ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}.take-ways p{margin:8px 0 0}
 .shares{list-style:none;margin:0;padding:0;display:grid;gap:20px}.shares>li+li{border-top:1px solid var(--line);padding-top:16px}.shares h3{margin:0;overflow-wrap:anywhere}.shares p{margin:6px 0}
 .share-code .mono{font-size:1.5rem;font-weight:700;letter-spacing:.06em}.share-view{margin-top:14px;padding:14px;border:1.5px solid var(--field);border-radius:10px}
+.pay h2,.pay h3,.pay .on-file,.pay fieldset{margin:0}.pay{display:grid;gap:16px}.pay h3{margin-bottom:6px}.pay fieldset+[aria-live]{margin-top:16px}.pay .plain-list+p{margin:8px 0 0}.pay .btn{justify-self:start}.on-file{padding:12px 14px;background:var(--soft);border-radius:10px}.estimate .big{font-size:2rem}
 .print-title{font-size:1.75rem;font-weight:700}
 .print-only{display:none}
 
