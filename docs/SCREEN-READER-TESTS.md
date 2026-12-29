@@ -67,6 +67,8 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 
 47. **Guided tour (sign-in page, then Jordan).** Press "Take the guided tour": the text saying the guide is on should be read. After signing in, focus should be on "One thing first" with no sound. Press Next: the new page should open with focus on the next title. Read the words, then press Play and check whether the two voices can be told apart, and that Pause is easy to reach. Escape should return to the numbered button.
 
+48. **Long pages (Terms and definitions, then Security).** "On this page" should be announced as a navigation landmark with a list of sections. Choosing one should read that heading. Further down, "Back to top" should land on the page title. On a phone, open the menu and use the escape gesture: it should close and return to the Menu button.
+
 ## Known limits to confirm
 
 - Some screen readers read the "·" separator aloud; note where it gets in the way.

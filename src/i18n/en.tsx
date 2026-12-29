@@ -19,7 +19,7 @@ const en = {
   lang: { label: 'Language', changed: 'Language changed to English.' },
   routes: { home: 'Home', appointments: 'Appointments', messages: 'Messages', 'care-team': 'Care Team', results: 'Test results', medications: 'Medications', billing: 'Billing', record: 'Health summary', choices: 'Your choices', settings: 'Settings', security: 'Security & privacy', helper: 'Portal helper', glossary: 'Glossary', about: 'How it was built' },
   shell: {
-    skip: 'Skip to content', navLabel: 'Portal sections', menu: 'Menu', closeMenu: 'Close menu',
+    skip: 'Skip to content', navLabel: 'Portal sections', menu: 'Menu', closeMenu: 'Close menu', onThisPage: 'On this page', toTop: 'Back to top',
     collapse: 'Collapse sidebar', expand: 'Expand sidebar',
     unread: (n: number) => `, ${n} unread`,
     sideNote: 'Demo with synthetic data. No real patient information.',

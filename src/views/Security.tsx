@@ -1,3 +1,4 @@
+import { OnThisPage } from '../components/Jump'
 import { Reveal } from '../components/Reveal'
 import { Terms } from '../components/Terms'
 import { useEffect, useState, useSyncExternalStore } from 'react'
@@ -57,6 +58,7 @@ export function Security() {
   return (
     <>
       <PageHead title={x.title} lead={x.lead} />
+      <OnThisPage />
 
       <div className="grid2">
         <Card title={x.session}>

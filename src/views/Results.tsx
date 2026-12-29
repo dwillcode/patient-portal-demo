@@ -1,3 +1,4 @@
+import { OnThisPage } from '../components/Jump'
 import { WithStop } from '../guide/Guide'
 import { takenTimes } from '../visits'
 import { ReachPractice } from '../components/Reach'
@@ -260,6 +261,7 @@ export function Results() {
           </label></WithStop>
         )}
       />
+      <OnThisPage />
 
       {waiting.length > 0 && (
         <Card title={t.choices.waitingH(waiting.length)}>

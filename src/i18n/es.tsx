@@ -20,7 +20,7 @@ const es: Dict = {
   lang: { label: 'Idioma', changed: 'El idioma cambió a español.' },
   routes: { home: 'Inicio', appointments: 'Citas', messages: 'Mensajes', 'care-team': 'Equipo de atención', results: 'Resultados de pruebas', medications: 'Medicamentos', billing: 'Facturación', record: 'Resumen de salud', choices: 'Sus preferencias', settings: 'Configuración', security: 'Seguridad y privacidad', helper: 'Ayudante del portal', glossary: 'Glosario', about: 'Cómo se construyó' },
   shell: {
-    skip: 'Saltar al contenido', navLabel: 'Secciones del portal', menu: 'Menú', closeMenu: 'Cerrar menú',
+    skip: 'Saltar al contenido', navLabel: 'Secciones del portal', menu: 'Menú', closeMenu: 'Cerrar menú', onThisPage: 'En esta página', toTop: 'Volver arriba',
     collapse: 'Contraer barra lateral', expand: 'Expandir barra lateral',
     unread: n => `, ${n} sin leer`,
     sideNote: 'Demostración con datos ficticios. No contiene información real de pacientes.',

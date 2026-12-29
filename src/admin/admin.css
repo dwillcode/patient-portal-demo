@@ -35,3 +35,5 @@ html:has(.admin){scroll-padding-bottom:88px}
   .switches li{flex-wrap:wrap}.admin-bar{position:static}
 }
 .admin-top .theme-pick{color:var(--on-deep);margin:0}.admin-signin>.theme-pick{display:flex;justify-content:flex-end}
+[data-header=stuck] .admin-top{position:sticky;top:0;z-index:5}
+@media(min-width:761px){.admin-nav{position:sticky;top:var(--bars,0px);align-self:start;max-height:calc(100vh - var(--bars,0px));overflow-y:auto;border:0}.admin-body{background:linear-gradient(to right,var(--soft) 229px,var(--line) 229px 230px,transparent 230px)}}

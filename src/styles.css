@@ -18,7 +18,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 /* Room for the sticky top bar and the pop-up messages, so neither covers what has focus. */
-html{scroll-padding-block:96px 120px;font-size:calc(100% * var(--text-scale,1))}
+html{scroll-padding-block:calc(var(--bars,72px) + 24px) 120px;font-size:calc(100% * var(--text-scale,1))}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
 /* The loading line in index.html, before the app starts */
 .boot{margin:0;padding:24px}
@@ -29,7 +29,7 @@ p{margin:0 0 10px}
 a{color:var(--teal)}a.name-link{color:inherit;text-decoration:underline;text-underline-offset:3px}a.name-link:hover{text-decoration-thickness:2px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
 h1:focus{outline:none}
-.mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:.92em}
+.mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
 .muted{color:var(--muted)}.small{font-size:0.8125rem}.nowrap{white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row.between{justify-content:space-between}
@@ -260,7 +260,6 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
   .nav.open{display:grid;height:auto;opacity:1}
   @starting-style{.nav.open{height:0;opacity:0}}
   .nav-item{padding:8px 12px}
-  .topbar{position:static}
   .hero{grid-template-columns:minmax(0,1fr)}
   .inbox{grid-template-columns:minmax(0,1fr)}
   .appt{grid-template-columns:minmax(0,1fr)}
@@ -440,7 +439,6 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 /* Large text: buttons grow with their label, and the top bar stops sticking so it can't cover the page. */
 .btn{min-height:max(44px,1.9em)}
 .btn.sm{min-height:max(36px,1.9em)}
-:root[data-text-scale="1.5"] .topbar,:root[data-text-scale="1.75"] .topbar,:root[data-text-scale="2"] .topbar{position:static}
 .hc .topbar{background:var(--bg);backdrop-filter:none}
 
 /* ---------- Chart animation ----------
@@ -555,6 +553,23 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 :root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2'],.narrow) :is(.todo-text,.family-who>div){flex:0 1 auto}:root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2'],.narrow) .todo-item .todo-cta{margin:0}
 :root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2'],.narrow) .family-badges{margin-inline-start:0;justify-content:flex-start}
 
+/* ---------- Staying within reach on long pages ---------- */
+.topbar{top:var(--header-top,0px)}[data-header=loose] .topbar{position:static}
+/* The lines that scrolled away come back while the keyboard is in them. */
+.topbar:has(.bar-prefs :focus-visible){top:var(--menu-h,0px)}
+.bar-prefs,.bar-session{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.bar-prefs{flex:1 1 28rem;min-width:0}.bar-prefs .who-top{flex-basis:7rem}.bar-session{flex:0 1 auto}
+.sw-panel{max-height:calc(100dvh - var(--bars,72px) - 24px);overflow-y:auto}
+@media(max-width:900px){.brand{min-width:0}.menu-btn{flex:none}:root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2']) .brand{& span{display:none}& strong{font-size:min(1em,1.25rem,5.5vw)}}.reach-foot{padding-bottom:84px}}
+@media(max-width:600px){.bar-session{flex:1 1 100%;gap:8px}.bar-session .timer{margin-inline-start:auto}.bar-session>.btn{flex:none}}
+/* The date of birth is also in the banner just below. */
+@media(max-width:380px){:root:not([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2']) .bar-session{flex-wrap:nowrap;& .switcher{flex:0 1 auto;min-width:0}}.bar-session .sw-cur .small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.bar-session .timer .icon{display:none}}
+.jump details{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:4px 16px}
+.jump summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding-block:10px}
+.jump ul{list-style:none;margin:0;padding:0 0 8px;display:flex;flex-wrap:wrap;gap:0 20px}.jump a{display:inline-flex;align-items:center;min-height:44px}
+.timer .mono{white-space:nowrap}
+.to-top{position:fixed;inset-block-end:calc(16px + var(--guide,0px));inset-inline-end:16px;z-index:4;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border:1.5px solid var(--field);border-radius:999px;background:var(--panel);color:var(--ink);font:600 .9375rem var(--font);box-shadow:0 4px 14px rgb(0 0 0 /.18);cursor:pointer;visibility:hidden;opacity:0;transition:opacity .15s ease-out,visibility .15s ease-out,background-color .15s ease-out}
+.to-top.on{visibility:visible;opacity:1}.to-top:hover{background:var(--soft)}
+
 /* ---------- Guided tour ----------
    Pink is used only here, so the guide never looks like part of the portal. */
 :root{--guide-c:light-dark(#a3155f,#ff9ccb);--on-guide:light-dark(#fff,#3a0420)}
@@ -569,7 +584,7 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 .said-now{background:color-mix(in srgb,var(--guide-c) 16%,transparent);text-decoration:underline;text-decoration-color:var(--guide-c);text-decoration-thickness:2px;text-underline-offset:4px}
 .guide-bar,.guide-more{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.guide-speed{display:inline-flex;align-items:center;gap:8px;margin:0}.guide-speed select{width:auto}
 .guide-proof{margin:4px 0 8px;padding-inline-start:1.3em}.guide-proof .small{overflow-wrap:anywhere}
-html{scroll-padding-bottom:calc(120px + var(--guide,0px))}.main-col{padding-bottom:var(--guide,0px)}.toasts{bottom:calc(16px + var(--guide,0px))}@media(min-width:901px){.side{scroll-padding-bottom:var(--guide,0px)}.side::after{content:'';flex:none;display:block;height:var(--guide,0px)}}
+html{scroll-padding-bottom:calc(120px + var(--guide,0px))}.main-col{padding-bottom:var(--guide,0px)}.toasts{bottom:calc(16px + var(--guide,0px))}.to-top.on~.toasts{bottom:calc(32px + 2.75rem + var(--guide,0px))}@media(min-width:901px){.side{scroll-padding-bottom:var(--guide,0px)}.side::after{content:'';flex:none;display:block;height:var(--guide,0px)}}
 /* Little room, or large text: the whole panel scrolls, and only Play, Previous and Next stay put. */
 @media(max-width:600px),(max-height:600px){.guide{display:block;max-height:55vh;overflow-y:auto;padding-block:8px 0}.guide-words{max-height:none;overflow:visible}.guide-bar{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding-block:8px;margin-top:8px}.guide.small .guide-where{display:none}}
 :root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2']){& .guide{display:block;max-height:55vh;overflow-y:auto;padding-bottom:0}& .guide-words{max-height:none;overflow:visible}& .guide-bar{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding-block:8px;margin-top:8px}}

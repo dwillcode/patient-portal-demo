@@ -1,3 +1,4 @@
+import { OnThisPage } from '../components/Jump'
 import { ProviderName } from '../components/Provider'
 import { Term, Terms } from '../components/Terms'
 import { Badge, Card, Masked, PageHead } from '../components/ui'
@@ -72,6 +73,7 @@ function Snapshot() {
   return (
     <>
       <PageHead title={x.title} lead={<NameIn text={x.lead(who)} />} />
+      <OnThisPage />
       <div className="grid2">
         <Card title={<NameIn text={x.about(who)} />}>
           <figure className="id-photo">
