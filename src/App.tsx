@@ -1,3 +1,6 @@
+import { BackToTop } from './components/Jump'
+import { useStickyBars } from './sticky'
+import { GuidePanel } from './guide/Guide'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { getConfig, useConfig } from './config/live'
 import { SiteNotices } from './components/SiteNotices'
@@ -201,6 +204,17 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
   const [menuOpen, setMenuOpen] = useState(false)
   const [collapsed, toggleCollapsed] = useNavCollapsed()
   const modalRef = useRef<HTMLDivElement>(null)
+  const sideRef = useRef<HTMLElement>(null), menuRef = useRef<HTMLButtonElement>(null)
+  useStickyBars('.topbar', '.bar-session', '.side-top')
+  // The menu can be taller than the screen: scroll it, not the page, so the current page's link is in view.
+  useEffect(() => {
+    const side = sideRef.current, on = side?.querySelector<HTMLElement>('.nav-item.on')
+    if (!side || !on) return
+    const s = side.getBoundingClientRect(), r = on.getBoundingClientRect()
+    if (r.bottom > s.bottom - 12 || r.top < s.top) side.scrollTop += r.top - s.top - s.height / 2
+  }, [route])
+  // Escape closes the menu on small screens and goes back to its button. In the search box it clears the words first.
+  const closeMenu = (e: KeyboardEvent) => { if (e.key === 'Escape' && menuOpen && !e.defaultPrevented) { setMenuOpen(false); menuRef.current?.focus() } }
   const unread = unreadBy[recordId] ?? 0
   const totalUnread = Object.values(unreadBy).reduce((a, b) => a + b, 0)
 
@@ -270,13 +284,13 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
   return (
     <div className={cx('shell', collapsed && 'nav-collapsed')}>
       <a href="#main" className="skip" onClick={e => { e.preventDefault(); document.getElementById('page-title')?.focus() }}>{t.shell.skip}</a>
-      <aside className="side" inert={idle.warning || undefined}>
+      <aside className="side" ref={sideRef} onKeyDown={closeMenu} inert={idle.warning || undefined}>
         <div className="side-top">
           <div className="brand">
             <svg viewBox="0 0 24 24" className="brand-mark" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" /></svg>
             <div className="brand-text"><strong>{practice.name}</strong><span>{t.meta.portal}</span></div>
           </div>
-          <button className="btn sm menu-btn" aria-expanded={menuOpen} aria-controls="portal-nav" onClick={() => setMenuOpen(o => !o)}>{menuOpen ? t.shell.closeMenu : t.shell.menu}</button>
+          <button ref={menuRef} className="btn sm menu-btn" aria-expanded={menuOpen} aria-controls="portal-nav" onClick={() => setMenuOpen(o => !o)}>{menuOpen ? t.shell.closeMenu : t.shell.menu}</button>
           <button className="nav-toggle" aria-expanded={!collapsed} aria-controls="portal-nav" aria-label={collapsed ? t.shell.expand : t.shell.collapse} title={collapsed ? t.shell.expand : t.shell.collapse} onClick={toggleCollapsed}>
             <svg viewBox="0 0 24 24" className="icon" aria-hidden="true"><path d={collapsed ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6'} /></svg>
           </button>
@@ -287,26 +301,33 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
 
       <div className="main-col" inert={idle.warning || undefined}>
         <header className="topbar">
-          <span className="demo-pill">{t.meta.demo}</span>
-          <span className="who-top">
-            <Avatar recordId={persona.access[0].recordId} size={32} decorative />
-            <span>{t.shell.signedInAs} <strong><PersonLink recordId={persona.access[0].recordId} /></strong></span>
-          </span>
-          <RecordSwitcher />
-          <LanguagePicker onChange={() => { log('LANGUAGE_CHANGED', 'settings'); toast(tr().lang.changed) }} />
-          <ThemePicker label={t.settings.theme} names={t.settings.themes} />
-          <span className="timer" title={t.shell.sessionEnds}>
-            <svg viewBox="0 0 24 24" className="icon sm" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" /></svg>
-            <span className="sr">{t.shell.autoSignOut}</span>
-            <span className="mono">{mins}:{String(secs).padStart(2, '0')}</span>
-          </span>
-          <button className="btn ghost sm" onClick={() => onSignOut('user')}>{t.shell.signOut}</button>
+          <div className="bar-prefs">
+            <span className="demo-pill">{t.meta.demo}</span>
+            <span className="who-top">
+              <Avatar recordId={persona.access[0].recordId} size={32} decorative />
+              <span>{t.shell.signedInAs} <strong><PersonLink recordId={persona.access[0].recordId} /></strong></span>
+            </span>
+            <LanguagePicker onChange={() => { log('LANGUAGE_CHANGED', 'settings'); toast(tr().lang.changed) }} />
+            <ThemePicker label={t.settings.theme} names={t.settings.themes} />
+          </div>
+          {/* The part that stays when a narrow header scrolls: whose record is open, the time left, and the way out. */}
+          <div className="bar-session">
+            <RecordSwitcher />
+            <span className="timer" title={t.shell.sessionEnds}>
+              <svg viewBox="0 0 24 24" className="icon sm" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" /></svg>
+              <span className="sr">{t.shell.autoSignOut}</span>
+              <span className="mono">{mins}:{String(secs).padStart(2, '0')}</span>
+            </span>
+            <button className="btn ghost sm" onClick={() => onSignOut('user')}>{t.shell.signOut}</button>
+          </div>
         </header>
         <SiteNotices linked />
         <WhoseRecord />
         <main id="main" className="content" key={recordId}>{pending ? null : canOpen(access, route) ? <View key={loc.item} /> : <Restricted label={label} />}</main>
         <ReachFooter />
       </div>
+      <BackToTop hidden={idle.warning} />
+      <GuidePanel warning={idle.warning} onListening={idle.extend} />
 
       <Reveal pop>{idle.warning && (
         <div className="modal-back" role="presentation">

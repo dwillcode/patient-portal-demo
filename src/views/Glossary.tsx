@@ -1,3 +1,4 @@
+import { OnThisPage } from '../components/Jump'
 import { Card, PageHead } from '../components/ui'
 import { useDefinition } from '../components/Terms'
 import { useT } from '../i18n'
@@ -13,6 +14,7 @@ export function Glossary() {
   return (
     <>
       <PageHead title={x.title} lead={x.lead} plain />
+      <OnThisPage />
       {GROUPS.map(g => (
         <Card key={g} title={x.groups[g]} plain>
           <dl className="glossary">

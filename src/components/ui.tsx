@@ -1,3 +1,5 @@
+import { WithStop } from '../guide/Guide'
+import type { StopId } from '../guide/stops'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { maskTail } from '../security/mask'
 import { usePortal } from '../store'
@@ -23,11 +25,11 @@ export function PageHead({ title, lead, action, plain }: { title: string; lead?:
 }
 
 /** `item` marks the card as a deep-link target: its heading takes focus when a link points at it. */
-export function Card({ title, children, className, aside, item, plain }: { title?: ReactNode; children: ReactNode; className?: string; aside?: ReactNode; item?: string; plain?: boolean }) {
+export function Card({ title, children, className, aside, item, plain, stop }: { /** A guided tour stop beside the title. */ stop?: StopId; title?: ReactNode; children: ReactNode; className?: string; aside?: ReactNode; item?: string; plain?: boolean }) {
   return (
     <TermScope>
       <section className={cx('card', className, item && 'is-target')}>
-        {title && <div className="card-head"><h2 data-item={item} tabIndex={item ? -1 : undefined}>{withTerms(title, plain)}</h2>{aside}</div>}
+        {title && <div className="card-head"><WithStop id={stop}><h2 data-item={item} tabIndex={item ? -1 : undefined}>{withTerms(title, plain)}</h2></WithStop>{aside}</div>}
         {children}
       </section>
     </TermScope>

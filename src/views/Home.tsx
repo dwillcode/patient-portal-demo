@@ -1,3 +1,4 @@
+import { WithStop } from '../guide/Guide'
 import { Terms, TermScope } from '../components/Terms'
 import { ProviderName, ProviderPhoto, providerById } from '../components/Provider'
 import { followUpFor, isOpen } from '../fhir/followup'
@@ -81,7 +82,7 @@ export function Home() {
       <TermScope><header className="hero">
         <div>
           <p className="hello"><NameIn text={h.hello(persona.user.name.split(' ')[0], self ? undefined : data.patient.name)} /></p>
-          <h1 tabIndex={-1} id="page-title"><NameIn text={td(hl.title)} /></h1>
+          <WithStop id="home"><h1 tabIndex={-1} id="page-title"><NameIn text={td(hl.title)} /></h1></WithStop>
           {hl.points.length > 0 && <ul className="lead hero-points" role="list">
             {hl.points.map(p => {
               const photo = multi && p.about

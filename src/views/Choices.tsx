@@ -1,3 +1,4 @@
+import { OnThisPage } from '../components/Jump'
 import { useRef, useState, type ReactNode } from 'react'
 import { PageHead } from '../components/ui'
 import { NameIn } from '../components/PersonLink'
@@ -35,6 +36,7 @@ export function Choices() {
   return (
     <>
       <PageHead title={t.choices.title} lead={t.choices.lead} />
+      <OnThisPage />
       <SharingPart />
       <NeedsPart />
       <TimingPart />

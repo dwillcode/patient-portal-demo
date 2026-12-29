@@ -130,6 +130,10 @@ Saved once under Your choices, then used everywhere: a sign language or spoken-l
 
 Every page ends with the same ways to reach the clinic: message, text, call and relay (711). There's no admin switch for any of this, for the same reason there's none for the 911 notices.
 
+## Guided tour
+
+For people looking at the work, not patients. "Take the guided tour" on the sign-in page or on How it was built puts numbered pink buttons beside six parts of the portal. Each opens a panel with what it is, the problem, the decision, how it was checked and what a real portal would need, with links to the code and tests. The browser's own voice can read it, but only after Play. A link ending in `?guide=on` opens the site with the guide on. It's off by default, kept in memory, and never logged. The script is in `src/guide/stops.ts`; its evidence is in `docs/GUIDE-SCRIPT.md`.
+
 ## Your choices
 
 - **Who can see your record:** Evelyn can turn off visits, messages, results, medicines, health summary or bills for Marcus, or stop all sharing. Sign out and back in as Marcus to see the difference.

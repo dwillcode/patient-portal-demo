@@ -20,7 +20,7 @@ const es: Dict = {
   lang: { label: 'Idioma', changed: 'El idioma cambió a español.' },
   routes: { home: 'Inicio', appointments: 'Citas', messages: 'Mensajes', 'care-team': 'Equipo de atención', results: 'Resultados de pruebas', medications: 'Medicamentos', billing: 'Facturación', record: 'Resumen de salud', choices: 'Sus preferencias', settings: 'Configuración', security: 'Seguridad y privacidad', helper: 'Ayudante del portal', glossary: 'Glosario', about: 'Cómo se construyó' },
   shell: {
-    skip: 'Saltar al contenido', navLabel: 'Secciones del portal', menu: 'Menú', closeMenu: 'Cerrar menú',
+    skip: 'Saltar al contenido', navLabel: 'Secciones del portal', menu: 'Menú', closeMenu: 'Cerrar menú', onThisPage: 'En esta página', toTop: 'Volver arriba',
     collapse: 'Contraer barra lateral', expand: 'Expandir barra lateral',
     unread: n => `, ${n} sin leer`,
     sideNote: 'Demostración con datos ficticios. No contiene información real de pacientes.',
@@ -466,6 +466,15 @@ const es: Dict = {
       owe: amount => `El saldo por pagar es de ${amount}. La página Facturación muestra a qué corresponde.`, oweNothing: 'No hay nada por pagar ahora.', pay: 'Puede pagar todo de una vez o en partes cada mes. En esta demostración no se hace ningún pago real.',
       copy: 'Puede imprimir el expediente o descargarlo, y elegir qué partes incluir.', who: 'Sus preferencias muestra a todas las personas que pueden abrir su expediente. Puede cambiar lo que ven o dejar de compartirlo.', write: 'Elija a quién escribir y sobre qué. Si es algo urgente, mejor llame.', interpreter: 'Guárdelo una vez en Sus preferencias y se pedirá para todas las próximas citas. También puede pedir subtítulos, letra grande o que no le llamen.', text: 'En Configuración puede poner el texto hasta al doble de tamaño, y también espacio entre líneas, alto contraste, colores oscuros y botones más grandes.',
     },
+  },
+  guide: {
+    title: 'Visita guiada', take: 'Hacer la visita guiada', off: 'Apagar la guía', about: 'Seis paradas cortas sobre cómo se construyó este portal y por qué. Unos cinco minutos, para leer o escuchar.',
+    afterSignIn: 'La guía está encendida. Se abre después de iniciar sesión y no suena nada hasta que pulse Reproducir. Para esta visita, elija la cuenta de Jordan Rivera.', isOn: 'La guía está encendida. Los números rosados marcan las paradas.',
+    stop: (n, title) => `Parada ${n} de la visita: ${title}`, where: (n, of, page) => `Parada ${n} de ${of} · ${page}`, words: 'Lo que dice esta parada',
+    smaller: 'Hacer pequeña', bigger: 'Hacer grande', close: 'Cerrar', play: 'Reproducir', pause: 'Pausar', resume: 'Seguir', previous: 'Anterior', next: 'Siguiente', finish: 'Terminar', speed: 'Velocidad', noVoice: 'Este navegador no puede leer en voz alta. Todas las palabras están aquí.',
+    parts: { problem: 'El problema.', decision: 'La decisión.', checked: 'Cómo se comprobó.', real: 'Lo que necesita un portal real.' },
+    proof: 'Ver las pruebas', proofs: { code: 'El código', test: 'La prueba', doc: 'El documento' }, newTab: '(se abre en una pestaña nueva)',
+    missing: 'Esta parada no está en la página del expediente que tiene abierto. Inicie sesión con la cuenta de Jordan Rivera para verla. Aquí puede leer sobre ella de todos modos.',
   },
   needs: {
     title: 'Necesidades de comunicación', contactQ: '¿Cómo debe comunicarse la clínica con usted?', any: 'Teléfono, mensaje de texto o mensaje seguro', written: 'Solo mensaje de texto o mensaje seguro, sin llamadas',

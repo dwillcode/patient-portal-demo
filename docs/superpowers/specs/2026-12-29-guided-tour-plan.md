@@ -1,6 +1,8 @@
 # Guided tour: draft plan
 
-**Status:** approved, to be built after portal step 7. Nothing is built yet.
+**Status:** approved. The guide and the Highlights tour are built. The other stops and tours, and recordings, come later.
+
+The Highlights are: One thing first, Easy-read notes, An AI helper with limits, 911 comes first, Access for everyone, and A log that shows tampering. All six work from Jordan's account, so nobody has to switch sign-ins.
 
 ## The idea
 

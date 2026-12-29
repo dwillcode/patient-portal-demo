@@ -1,3 +1,4 @@
+import { StopButton } from '../guide/Guide'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { FollowUpQuestion, RawLine, Section, Source } from '../assistant/assistant'
 import { checkSources, practiceOnly, urgent, type Urgent } from '../assistant/guard'
@@ -53,6 +54,7 @@ function Notices() {
   const x = t.prep
   return (
     <section className="prep-notices" aria-label={x.notices}>
+      <StopButton id="prep" />
       <div className="prep-note warn" data-notice="accuracy"><p><strong>{x.accuracyH}</strong> <NameIn text={x.accuracy(who)} /></p></div>
       <div className="prep-note bad" data-notice="emergency"><p><strong>{x.emergencyH}</strong> {x.emergency}</p></div>
     </section>

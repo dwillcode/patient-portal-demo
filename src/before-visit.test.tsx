@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import axe from 'axe-core'
-import { $, byText, chooseLanguage, click, go, mount, openRecord, setValue, signIn, wait } from './test-helpers'
+import { $, byText, chooseLanguage, click, go, mount, openRecord, setValue, signIn, until, wait } from './test-helpers'
 import { audit } from './security/audit'
 import { appointments } from './data/patient'
 import { records } from './data/households'
@@ -146,6 +146,8 @@ describe('changing the time', () => {
     expect(card('a1').querySelector('.when')!.textContent).toContain('January 12')
     expect(card('a1').textContent).toContain('Fast for 8 hours')
     expect(document.activeElement).toBe(q('[data-item=a1]'))
+    // Entries are fingerprinted in the background, so wait for this one.
+    await until(() => actions().includes('APPOINTMENT_MOVED Patient/jordan/appointment/a1'))
     expect(actions()).toContain('APPOINTMENT_MOVED Patient/jordan/appointment/a1')
     await click(inCard('a1', 'Reschedule'))
     expect(q('input[name=move-a1][value="2027-01-12T15:30"]')).toBeNull()

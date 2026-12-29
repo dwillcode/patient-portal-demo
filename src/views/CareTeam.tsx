@@ -1,3 +1,4 @@
+import { OnThisPage } from '../components/Jump'
 import { useState } from 'react'
 import { Badge, Card, ClinicContact, PageHead } from '../components/ui'
 import { NameIn } from '../components/PersonLink'
@@ -41,6 +42,7 @@ export function CareTeam() {
   return (
     <>
       <PageHead title={x.title} lead={<NameIn text={x.lead(who)} />} />
+      <OnThisPage />
       <Card title={x.whoToContact}>
         <p className="error-box"><strong>{t.contact.emergency}</strong></p>
         <ul className="list needs">

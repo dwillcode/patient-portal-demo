@@ -1,3 +1,4 @@
+import { useStickyBars } from '../sticky'
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { check } from '../config/schema'
 import { ThemePicker } from '../components/ThemePicker'
@@ -92,6 +93,7 @@ function Shell({ user, onSignOut }: { user: Staff; onSignOut: (timedOut: boolean
   const modal = useRef<HTMLDivElement>(null)
   const count = draft ? changes(published, draft.config).length : 0
   const problems = draft ? check(draft.config).length : 0
+  useStickyBars('.admin-top', '.admin-top')
   const idle = useIdleTimeout({ timeoutMs: TIMEOUT, warnMs: WARN, enabled: true, onTimeout: () => onSignOut(true) })
 
   useEffect(() => {
