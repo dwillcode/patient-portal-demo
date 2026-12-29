@@ -95,15 +95,59 @@ function Tracker({ f }: { f: FollowUp }) {
   )
 }
 
-function FollowUpStatus({ r, f, onBook }: { r: LabResult; f: FollowUp; onBook: () => void }) {
-  const { setAppointments, log, toast } = usePortal()
-  const { t, td } = useT()
+/** Books a follow-up for one named result. A phone call instead when online booking is off or this account can't open visits. */
+function BookFollowUp({ r, onBook, open }: { r: LabResult; onBook: () => void; open?: boolean }) {
+  const { canSee } = usePortal()
+  const { t } = useT()
   const { features, practice } = useConfig()
+  const label = t.results.presetTitle(testName(r))
+  return features.booking && canSee('appointments')
+    ? <button type="button" className="btn primary sm" aria-expanded={open} onClick={onBook}>{label}</button>
+    : <a className="btn ghost sm" href={`tel:${practice.phone.replace(/\D/g, '')}`}>{t.appts.callToBook(practice.phone)}<span className="sr">. {label}</span></a>
+}
+
+function usePreset(r: LabResult): BookPreset {
+  const { who, data } = usePortal()
+  const { t } = useT()
+  const name = testName(r)
+  return {
+    providerId: data.patient.pcpId, type: 'Results follow-up', resultIds: [r.id],
+    reason: t.results.presetReason(who, name, fmtDate(r.date)), title: t.results.presetTitle(name),
+  }
+}
+
+/** One line of the follow-up list. If nothing is booked, the visit can be booked right here. */
+function FollowUpRow({ r, f }: { r: LabResult; f: FollowUp }) {
+  const { allAppointments } = usePortal()
+  const { t } = useT()
   const x = t.results
-  /** With online booking off, following up is a phone call. */
-  const book = (label: string, cls: string) => features.booking
-    ? <button className={cls} onClick={onBook}>{label}</button>
-    : <a className="btn ghost sm" href={`tel:${practice.phone.replace(/\D/g, '')}`}>{t.appts.callToBook(practice.phone)}</a>
+  const preset = usePreset(r)
+  const [booking, setBooking] = useState(false)
+  const row = useRef<HTMLLIElement>(null)
+  const unbooked = f.kind === 'suggested' || f.kind === 'cancelled'
+  const focus = (sel: string) => setTimeout(() => row.current?.querySelector<HTMLElement>(sel)?.focus(), 0)
+  const toggle = () => { setBooking(!booking); if (!booking) focus('form h2') }
+  // Closing the form returns to the line it came from, which now says whether a visit is booked.
+  const done = () => { setBooking(false); focus('.fu-name') }
+  return (
+    <li ref={row} data-followup={r.id}>
+      <span className="fu-name" tabIndex={-1}><strong><Terms text={testName(r)} /></strong> <span className="muted small">{num(r.value)} <Terms text={r.unit} />, {fmtDate(r.date)}</span></span>
+      <span className="fu">
+        <Badge tone={f.kind === 'done' ? 'good' : f.kind === 'booked' ? 'info' : f.kind === 'cancelled' ? 'bad' : 'warn'}>
+          {f.kind === 'done' ? x.done : f.kind === 'booked' ? x.booked(fmtDate(f.appt.start)) : f.kind === 'cancelled' ? x.cancelled : x.notBooked}
+        </Badge>
+        {unbooked && <BookFollowUp r={r} open={booking} onBook={toggle} />}
+      </span>
+      <div className="fu-form"><Reveal>{booking && unbooked && <BookForm preset={preset} taken={takenTimes(allAppointments)} onDone={done} />}</Reveal></div>
+    </li>
+  )
+}
+
+function FollowUpStatus({ r, f, onBook }: { r: LabResult; f: FollowUp; onBook: () => void }) {
+  const { setAppointments, log, toast, canSee } = usePortal()
+  const { t, td } = useT()
+  const { features } = useConfig()
+  const x = t.results
   const complete = () => {
     if (f.kind !== 'booked') return
     setAppointments(list => list.map(a => (a.id === f.appt.id ? { ...a, status: 'Completed' } : a)))
@@ -112,11 +156,11 @@ function FollowUpStatus({ r, f, onBook }: { r: LabResult; f: FollowUp; onBook: (
   }
   switch (f.kind) {
     case 'not-needed':
-      return <div className="fu"><span className="muted small">{x.notNeeded}</span>{features.booking && book(x.bookAnyway, 'link-btn')}</div>
+      return <div className="fu"><span className="muted small">{x.notNeeded}</span>{features.booking && canSee('appointments') && <button className="link-btn" onClick={onBook}>{x.bookAnyway}</button>}</div>
     case 'suggested':
-      return <div className="fu"><Badge tone="warn">{x.suggested}</Badge>{book(x.bookFollowUp, 'btn primary sm')}</div>
+      return <div className="fu"><Badge tone="warn">{x.suggested}</Badge><BookFollowUp r={r} onBook={onBook} /></div>
     case 'cancelled':
-      return <div className="fu"><Badge tone="bad">{x.fuCancelled}</Badge>{book(x.bookAgain, 'btn primary sm')}</div>
+      return <div className="fu"><Badge tone="bad">{x.fuCancelled}</Badge><BookFollowUp r={r} onBook={onBook} /></div>
     case 'booked':
       return (
         <div className="fu col">
@@ -131,17 +175,14 @@ function FollowUpStatus({ r, f, onBook }: { r: LabResult; f: FollowUp; onBook: (
 }
 
 function ResultItem({ r }: { r: LabResult }) {
-  const { appointments, allAppointments, who, data, prefs } = usePortal()
+  const { appointments, allAppointments, who, prefs } = usePortal()
   const { t } = useT()
   const [booking, setBooking] = useState(false)
   const f = followUpFor(r.id, r.flag, appointments)
   const name = testName(r)
   const e = explain(r, who)
   const easy = explainEasy(r, who)
-  const preset: BookPreset = {
-    providerId: data.patient.pcpId, type: 'Results follow-up', resultIds: [r.id],
-    reason: t.results.presetReason(who, name, fmtDate(r.date)), title: t.results.presetTitle(name),
-  }
+  const preset = usePreset(r)
   const spoken = prefs.easyRead
     ? `${name}. ${easy.status} ${easy.checks} ${easy.next}`
     : `${name}. ${e.status}. ${t.results.whatItMeasures} ${e.meaning} ${e.comparison}${e.context ? ` ${e.context}` : ''} ${e.nextStep}`
@@ -238,14 +279,7 @@ export function Results() {
       {reports.length > 0 && <Card title={<NameIn text={x.followUps(who)} />} aside={<Badge tone={openCount ? 'warn' : 'good'}>{openCount ? x.open(openCount) : x.allDone}</Badge>}>
         {tracked.length ? (
           <ul className="list">
-            {tracked.map(({ r, f }) => (
-              <li key={r.id}>
-                <span><strong><Terms text={testName(r)} /></strong> <span className="muted small">{num(r.value)} <Terms text={r.unit} />, {fmtDate(r.date)}</span></span>
-                <Badge tone={f.kind === 'done' ? 'good' : f.kind === 'booked' ? 'info' : f.kind === 'cancelled' ? 'bad' : 'warn'}>
-                  {f.kind === 'done' ? x.done : f.kind === 'booked' ? x.booked(fmtDate(f.appt.start)) : f.kind === 'cancelled' ? x.cancelled : x.notBooked}
-                </Badge>
-              </li>
-            ))}
+            {tracked.map(({ r, f }) => <FollowUpRow key={r.id} r={r} f={f} />)}
           </ul>
         ) : <p className="muted">{x.nothing}</p>}
         <p className="muted small">{x.staysOpen}</p>

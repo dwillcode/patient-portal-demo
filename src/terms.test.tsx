@@ -27,7 +27,7 @@ function check(lang: Lang, where: string, undefinedHere: Set<string>, unmarked: 
     const rest = findTerms(text, lang).filter(x => !x.id).map(x => x.text).join(' ')
     for (const [m] of rest.matchAll(ABBR)) if (!EVERYDAY.has(m)) undefinedHere.add(`${where}: ${m}`)
     if (p.closest(CANT_MARK) || where.endsWith('glossary')) continue
-    const section = p.closest('.card, .hero, .page-head')
+    const section = p.closest('.card, .hero, .page-head, .prep-notices')
     for (const x of findTerms(text, lang)) if (x.id && !section?.querySelector(`[data-term="${x.id}"]`)) unmarked.add(`${where}: ${x.text}`)
   }
 }

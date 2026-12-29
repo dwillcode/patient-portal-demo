@@ -1,6 +1,6 @@
 # Portal features: research and plan
 
-**Status:** approved, with one change: anything that would need a paid or outside service is simulated instead of left out. Steps 1 to 6 are built.
+**Status:** approved, with one change: anything that would need a paid or outside service is simulated instead of left out. Steps 1 to 7 are built.
 
 ## The short version
 
@@ -29,7 +29,7 @@ Epic (MyChart), Oracle Health and MEDITECH hold the largest shares of US acute c
 | Bills | [Pay, or set up a payment plan](https://www.mychart.org/l/en-us/help/billing/) | Pay | View charges; [pay by text](https://home.meditech.com/en/d/mktcontent/otherfiles/patientconnectupdates.pdf) | View only |
 | Price estimates | [Yes](https://apps.apple.com/us/app/mychart/id382952264) | Not found | Not found | **No** |
 | Video visits | Yes | Not found | [Yes](https://home.meditech.com/en/d/mktcontent/otherfiles/virtualcareflyer.pdf) | Can be booked, not joined |
-| AI helper | [Emmie](https://www.epic.com/software/emmie) | [Yes](https://www.oracle.com/news/announcement/oracle-health-ai-powered-patient-portal-generally-available-2026-08-12/) | Not found | Simulated, for visit preparation only |
+| AI helper | [Emmie](https://www.epic.com/software/emmie) | [Yes](https://www.oracle.com/news/announcement/oracle-health-ai-powered-patient-portal-generally-available-2026-08-12/) | Not found | Simulated: visit preparation, and a helper for using the portal |
 
 ## Best practices, and how the demo does
 

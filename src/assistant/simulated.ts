@@ -3,6 +3,7 @@
  * patients. No AI service is called and nothing leaves the page.
  */
 import { plain } from './guard'
+import { asked, whereIs, type AnswerId } from './helper'
 import type { Assistant, FollowUpQuestion, RawLine } from './assistant'
 
 type Script = { lines: RawLine[]; concerns: { text: { en: string; es: string }; reply: FollowUpQuestion }[] }
@@ -60,7 +61,22 @@ export const mistake: RawLine = {
   text: { en: 'Ask about the warfarin dose.', es: 'Preguntar por la dosis de warfarina.' },
 }
 
+/** Stands in for a model reading the question. The first match wins, so the narrower ones come first. */
+const PICKS: [AnswerId, RegExp][] = [
+  ['checkin', /\bcheck(ing)?[- ]?in\b.*(online|visit|appointment)|^(how|when|where|can) .*\bcheck[- ]?in$|registr(o|ar|arme) .*(en linea|cita)|registrarme$/],
+  ['move', /\b(move|cancel|reschedule|change|cambio|cambiar|cancelar|cancelo|reprogramar|mover)\b.*\b(visit|appointment|cita)/],
+  ['book', /\b(book|schedule|make|pido|pedir|programar|agendar|sacar)\b.*\b(visit|appointment|cita)/],
+  ['visit', /\b(when|what time|what day|cuando|a que hora)\b.*\b(visit|appointment|cita)|\bnext (visit|appointment)\b|\bproxima cita\b/],
+  ['who', /\bwho (can|could|has|is able) .*(see|open|view|access)|\bquien(es)? (puede|pueden) (ver|abrir)/],
+  ['copy', /\b(download|print|copy|descargar|imprimir|copia)\b.*\b(record|records|summary|history|expediente|historial|resumen)/],
+  ['pay', /^(how|where|can) .*\bpay\b|\bpayment plan|^(como|donde|puedo) .*\b(pago|pagar)\b|plan de pagos/],
+  ['owe', /\b(owe|balance|debo|saldo)\b/],
+  ['text', /\b(text|letters|font|words)\b.*\b(big|bigger|large|larger|size)|\b(big|bigger|larger|increase)\b.*\b(text|letters|font|words)|\bdark mode\b|\b(letra|texto)\b.*\b(grande|tamano)|\b(mas grande|agrandar|aumentar)\b.*\b(letra|texto)\b|\bmodo oscuro\b/],
+  ['write', /^(how|where|can) .*\b(message|write to|contact|email)\b|^(como|donde|puedo) .*\b(mensaje|escrib\w*|contact\w*)\b/],
+]
+
 export const simulatedAssistant: Assistant = {
+  async pick(question) { const s = asked(question); return whereIs(s) ?? PICKS.find(([, r]) => r.test(s))?.[0] ?? null },
   async draft(visitId) { return scripts[visitId]?.lines ?? [] },
   async followUp(visitId, concern) {
     const said = plain(concern).replace(/[.!]+$/, '')

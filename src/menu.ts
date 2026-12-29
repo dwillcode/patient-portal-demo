@@ -10,7 +10,7 @@ export const GROUPS = {
   care: ['appointments', 'messages', 'care-team'],
   health: ['results', 'medications', 'record'],
   account: ['billing', 'choices', 'settings', 'security'],
-  help: ['glossary', 'about'],
+  help: ['helper', 'glossary', 'about'],
 } as const satisfies Record<string, readonly Section[]>
 export type Group = keyof typeof GROUPS
 

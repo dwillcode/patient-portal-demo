@@ -10,6 +10,7 @@ import type { CheckInAnswers } from './visits'
 import type { Share } from './portable'
 import { effective, timingOf, useChoices } from './choices'
 import { startingReadings, type Reading } from './readings'
+import type { Asked } from './views/Helper'
 import { settle, type Payment } from './bills'
 import type { PrepLine } from './views/VisitPrep'
 import { applyPrefs, loadPrefs, osPrefersReducedMotion, savePrefs, type Prefs } from './prefs'
@@ -54,6 +55,9 @@ function usePortalState(account: Persona) {
   const [outsideBy, setOutsideBy] = useState(() => byRecord<boolean>(persona, () => false))
   /** Reports someone has opened since signing in, so Home stops calling them new. */
   const [seenReports, setSeenReports] = useState<string[]>([])
+  /** Questions put to the helper, by record, and one being typed. In memory only. */
+  const [askedBy, setAskedBy] = useState(() => byRecord<Asked[]>(persona, () => []))
+  const [askText, setAskText] = useState('')
   const [toasts, setToasts] = useState<Toast[]>([])
   const [prefs, setPrefsState] = useState<Prefs>(() => { const p = loadPrefs(persona.user.id); applyPrefs(p); return p })
   const setPref = <K extends keyof Prefs>(k: K, v: Prefs[K]) => setPrefsState(p => { const next = { ...p, [k]: v }; savePrefs(persona.user.id, next); applyPrefs(next); return next })
@@ -115,7 +119,7 @@ function usePortalState(account: Persona) {
     /** Whose record is open, for wording like "Your result" or "Evelyn's result" in any language. */
     who: { self, name: data.patient.preferred } as Who,
     /** Allowed for this account and turned on by the practice. */
-    canSee: (s: Section) => canOpen(access, s) && (s !== 'billing' || features.billing),
+    canSee: (s: Section) => canOpen(access, s) && (s !== 'billing' || features.billing) && (s !== 'helper' || features.helper),
     results: resultsOf(recordId), resultsOf,
     waiting: waitingOn(recordId), showEarly: (id: string) => setShownEarly(l => [...l, id]),
     /** Whether this account can see one report right now: shared with them, and not waiting. */
@@ -135,6 +139,7 @@ function usePortalState(account: Persona) {
     seenReports, markSeen: (id: string) => setSeenReports(l => (l.includes(id) ? l : [...l, id])),
     readings: readingsBy[recordId], setReadings: scoped<Reading[]>(setReadingsBy),
     outsideOn: outsideBy[recordId], setOutsideOn: scoped<boolean>(setOutsideBy),
+    asked: askedBy[recordId], setAsked: scoped<Asked[]>(setAskedBy), askText, setAskText,
     toasts, toast, log, prefs, setPref, resetPrefs,
     timeoutMin: prefs.timeoutMin,
   }

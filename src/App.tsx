@@ -9,6 +9,7 @@ import { PortalProvider, usePortal } from './store'
 import { LanguageProvider, tr, useT } from './i18n'
 import { LanguagePicker } from './components/LanguagePicker'
 import { ThemePicker } from './components/ThemePicker'
+import { Helper } from './views/Helper'
 import { applyPrefs, defaultPrefs } from './prefs'
 import { SignIn } from './views/SignIn'
 import { Home } from './views/Home'
@@ -45,6 +46,7 @@ export const routes = [
   { id: 'choices', label: 'Your choices', icon: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', View: Choices },
   { id: 'settings', label: 'Settings', icon: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L4.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4z', View: Settings },
   { id: 'security', label: 'Security & privacy', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', View: Security },
+  { id: 'helper', label: 'Portal helper', icon: 'M4 5h16v11H9l-5 4zM9.8 8.6a2.2 2.2 0 1 1 3.2 2c-.7.4-1 .8-1 1.4M12 14v.2', View: Helper },
   { id: 'glossary', label: 'Glossary', icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6', View: Glossary },
   { id: 'about', label: 'How it was built', icon: 'M12 8v5M12 16v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', View: About },
 ] as const
@@ -54,9 +56,10 @@ const isRoute = (h: string): h is RouteId => routes.some(r => r.id === h)
 const readHash = (): RouteId => { const h = parseHash().route; return isRoute(h) ? h : 'home' }
 
 /** Which feature an address needs, if the practice has it turned off. */
-const turnedOff = (l: Loc): 'billing' | 'prep' | 'checkin' | 'share' | 'pay' | 'video' | 'outside' | 'readings' | null => {
+const turnedOff = (l: Loc): 'billing' | 'prep' | 'checkin' | 'share' | 'pay' | 'video' | 'outside' | 'readings' | 'helper' | null => {
   const { features } = getConfig()
   if (l.route === 'billing' && !features.billing) return 'billing'
+  if (l.route === 'helper' && !features.helper) return 'helper'
   if (l.route === 'appointments' && l.item.startsWith('checkin-') && !features.checkIn) return 'checkin'
   if (l.route === 'billing' && l.item === 'pay' && !features.payments) return 'pay'
   if (l.route === 'appointments' && l.item.startsWith('video-') && !features.video) return 'video'

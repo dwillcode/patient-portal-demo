@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { FollowUpQuestion, RawLine, Section, Source } from '../assistant/assistant'
 import { checkSources, practiceOnly, urgent, type Urgent } from '../assistant/guard'
 import { examples, mistake, simulatedAssistant as assistant } from '../assistant/simulated'
+import { AskPractice } from '../components/AskPractice'
 import { Reveal, RevealList } from '../components/Reveal'
 import { NameIn } from '../components/PersonLink'
 import { ProviderPhoto, providerById } from '../components/Provider'
@@ -10,7 +11,6 @@ import { Badge, Card, PageHead } from '../components/ui'
 import { type Appointment } from '../data/patient'
 import { testName } from '../fhir/explain'
 import type { LabResult } from '../fhir/results'
-import { useConfig } from '../config/live'
 import { useT, type Lang } from '../i18n'
 import { fmtDate, fmtDay, fmtTime, nowStamp, num } from '../lib'
 import { link } from '../nav'
@@ -28,7 +28,6 @@ export interface PrepLine {
 const MAX_LINE = 200
 const MAX_LINES = 14
 const same = (s: string): Record<Lang, string> => ({ en: s, es: s })
-const digits = (n: string) => n.replace(/\D/g, '')
 
 /** What the open record holds that a list may point to. */
 function useSources(visit: Appointment): Source[] {
@@ -57,25 +56,6 @@ function Notices() {
       <div className="prep-note warn" data-notice="accuracy"><p><strong>{x.accuracyH}</strong> <NameIn text={x.accuracy(who)} /></p></div>
       <div className="prep-note bad" data-notice="emergency"><p><strong>{x.emergencyH}</strong> {x.emergency}</p></div>
     </section>
-  )
-}
-
-/** Sends questions about a result or a medicine to the practice. */
-function AskPractice({ about, providerId, children }: { about: 'result' | 'medicine'; providerId: string; children?: ReactNode }) {
-  const { who } = usePortal()
-  const { practice: clinic } = useConfig()
-  const { t, td } = useT()
-  const x = t.prep
-  const doc = td(providerById(providerId)?.name)
-  return (
-    <div className="prep-note info" data-notice={about}>
-      <p><strong>{about === 'result' ? x.practiceH : x.medicineH}</strong> <NameIn text={about === 'result' ? x.practice(who, doc, clinic.name, clinic.phone) : x.medicine(doc, clinic.name, clinic.phone)} /></p>
-      <div className="row">
-        <a className="btn ghost sm" href={link('messages', `new-${providerId}`)}>{x.message(doc)}</a>
-        <a className="btn ghost sm" href={`tel:${digits(clinic.phone)}`}>{x.call(clinic.phone)}</a>
-        {children}
-      </div>
-    </div>
   )
 }
 

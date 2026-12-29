@@ -8,6 +8,7 @@ export const FEATURE_INFO: Record<Feature, { name: string; off: string }> = {
   booking: { name: 'Online booking', off: 'Patients see your phone number instead. They can still see and cancel visits.' },
   waitlist: { name: 'Requests for an earlier time', off: 'Hides the request on upcoming visits. Needs online booking.' },
   checkIn: { name: 'Online check-in', off: 'Patients check in at the front desk.' },
+  helper: { name: 'Portal helper (simulated AI)', off: 'Hides the page that answers questions about using the portal.' },
   visitPrep: { name: 'Get ready for your visit (simulated AI)', off: 'Hides the button on upcoming visits.' },
   sharing: { name: 'Share codes (simulated)', off: 'Hides share codes. Patients can still print or download their record.' },
   video: { name: 'Video visits (simulated)', off: 'Hides the video call. Patients still see the visit and can call you.' },

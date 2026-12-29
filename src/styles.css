@@ -283,7 +283,7 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .explain{background:var(--soft);border-radius:10px;padding:12px 14px}
 .explain p{margin:0 0 6px;font-size:0.9375rem}.explain p:last-child{margin:0}
 .explain-h{font-weight:700}
-.fu{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.fu.col{flex-direction:column;align-items:start;gap:6px}
+.fu{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.fu-form{flex:1 1 100%;min-width:0}.fu-form:empty{display:none}.list .fu .btn{white-space:normal;height:auto;text-align:start}.fu.col{flex-direction:column;align-items:start;gap:6px}
 .done-txt{color:var(--good);font-weight:600}
 .tracker{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .tracker li{font-size:0.8125rem;font-weight:600;padding:4px 10px 4px 22px;border-radius:999px;background:var(--soft);color:var(--muted);position:relative}
@@ -533,6 +533,7 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 .stage{position:relative;display:grid;place-items:center;padding:24px;border-radius:14px;background:var(--deep)}.self-view{position:absolute;right:14px;bottom:14px}.video .card>*,.reading-form{margin-bottom:14px}.video h3{margin:18px 0 8px}
 .said{margin:0;padding:0;list-style:none;display:grid;gap:8px}.said li{padding:10px 14px;border-radius:12px;background:var(--soft)}.said .mine{border-inline-start:4px solid var(--teal)}.say{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-top:14px}.say label{flex:1 1 240px;margin:0}
 .reading-form .row{align-items:end}.reading-form label{flex:1 1 140px;max-width:220px;margin:0}.reading-form h3{margin:14px 0 8px}.reading-saved{margin:12px 0;font-weight:600}.reading-saved:empty{display:none}
+.ask-list{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:8px}.ask-list .btn{white-space:normal;text-align:start;height:auto;padding-block:6px}.helper h2,.helper .answer h3{margin:0 0 12px}.helper section>.answer+.answer{margin-top:16px}.answer h2:focus{outline-offset:3px}.helper .card>:last-child{margin-bottom:0}.helper .prep-notices>p{margin:0}.helper .say+p{margin-top:8px}.answer .link-btn{padding-inline:0}
 .suggest p{margin:0 0 8px}
 .print-title{font-size:1.75rem;font-weight:700}
 .print-only{display:none}
