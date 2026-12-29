@@ -17,7 +17,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const en = {
   meta: { appName: 'Patient portal demo', portal: 'Patient portal', demo: 'Demo', title: (page: string, name: string) => `${page} · ${name} · Patient portal demo`, signInTitle: 'Sign in', codeTitle: 'Enter your code' },
   lang: { label: 'Language', changed: 'Language changed to English.' },
-  routes: { home: 'Home', appointments: 'Appointments', messages: 'Messages', 'care-team': 'Care Team', results: 'Test results', medications: 'Medications', billing: 'Billing', record: 'Health summary', choices: 'Your choices', settings: 'Settings', security: 'Security & privacy', helper: 'Portal helper', glossary: 'Glossary', about: 'How it was built' },
+  routes: { home: 'Home', appointments: 'Appointments', messages: 'Messages', 'care-team': 'Care Team', results: 'Test results', medications: 'Medications', billing: 'Billing', record: 'Health summary', choices: 'Your choices', settings: 'Settings', security: 'Security & privacy', helper: 'Portal helper', asl: 'ASL videos', glossary: 'Glossary', about: 'How it was built' },
   shell: {
     skip: 'Skip to content', navLabel: 'Portal sections', menu: 'Menu', closeMenu: 'Close menu', onThisPage: 'On this page', toTop: 'Back to top',
     collapse: 'Collapse sidebar', expand: 'Expand sidebar',
@@ -39,7 +39,7 @@ const en = {
       home: 'start main overview dashboard', appointments: 'visits calendar schedule book cancel reschedule move check in directions map video call telehealth', messages: 'inbox email write ask question contact nurse',
       'care-team': 'doctor doctors providers nurse specialist contact phone', results: 'labs lab tests blood work reports', medications: 'medicine medicines meds drugs pills prescriptions rx refill refills renew',
       billing: 'bill bills pay payment balance owe cost money insurance statement receipt', record: 'conditions allergies vaccines shots immunizations vitals history my record', choices: 'preferences share sharing privacy caregiver family access proxy pharmacy reminders',
-      settings: 'line letter spacing narrow reading dyslexia magnifier language spanish text size font bigger contrast dark light theme mode motion timeout accessibility', security: 'password log activity who opened safety hipaa', helper: 'ai assistant chat ask question help how do i support', glossary: 'definitions meaning words terms abbreviations', about: 'demo technology code',
+      settings: 'line letter spacing narrow reading dyslexia magnifier language spanish text size font bigger contrast dark light theme mode motion timeout accessibility', security: 'password log activity who opened safety hipaa', helper: 'ai assistant chat ask question help how do i support', asl: 'american sign language deaf signing signer video', glossary: 'definitions meaning words terms abbreviations', about: 'demo technology code',
     } as Record<string, string>,
     /** Each task's name, then other words that find it. */
     tasks: {
@@ -49,7 +49,7 @@ const en = {
       pay: ['Pay a bill', 'payment plan card balance owe monthly'], estimate: ['Estimate a cost', 'price how much visit'],
       who: ['Choose who can see your record', 'sharing caregiver family access privacy proxy'], timing: ['Choose when results show', 'test results labs timing wait reviewed'],
       needs: ['Set communication needs', 'interpreter deaf hearing hard asl sign language captions text only no calls large print blind accommodations'],
-      pharmacy: ['Change pharmacy', 'drugstore preferred refills medicine'], remind: ['Set reminders', 'text email notifications alerts'],
+      pharmacy: ['Change pharmacy', 'drugstore preferred refills medicine'], report: ['Report an accessibility problem', 'barrier complaint feedback broken screen reader keyboard disability problem bug'], remind: ['Set reminders', 'text email notifications alerts'],
     } as Record<TaskId, [string, string]>,
   },
   dob: (d: string) => `Date of birth: ${d}`,
@@ -426,6 +426,11 @@ const en = {
     type: 'Type instead of talking', send: 'Send',
     urgentBody: "Don't rely on the video call. What you typed doesn't reach emergency services.", crisisBody: "988 is the Suicide and Crisis Lifeline. It's free, private and open day and night. If anyone is in danger now, call or text 911.",
     ended: 'You left the call. The visit is still on your list, because this was only a demo.', endedNote: (name: string) => `After a real visit, a summary would be added to ${name}'s past visits.`, rejoin: 'Join again',
+    large: 'Bigger captions', role: { sign: 'Sign language interpreter', spoken: 'Spoken-language interpreter' }, needOne: 'Need an interpreter? Set it under Your choices',
+    largest: 'Who is largest on screen', same: 'All the same size',
+    onScreen: (all: string[], big: string) => `On screen: ${all.join(', ')}. ${big ? `${big} is largest.` : 'All are the same size.'}`,
+    noSigning: "The interpreter is a plain drawing. We don't show made-up signing.",
+    notHere: (what: string) => `${what}: not confirmed, so nobody has joined.`, wait: "You don't have to go on without one. Ask the clinic to find one, or to move the visit.",
     lines: {
       a2: ['Hi Jordan, this is Dr. Park. Can you see and hear me?', "Your A1c has come down over the past year. That's good progress.", 'How have your blood sugars been at home?', "Thanks. We'll go over your plan together, and I'll write it in your visit summary.", 'Do you have any questions for me before we finish?'],
       sm1: ['Hi Alicia, hi Sofia. This is Dr. Shah. Can you see and hear me?', "How has Sofia's breathing been since we last talked?", 'Sofia, can you show me how you use your inhaler?', "Thank you. I'll write what we decide in the visit summary.", 'Do you have any questions before we finish?'],
@@ -500,7 +505,7 @@ const en = {
     confirmedH: (what: string) => `${what}: confirmed.`, confirmed: (name: string) => `${name} will be at this visit. If the time changes, we ask again. (Simulated.)`,
     people: { sign: 'Riley Quinn', spoken: 'Sam Ortega' }, play: 'Play the clinic confirming (demo)',
     text: (n: string) => `Text ${n}`, relay: 'Relay service: 711', messageTeam: 'Message the care team', toBook: 'Contact the clinic to book, move or cancel a visit.',
-    signed: 'Please contact me by text or secure message only, not by phone.', sentWith: 'We add to your message that you want a text or secure message, not a phone call.',
+    asl: 'See ASL videos', signed: 'Please contact me by text or secure message only, not by phone.', sentWith: 'We add to your message that you want a text or secure message, not a phone call.',
   },
   choices: {
     title: 'Your choices', lead: 'Decide who sees your record, what help you need, when results show, where refills go and how we remind you. Change any of it at any time. In this demo, choices last until the page is reloaded.',
@@ -629,7 +634,7 @@ const en = {
       SIGN_IN_STARTED: 'Sign-in started', MFA_SUCCESS: 'Second factor passed', MFA_FAILED: 'Wrong code', MFA_LOCKED: 'Locked after wrong codes',
       VIEW: 'Viewed', PHI_REVEAL: 'Revealed', MESSAGE_SENT: 'Message sent', APPOINTMENT_BOOKED: 'Visit booked',
       APPOINTMENT_CANCELLED: 'Visit cancelled', FOLLOWUP_COMPLETED: 'Follow-up done', RECORD_SWITCHED: 'Opened record', REFILL_REQUESTED: 'Refill requested', ATTACHMENT_REJECTED: 'Attachment blocked',
-      SESSION_EXTENDED: 'Session extended', SESSION_TIMEOUT: 'Timed out', SIGN_OUT: 'Signed out', LANGUAGE_CHANGED: 'Language changed', FAMILY_VIEW: 'Family snapshot', RECORD_PRINTED: 'Record printed', RECORD_DOWNLOADED: 'Record downloaded', PAYMENT_MADE: 'Payment made', VIDEO_JOINED: 'Joined a video visit', VIDEO_LEFT: 'Left a video visit', OUTSIDE_CONNECTED: 'Other hospital connected', OUTSIDE_DISCONNECTED: 'Other hospital disconnected', READING_ADDED: 'Home reading added', NEEDS_CHANGED: 'Changed communication needs', INTERPRETER_CONFIRMED: 'Interpreter confirmed', SHARING_CHANGED: 'Sharing changed', SHARING_STOPPED: 'Sharing stopped', RESULTS_TIMING_CHANGED: 'Results timing changed', PHARMACY_CHANGED: 'Pharmacy changed', REMINDERS_CHANGED: 'Reminders changed', PAYMENT_PLAN_STARTED: 'Payment plan started', SHARE_CREATED: 'Share code made', SHARE_OPENED: 'Share code opened', SHARE_STOPPED: 'Sharing stopped', SHARE_EXPIRED: 'Share code ended', VISIT_SUMMARY_OPENED: 'Visit summary opened', VISIT_SUMMARY_PRINTED: 'Visit summary printed', APPOINTMENT_MOVED: 'Visit moved', WAITLIST_JOINED: 'Asked for an earlier time', WAITLIST_LEFT: 'Left the earlier-time list', EARLIER_TIME_TAKEN: 'Took an earlier time', CALENDAR_SAVED: 'Calendar file saved', CHECKIN_STARTED: 'Check-in started', CHECKIN_SENT: 'Checked in online', HELPER_ASKED: 'Asked the helper', VISIT_LIST_STARTED: 'Visit list started', URGENT_NOTICE_SHOWN: 'Emergency notice shown',
+      SESSION_EXTENDED: 'Session extended', SESSION_TIMEOUT: 'Timed out', SIGN_OUT: 'Signed out', LANGUAGE_CHANGED: 'Language changed', FAMILY_VIEW: 'Family snapshot', RECORD_PRINTED: 'Record printed', RECORD_DOWNLOADED: 'Record downloaded', PAYMENT_MADE: 'Payment made', VIDEO_JOINED: 'Joined a video visit', VIDEO_LEFT: 'Left a video visit', OUTSIDE_CONNECTED: 'Other hospital connected', OUTSIDE_DISCONNECTED: 'Other hospital disconnected', READING_ADDED: 'Home reading added', NEEDS_CHANGED: 'Changed communication needs', INTERPRETER_CONFIRMED: 'Interpreter confirmed', SHARING_CHANGED: 'Sharing changed', SHARING_STOPPED: 'Sharing stopped', RESULTS_TIMING_CHANGED: 'Results timing changed', PHARMACY_CHANGED: 'Pharmacy changed', REMINDERS_CHANGED: 'Reminders changed', PAYMENT_PLAN_STARTED: 'Payment plan started', SHARE_CREATED: 'Share code made', SHARE_OPENED: 'Share code opened', SHARE_STOPPED: 'Sharing stopped', SHARE_EXPIRED: 'Share code ended', VISIT_SUMMARY_OPENED: 'Visit summary opened', VISIT_SUMMARY_PRINTED: 'Visit summary printed', APPOINTMENT_MOVED: 'Visit moved', WAITLIST_JOINED: 'Asked for an earlier time', WAITLIST_LEFT: 'Left the earlier-time list', EARLIER_TIME_TAKEN: 'Took an earlier time', CALENDAR_SAVED: 'Calendar file saved', CHECKIN_STARTED: 'Check-in started', CHECKIN_SENT: 'Checked in online', ACCESS_PROBLEM_REPORTED: 'Accessibility problem reported', HELPER_ASKED: 'Asked the helper', VISIT_LIST_STARTED: 'Visit list started', URGENT_NOTICE_SHOWN: 'Emergency notice shown',
     } as Record<string, string>,
     hipaa: 'HIPAA technical safeguards, mapped', inDemo: 'In this demo', inProd: 'In production',
     safeguards: [
@@ -642,6 +647,28 @@ const en = {
     hipaaNote: "This is a front-end demo with synthetic data. It shows how the safeguards look and behave; it isn't itself a HIPAA-compliant system, which also needs a covered back end, a business associate agreement and administrative controls.",
     headers: 'Response headers for a production deploy', headersAria: 'Production response headers', noStore: 'no-store (on every response that carries patient data)',
     headersNote: "Shipped with the source for Netlify, Cloudflare Pages and Vercel. The live demo runs on GitHub Pages, which can't send response headers, so there only the Content Security Policy applies, as a meta tag, and it can't block other sites from framing the page.",
+  },
+  report: {
+    open: 'Report an accessibility problem', title: 'Report an accessibility problem', simulated: 'Simulated.', simulatedBody: 'Nothing is sent to a clinic.',
+    page: 'Which page was it on?', pageHint: "We note only the page's name, not what was on it or whose record was open.",
+    what: 'What got in your way?', whatHint: (n: number) => `For example, a button that couldn't be reached or words that weren't read out. Please leave out health details. Up to ${n} characters.`, need: 'Write what got in your way.',
+    uses: 'What do you use? Such as a screen reader, magnifier or keyboard', optional: '(optional)',
+    reply: 'How should we answer?', replies: { text: 'Text me at the number on my account', message: 'Send me a secure message', none: 'No answer needed' }, noCalls: "We won't call. You asked for text or message only.",
+    urgentBody: "Don't use this form for an emergency. What you typed doesn't reach emergency services.", again: "If it isn't an emergency, choose Send report again.",
+    send: 'Send report', thanks: 'Thank you. Your report is ready.', got: (page: string) => `It's about the page "${page}".`,
+    next: { text: 'A real clinic would text you an answer.', message: 'A real clinic would answer with a secure message.', none: "You asked for no answer." }, close: 'Close',
+    stuck: "Can't sign in, or can't use this page?",
+  },
+  asl: {
+    title: 'ASL videos', lead: 'A place for short videos about this portal in American Sign Language (ASL).',
+    noneH: 'No videos yet.', none: "They need to be made by a fluent Deaf signer, and we won't use computer-made signing. Until then, this page shows what each one will say.",
+    notYet: 'Video not made yet', words: 'What the video will say', later: 'Each video will have captions, keep these words next to it, and start only when you press Play.',
+    videos: [
+      { id: 'emergency', title: 'In an emergency', go: '', says: ['In an emergency, text or call 911. Texting 911 does not work everywhere. If your text does not go through, call 911 through a relay service.', 'In a mental health crisis, text or call 988.', 'Do not use this portal for an emergency. Nobody watches it all the time.'] },
+      { id: 'needs', title: 'Ask for an interpreter', go: 'Set communication needs', says: ['Open Your choices and find Communication needs. Check Sign language interpreter, then choose your sign language.', 'You only do this once. We use it for every upcoming visit.', 'Each visit shows if your interpreter is requested or confirmed. If it is not confirmed, you can text the clinic. You do not have to call.'] },
+      { id: 'results', title: 'Read your test results', go: 'Open test results', says: ['Open Test results. Each result shows your number and the usual range.', 'For shorter notes, open Settings and turn on Easy-read notes.', 'A word with dots under it has a meaning you can open. If you have a question, send your care team a message.'] },
+      { id: 'video', title: 'Join a video visit', go: 'Open appointments', says: ['Open Appointments and find your video visit.', 'When your interpreter is confirmed, you see the doctor and the interpreter together. You choose who is largest.', 'Captions are on from the start, and you can make them bigger. You can type instead of talking.'] },
+    ] as { id: 'emergency' | 'needs' | 'results' | 'video'; title: string; go: string; says: string[] }[],
   },
   glossary: {
     title: 'Glossary', lead: 'What the abbreviations and terms in this portal mean. On other pages, choose a term with a dotted underline to see its meaning there.',
@@ -688,6 +715,8 @@ const en = {
     realRows: [
       ['Portal settings and admin app', 'Working screens, demo roles', 'Settings stay in this browser. A real one needs a server that checks staff roles'],
       ['Communication needs', 'Working screens, simulated clinic', 'Saved once and used on visits, check-in and messages. A made-up interpreter is confirmed by a demo button'],
+      ['Accessibility reports', 'Working form, simulated sending', 'Only the name of the page goes in the log. A real one needs someone to read and answer them'],
+      ['ASL videos', 'Not made yet', 'The page shows the words each one will sign. A fluent Deaf signer has to make them'],
       ['Portal helper', 'Simulated AI, real safety checks', 'The AI only picks an answer from a set list. The portal writes it from the record. Urgent words are caught first'],
       ['Get ready for your visit', 'Simulated AI, real safety checks', 'The replies are written ahead of time. Reading the record, checking sources, catching urgent words and sending are working code'],
       ['Second factor, lockout, constant-time check', 'Real logic', 'The code arrives on screen instead of by text'],

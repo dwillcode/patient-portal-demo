@@ -10,7 +10,7 @@ export const GROUPS = {
   care: ['appointments', 'messages', 'care-team'],
   health: ['results', 'medications', 'record'],
   account: ['billing', 'choices', 'settings', 'security'],
-  help: ['helper', 'glossary', 'about'],
+  help: ['helper', 'asl', 'glossary', 'about'],
 } as const satisfies Record<string, readonly Section[]>
 export type Group = keyof typeof GROUPS
 
@@ -29,6 +29,7 @@ export const TASKS = [
   { id: 'timing', page: 'choices', item: 'results' },
   { id: 'pharmacy', page: 'choices', item: 'pharmacy', sees: 'medications' },
   { id: 'needs', page: 'choices', item: 'needs' },
+  { id: 'report', page: 'settings', item: 'report' },
   { id: 'remind', page: 'choices', item: 'reminders' },
 ] as const satisfies readonly { id: string; page: Section; item: string; needs?: Feature; own?: boolean; whole?: boolean; sees?: Section }[]
 export type TaskId = (typeof TASKS)[number]['id']

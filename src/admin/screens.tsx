@@ -253,6 +253,7 @@ const FIXED: [string, string][] = [
   ['Two-step sign-in and automatic sign-out', 'They protect health records if a password is stolen or a device is left open.'],
   ['Activity log', 'It records who opened which record. Turning it off would hide misuse.'],
   ['Secure messages and the main phone number', 'Patients always need a way to reach you. You can change the number but not remove it.'],
+  ['Report an accessibility problem', 'Someone the portal shuts out always needs a way to say so.'],
   ['Teen privacy rules', 'These depend on state law. A later version could offer reviewed choices.'],
 ]
 export function AlwaysOn(_: { user: Staff }) {

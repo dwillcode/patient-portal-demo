@@ -71,6 +71,10 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 
 49. **Choosing a tour (sign-in page).** With the guide on, the three tours should be read as radio buttons, each with its description. Choosing Security and privacy should announce that Evelyn Bell's account comes next. At the last stop, the panel should say that Alicia Moreno's account is needed, and after signing in with it the tour should carry on at "Two children, one name".
 
+50. **Interpreter on screen (Jordan, after 42, Appointments, video visit).** Join the call. The text "On screen" should name the doctor and the interpreter, and say who is largest. Change "Who is largest on screen": the new answer should be read once. Repeat with an interpreter that isn't confirmed: the note should say nobody has joined.
+51. **Report an accessibility problem (any page, at the end).** The button should say if it's expanded. Press Send report with nothing written: focus should return to the box and the error should be read. Write something and send it: focus should land on "Thank you", and the text should name the right page.
+52. **ASL videos (Help menu).** Each topic should be a heading, followed by "Video not made yet" and its words.
+
 ## Known limits to confirm
 
 - Some screen readers read the "·" separator aloud; note where it gets in the way.
