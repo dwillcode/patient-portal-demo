@@ -95,9 +95,9 @@ describe('family view rows', () => {
     await mount()
     await signIn('caregiver')
     const card = $().querySelector('.family-card[data-record="evelyn"]')!
-    const row = [...card.querySelectorAll<HTMLAnchorElement>('a.fam-row')].find(a => a.querySelector('.fam-k')?.textContent === 'Messages')!
+    const row = card.querySelector<HTMLAnchorElement>('[data-todo=message]')!
     expect(row.getAttribute('href')).toBe('#messages/et1?for=evelyn')
-    expect(nameOf(row)).toMatch(/^Read message Evelyn Bell Messages 1 unread$/)
+    expect(nameOf(row)).toMatch(/^Read message Evelyn Bell New message from /)
     expect(location.hash).toBe('#home?for=marcus')
     await go(hashOf(row))
     await until(() => current().includes('Evelyn'))
@@ -108,13 +108,15 @@ describe('family view rows', () => {
     await axeClean('family view with row links')
   })
 
-  it("keeps a teen's private sections as plain text, with no link", async () => {
+  it("lists nothing from a teen's private sections", async () => {
     await mount()
     await signIn('parent')
     const card = $().querySelector('.family-card[data-record="lucas"]')!
-    const plain = [...card.querySelectorAll('li.fam-row')].map(li => li.querySelector('.fam-k')!.textContent)
-    expect(plain).toEqual(['Messages', 'Results', 'Medications'])
-    for (const a of card.querySelectorAll<HTMLAnchorElement>('a.fam-row')) expect(a.getAttribute('href')).toMatch(/for=lucas$/)
+    expect(card.querySelector('[data-quick=message]')).toBeNull()
+    const links = [...card.querySelectorAll<HTMLAnchorElement>('.todo-item, [data-quick]')]
+    expect(links.length).toBeGreaterThan(0)
+    for (const a of links) expect(a.getAttribute('href')).not.toMatch(/messages|results|medications/)
+    for (const a of links) expect(a.getAttribute('href')).toMatch(/for=lucas$/)
   })
 
   it("never opens a record the account can't see", async () => {
@@ -130,15 +132,14 @@ describe('family view rows', () => {
 describe('choosing a record after following a ?for= link', () => {
   const switches = () => audit.list().filter(e => e.action === 'RECORD_SWITCHED').map(e => e.resource)
   const settle = () => act(async () => { await wait(50) })
-  const familyRow = (record: string, label: string) =>
-    [...$().querySelectorAll<HTMLAnchorElement>(`.family-card[data-record="${record}"] a.fam-row`)].find(a => a.querySelector('.fam-k')?.textContent === label)!
+  const book = (record: string) => $().querySelector(`.family-card[data-record="${record}"] [data-quick=book]`)
 
   it('keeps the choice, renames the address, logs one switch, and Back returns to the family view', async () => {
     await mount()
     await signIn('parent')
     audit.clear()
     expect(location.hash).toBe('#home?for=alicia')
-    await click(familyRow('mateo', 'Next visit'))
+    await click(book('mateo'))
     await until(() => current().includes('Mateo'))
     expect(location.hash).toMatch(/^#appointments\/.+\?for=mateo$/)
 
@@ -202,7 +203,7 @@ describe('Spanish action labels', () => {
     await mount()
     await signIn('caregiver')
     await chooseLanguage('es')
-    const rows = [...$().querySelectorAll('.fam-cta')].map(e => e.textContent)
+    const rows = [...$().querySelectorAll('.todo-cta')].map(e => e.textContent)
     expect(rows).toContain('Leer mensaje')
     expect(rows).toContain('Ver cita')
     await axeClean('family view in Spanish')

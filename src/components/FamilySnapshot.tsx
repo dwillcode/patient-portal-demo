@@ -1,17 +1,14 @@
-import { dueBills, settle, sum } from '../bills'
 import { useEffect, useState } from 'react'
 import { canOpen, records } from '../data/households'
-import { followUpFor, isOpen } from '../fhir/followup'
 import { audit } from '../security/audit'
 import { usePortal } from '../store'
 import { useConfig } from '../config/live'
 import { useT } from '../i18n'
-import { fmtDate, fmtDay, money } from '../lib'
+import { fmtDate } from '../lib'
 import { Avatar } from './Avatar'
 import { Badge } from './ui'
 import { NameIn, PersonLink } from './PersonLink'
-import { FamilyRow } from './Tile'
-import { link } from '../nav'
+import { QuickActions, TodoList, useTodos } from './Todo'
 
 export type FamilyMode = 'me' | 'all'
 const KEY = 'ppd.family'
@@ -37,17 +34,17 @@ export function FamilyToggle({ mode, onChange }: { mode: FamilyMode; onChange: (
 }
 
 /**
- * One card per record the account holder can open, built only from the
- * sections their access allows. A limited (teen) record says that some items
- * are private and shows nothing from them. Showing the snapshot is logged for
- * every record on it.
+ * One bucket per record the account holder can open, listing only what's new
+ * or needs doing, so nobody has to compare rows to find it. A limited (teen)
+ * record says that some items are private and shows nothing from them. Showing
+ * this is logged for every record on it.
  */
 export function FamilySnapshot() {
-  const { persona, allAppointments, allPayments, allThreads, chooseRecord, resultsOf } = usePortal()
+  const { persona, chooseRecord } = usePortal()
   const { t, td } = useT()
-  const f = t.family
-  const c = t.cta
   const { features } = useConfig()
+  const todos = useTodos()
+  const f = t.family
 
   useEffect(() => {
     for (const a of persona.access) audit.record(persona.user.id, 'FAMILY_VIEW', `Patient/${a.recordId}/snapshot`)
@@ -57,58 +54,32 @@ export function FamilySnapshot() {
     <section className="family" aria-labelledby="family-title">
       <div className="card-head"><h2 id="family-title">{f.title}</h2></div>
       <p className="muted">{f.lead}</p>
-      <ul className="family-grid">
+      <ul className="family-grid" role="list">
         {persona.access.map(a => {
-          const d = records[a.recordId]
-          const pt = d.patient
-          const see = (s: Parameters<typeof canOpen>[1]) => canOpen(a, s)
-          const appts = allAppointments[a.recordId] ?? []
-          const next = appts.filter(x => x.status === 'Upcoming').sort((x, y) => x.start.localeCompare(y.start))[0]
-          const unreadList = (allThreads[a.recordId] ?? []).filter(x => x.unread)
-          const unread = unreadList.length
-          const res = resultsOf(a.recordId)
-          const newest = res.reports[0]
-          const newCount = newest ? res.reports.filter(r => r.date === newest.date).length : 0
-          const openFu = res.reports.flatMap(r => r.results).filter(r => isOpen(followUpFor(r.id, r.flag, appts))).length
-          const renewList = d.medications.filter(m => m.refillsLeft === 0)
-          const renewals = renewList.length
-          const bills = dueBills(settle(d.statements, allPayments[a.recordId]))
-          const due = sum(bills)
-          const rec = a.recordId
-          const closed = a.level === 'limited' ? f.privateShort : t.choices.notSharedShort
-          const go = (route: string, item?: string) => link(route, item, rec)
+          const pt = records[a.recordId].patient
           const self = a.relation === 'self'
+          const { items, count } = todos(a.recordId)
+          const hidden = a.level === 'limited' ? [] : (['appointments', 'results', 'messages', 'medications', 'billing'] as const).filter(s => !canOpen(a, s) && (s !== 'billing' || features.billing))
           return (
             <li key={a.recordId} className="family-card" data-record={a.recordId}>
               <div className="family-who">
-                <Avatar recordId={a.recordId} size={72} decorative />
+                <Avatar recordId={a.recordId} size={56} decorative />
                 <div>
                   <h3><PersonLink recordId={a.recordId} /></h3>
                   <p className="muted small">{t.dob(fmtDate(pt.dob))} · {self ? f.you : td(a.label)}</p>
-                  {a.level === 'limited' && <Badge tone="warn">{t.record.limited}</Badge>}
                 </div>
+                <span className="family-badges">
+                  {a.level === 'limited' && <Badge tone="warn">{t.record.limited}</Badge>}
+                  {count > 0 && <Badge tone="info">{t.todo.count(count)}</Badge>}
+                </span>
               </div>
-              <ul className="family-facts">
-                <FamilyRow person={pt.name} label={f.nextVisit} value={!see('appointments') ? closed : next ? `${fmtDay(next.start)} · ${td(next.type)}` : f.noVisit}
-                  href={see('appointments') ? (next ? go('appointments', next.id) : go('appointments', features.booking ? 'new' : undefined)) : undefined}
-                  cta={next ? c.viewVisit : features.booking ? c.bookVisit : c.viewVisits} />
-                <FamilyRow person={pt.name} label={f.messages} value={see('messages') ? f.unread(unread) : closed}
-                  href={see('messages') ? (unread === 1 ? go('messages', unreadList[0].id) : unread ? go('messages') : go('messages', 'new')) : undefined}
-                  cta={unread === 1 ? c.readMessage : unread ? c.viewMessages : c.sendMessage} />
-                <FamilyRow person={pt.name} label={f.results} value={see('results') ? f.resultsLine(newCount, openFu) : closed}
-                  href={see('results') ? (newest && newCount === 1 ? go('results', newest.id) : go('results')) : undefined}
-                  cta={newest && newCount === 1 ? c.viewResult : c.viewResults} />
-                <FamilyRow person={pt.name} label={f.meds} value={see('medications') ? f.renewals(renewals) : closed}
-                  href={see('medications') ? (renewals === 1 ? go('medications', renewList[0].id) : go('medications')) : undefined}
-                  cta={renewals === 1 ? c.requestRenewal : c.viewMeds} />
-                {features.billing && <FamilyRow person={pt.name} label={f.balance} value={see('billing') ? money(due) : closed}
-                  href={see('billing') ? (bills.length === 1 ? go('billing', bills[0].id) : go('billing')) : undefined}
-                  cta={bills.length === 1 ? c.viewBill : c.viewBilling} />}
-                {a.level === 'full' && <FamilyRow person={pt.name} label={f.reminders} value={see('record') ? f.remindersLine(d.summary.careGaps.length) : closed}
-                  href={see('record') ? go('record') : undefined} cta={c.viewReminders} />}
-              </ul>
+              <TodoList items={items} count={count} person={pt.name} />
               {a.level === 'limited' && <p className="small"><NameIn text={f.private(pt.preferred)} recordId={a.recordId} /></p>}
-              {!self && <button className="btn ghost sm" onClick={() => chooseRecord(a.recordId)}>{f.open(pt.preferred)}</button>}
+              {hidden.length > 0 && <p className="muted small">{f.notShared(hidden.map(s => t.routes[s]).join(', '))}</p>}
+              <div className="row">
+                <QuickActions recordId={a.recordId} />
+                {!self && <button className="btn ghost sm" onClick={() => chooseRecord(a.recordId)}>{f.open(pt.preferred)}<span className="sr">, {t.dob(fmtDate(pt.dob))}</span></button>}
+              </div>
             </li>
           )
         })}

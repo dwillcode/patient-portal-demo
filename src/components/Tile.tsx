@@ -25,19 +25,3 @@ export function Tile({ href, label, main, detail, cta, recordId, person }: {
     </a>
   )
 }
-
-/** One row on a family card: a link with its action label, or plain text when the item is private. */
-export function FamilyRow({ href, label, value, cta, person }: { href?: string; label: string; value: ReactNode; cta?: string; person: string }) {
-  const id = useId()
-  if (!href || !cta) return <li className="fam-row"><span className="fam-k">{label}</span><span className="fam-v">{value}</span></li>
-  return (
-    <li>
-      <a className="fam-row link" href={href} aria-labelledby={`${id}c ${id}p ${id}k ${id}v`} data-cta={cta}>
-        <span className="fam-k" id={`${id}k`}>{label}</span>
-        <span className="sr" id={`${id}p`}>{person}</span>
-        <span className="fam-v" id={`${id}v`}>{value}</span>
-        <span className="fam-cta" id={`${id}c`}>{cta}</span>
-      </a>
-    </li>
-  )
-}

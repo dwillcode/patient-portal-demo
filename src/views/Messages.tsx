@@ -1,4 +1,4 @@
-import { ProviderName, ProviderPhoto } from '../components/Provider'
+import { ProviderName, ProviderPhoto, providerById } from '../components/Provider'
 import { Terms } from '../components/Terms'
 import { Reveal } from '../components/Reveal'
 import { NameIn } from '../components/PersonLink'
@@ -213,7 +213,7 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
         <span className="muted small">{file ? x.fileInfo(file.name, Math.ceil(file.size / 1024)) : <Terms text={x.fileHint} />}</span>
         <Reveal>{fileErr && <p className="error" role="alert">{fileErr}</p>}</Reveal>
       </div>
-      <div className="row"><button className="btn primary">{x.send}</button></div>
+      <div className="row"><button className="btn primary">{x.send}{to && <span className="sr">{t.team.messageTo(td(providerById(to)!.name))}</span>}</button></div>
     </form>
   )
 }

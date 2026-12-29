@@ -27,8 +27,8 @@ describe('what a caregiver can see', () => {
     await signIn('caregiver')
     expect(main()).not.toContain('Evelyn\'s record has new results')
     const card = () => $().querySelector('.family-card[data-record="evelyn"]')!
-    expect(card().textContent).not.toMatch(/new report|unread/)
-    expect(card().textContent).toContain('Not shared')
+    expect(card().textContent).not.toMatch(/New test|New message|follow-up/)
+    expect(card().textContent).toContain('Not shared with you: Test results, Messages.')
     await openRecord('evelyn')
     expect($().querySelector('h1')!.textContent).not.toContain('results')
     expect(document.title).not.toContain('unread')

@@ -13,13 +13,23 @@ import { FamilySnapshot, FamilyToggle, useFamilyMode } from '../components/Famil
 import { Avatar } from '../components/Avatar'
 import { NameIn } from '../components/PersonLink'
 import { Tile } from '../components/Tile'
-import { wholeCare } from '../choices'
 import { link } from '../nav'
 import { useEffect } from 'react'
-import { canCheckIn } from '../visits'
+import { newReports, QuickActions, TodoList, useTodos } from '../components/Todo'
+import type { HeroPoint } from '../data/households'
+import { pinAddress } from '../nav'
+
+/** A hero line. Words that name a page or an item link straight to it. */
+function Point({ point: p }: { point: HeroPoint }) {
+  const { recordId } = usePortal()
+  const { td } = useT()
+  const text = td(p.text), words = p.go ? td(p.go.words) : '', at = words ? text.indexOf(words) : -1
+  if (at < 0 || !p.go) return <NameIn text={text} recordId={p.about} />
+  return <><NameIn text={text.slice(0, at)} recordId={p.about} /><a className="point-link" href={p.go.href} onClick={() => pinAddress(recordId)}>{words}</a><NameIn text={text.slice(at + words.length)} recordId={p.about} /></>
+}
 
 export function Home() {
-  const { appointments, threads, data, results, persona, self, who, canSee, recordId, access, checkIns, statements, payments, waiting, reportShown } = usePortal()
+  const { appointments, threads, data, results, persona, self, who, canSee, recordId, statements, payments, waiting, reportShown, seenReports } = usePortal()
   const { t, td } = useT()
   const h = t.home
   const next = appointments.filter(a => a.status === 'Upcoming').sort((a, b) => a.start.localeCompare(b.start))[0]
@@ -45,8 +55,10 @@ export function Home() {
     points: base.points.map(p => (p.noBooking === undefined ? p : { ...p, text: p.noBooking })).filter(p => p.text),
     ...(base.href.startsWith('#appointments/new') ? { href: '#appointments', cta: 'See appointments' } : {}),
   }
-  const arriving = features.checkIn && wholeCare(access) && next && canCheckIn(next) && !checkIns[next.id]?.done ? next : undefined
-  const newCount = newest ? results.reports.filter(r => r.date === newest.date).length : 0
+  const fresh = newReports(results.reports, seenReports)
+  const newCount = fresh.length
+  const todo = useTodos()(recordId)
+  const pcp = td(providerById(data.patient.pcpId)!.name)
   const [mode, setMode] = useFamilyMode()
   const family = self && persona.access.length > 1
   const c = t.cta
@@ -76,7 +88,7 @@ export function Home() {
               return (
                 <li key={p.text} className={photo ? 'has-photo' : undefined}>
                   {photo && <Avatar recordId={photo} size={40} decorative />}
-                  <span><NameIn text={td(p.text)} recordId={p.about} /></span>
+                  <span><Point point={p} /></span>
                 </li>
               )
             })}
@@ -98,7 +110,11 @@ export function Home() {
 
       {family && <FamilyToggle mode={mode} onChange={setMode} />}
       {family && mode === 'all' ? <FamilySnapshot /> : <>
-      {arriving && <section className="card due-card"><p><strong>{t.visit.openH}</strong> <NameIn text={t.visit.openFor(who, td(arriving.type), fmtDay(arriving.start))} /></p><a className="btn primary sm" href={link('appointments', `checkin-${arriving.id}`)}>{checkIns[arriving.id] ? t.visit.finish : t.visit.checkIn}</a></section>}
+      <Card title={<NameIn text={t.todo.title(who)} />} aside={todo.count > 0 ? <Badge tone="info">{t.todo.count(todo.count)}</Badge> : undefined}>
+        <TodoList {...todo} person={multi ? data.patient.name : undefined} />
+        <div className="row"><QuickActions recordId={recordId} /></div>
+      </Card>
+      <h2 className="glance-h">{h.glance}</h2>
       <div className="grid4">
         {seeVisits && <Tile {...pic} href={next ? link('appointments', next.id) : link('appointments', features.booking ? 'new' : undefined)} label={h.nextVisit}
           main={next ? fmtDay(next.start) : h.nothingBooked}
@@ -106,15 +122,15 @@ export function Home() {
           cta={next ? c.viewVisit : features.booking ? c.bookVisit : c.viewVisits} />}
         {canSee('messages') && (
           <Tile {...pic} label={h.messages}
-            href={unread.length === 1 ? link('messages', unread[0].id) : unread.length ? link('messages') : link('messages', 'new')}
+            href={unread.length === 1 ? link('messages', unread[0].id) : unread.length ? link('messages') : link('messages', `new-${data.patient.pcpId}`)}
             main={unread.length ? h.unread(unread.length) : h.allRead}
             detail={unread[0]?.subject ?? h.replyTime}
-            cta={unread.length === 1 ? c.readMessage : unread.length ? c.viewMessages : c.sendMessage} />
+            cta={unread.length === 1 ? c.readMessage : unread.length ? c.viewMessages : c.messageTo(pcp, self ? undefined : data.patient.preferred)} />
         )}
         {canSee('results') && (
           <Tile {...pic} label={h.results}
-            href={newest && newCount === 1 ? link('results', newest.id) : link('results')}
-            main={newest ? h.newReports(newCount) : h.noneYet}
+            href={newest && newCount === 1 ? link('results', fresh[0].id) : link('results')}
+            main={newest ? (newCount ? h.newReports(newCount) : h.noNew) : h.noneYet}
             detail={newest ? h.released(fmtDate(newest.date), openFollowUps) : h.showHere}
             cta={newest && newCount === 1 ? c.viewResult : c.viewResults} />
         )}
@@ -126,24 +142,14 @@ export function Home() {
       </div>
 
       <div className="grid2">
-        {canSee('record') && <Card title={h.careReminders}>
-          {data.summary.careGaps.length ? (
-            <ul className="list">
-              {data.summary.careGaps.map(g => (
-                <li key={g.label}><span><Terms text={td(g.label)} /></span><Badge tone={g.due.startsWith('Overdue') ? 'warn' : 'info'}>{td(g.due)}</Badge></li>
-              ))}
-            </ul>
-          ) : <p className="muted">{h.nothingDueNow}</p>}
-          {data.summary.careGaps.length > 0 && features.booking && seeVisits && <p><a className="btn ghost sm" href={link('appointments', 'new')}>{h.bookForGaps}</a></p>}
-        </Card>}
-        {next?.note && seeVisits ? (
+        {next?.note && seeVisits && (
           <Card title={h.beforeNext}>
             <p><NameIn text={td(next.note)} /></p>
             <p className="muted">{td(next.location)}</p>
           </Card>
-        ) : <Card><ClinicContact /></Card>}
+        )}
+        <Card><ClinicContact /></Card>
       </div>
-      {next?.note && <Card><ClinicContact /></Card>}
       </>}
     </>
   )

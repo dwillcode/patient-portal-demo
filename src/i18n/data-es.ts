@@ -214,4 +214,8 @@ export const dataEs: Record<string, string> = {
   'One a day': 'Una al día',
   'Chest X-ray': 'Radiografía de tórax',
   'Clear at follow-up': 'Normal en el control',
+  // Words linked inside a Home line. Each has to appear in that line's translation.
+  'new results': 'resultados nuevos',
+  'school asthma plan': 'plan escolar para el asma',
+  'Your choices': 'Sus preferencias',
 }

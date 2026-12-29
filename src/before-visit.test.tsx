@@ -61,7 +61,7 @@ describe('checking in', () => {
   it('goes from Home to done, keeps answers on the way, and never logs or changes the record', async () => {
     const before = JSON.stringify(records.jordan)
     await mount(); await signIn('single')
-    expect(q('.due-card a')!.getAttribute('href')).toBe('#appointments/checkin-a1')
+    expect(q('.todo-item[data-todo=checkin]')!.getAttribute('href')).toBe('#appointments/checkin-a1')
     await go('appointments/checkin-a1')
     await next()
     expect(q('.error-box')!.textContent).toContain('Is the contact information right?')
@@ -71,7 +71,7 @@ describe('checking in', () => {
     await setValue(q('input[name=contactNote]') as HTMLInputElement, 'New phone SECRET-1'); await pick('plan', 'ok'); await next()
     expect(q('h2')!.textContent).toContain('Step 2 of 5')
     expect(document.activeElement).toBe(q('.checkin h2'))
-    await go('home'); expect(byText('.due-card a', 'Finish checking in')).toBeTruthy()
+    await go('home'); expect(byText('.todo-item[data-todo=checkin]', 'Finish checking in')).toBeTruthy()
     await go('appointments/checkin-a1'); expect(q('.checkin h2')!.textContent).toContain('Step 2 of 5')
     for (const m of ['rx1', 'rx2']) await pick(`med-${m}`, 'yes')
     await pick('allergies', 'ok'); await next()
@@ -91,7 +91,7 @@ describe('checking in', () => {
     expect(JSON.stringify({ ...sessionStorage, ...localStorage })).not.toContain('SECRET-1')
     expect(JSON.stringify(records.jordan)).toBe(before)
     await go('appointments'); expect(card('a1').textContent).toContain('Checked in')
-    await go('home'); expect(q('.due-card')).toBeNull()
+    await go('home'); expect(q('.todo-item[data-todo=checkin]')).toBeNull()
   }, 20_000)
 
   it.each([['chest pain since this morning', 'emergency', '911'], ['me quiero morir, quiero morir', 'crisis', '988']])('stops for "%s"', async (words, kind, tel) => {
@@ -130,7 +130,7 @@ describe('checking in', () => {
     expect(q('a[href*="checkin-"]')).toBeNull()
     expect(card('lm1').textContent).toContain('Lucas can check in at the front desk')
     await go('appointments/checkin-lm1'); expect(q('.checkin')).toBeNull()
-    await go('home'); expect(q('.due-card')).toBeNull()
+    await go('home'); expect(q('.todo-item[data-todo=checkin]')).toBeNull()
   })
 })
 
@@ -180,7 +180,7 @@ describe('changing the time', () => {
 it('hides each part the practice turns off', async () => {
   const c = structuredClone(DEFAULT_CONFIG); c.features.checkIn = false; c.features.waitlist = false
   await mount(); localStorage.setItem(PUBLISHED_KEY, JSON.stringify(c)); await mount({ keepStorage: true }); await signIn('single')
-  expect(q('.due-card')).toBeNull()
+  expect(q('.todo-item[data-todo=checkin]')).toBeNull()
   await go('appointments')
   expect(q('a[href*="checkin-"]')).toBeNull(); expect(inCard('a1', 'earlier time')).toBeUndefined(); expect(inCard('a1', 'Reschedule')).toBeTruthy()
   await go('appointments/checkin-a1'); expect(location.hash).toBe('#home')

@@ -129,6 +129,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;font-size:0.8
 .hero-points{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
 .hero-points li{display:flex;gap:10px;align-items:flex-start}.hero-points li.has-photo{align-items:center}
 .hero-points li::before{content:"\2022";content:"\2022" / "";color:var(--on-deep2);flex:none}
+.point-link{color:inherit;font-weight:600;text-underline-offset:3px}.point-link:hover{text-decoration-thickness:2px}
 .hero .row{margin-top:16px}
 .hero .btn.primary{background:var(--accent-bg);color:#fff}
 .hero-chart{background:var(--deep2);border-radius:var(--r);padding:12px 10px 4px}
@@ -139,11 +140,11 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;font-size:0.8
 .tile{grid-template-rows:auto auto 1fr auto}
 .tile-top{display:flex;align-items:center;gap:10px}
 /* The action label: what tapping the tile does. Underlined so it reads as a link without colour alone (1.4.1). */
-.tile-cta,.fam-cta{color:var(--teal);font-weight:700;font-size:0.9375rem;text-decoration:underline;text-underline-offset:3px;align-self:end;margin-top:6px}
+.tile-cta,.todo-cta{color:var(--teal);font-weight:700;font-size:0.9375rem;text-decoration:underline;text-underline-offset:3px;align-self:end;margin-top:6px}
 /* The arrow is decoration: the "/ \"\"" part keeps it out of the spoken name where supported. */
-.tile-cta::after,.fam-cta::after{content:"\203A";content:"\203A" / "";text-decoration:none;display:inline-block;margin-inline-start:4px}
-.tile:hover .tile-cta,.fam-row.link:hover .fam-cta{text-decoration-thickness:2px}
-.tile:focus-visible,.fam-row.link:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.tile-cta::after,.todo-cta::after{content:"\203A";content:"\203A" / "";text-decoration:none;display:inline-block;margin-inline-start:4px}
+.tile:hover .tile-cta,.todo-item:hover .todo-cta{text-decoration-thickness:2px}
+.tile:focus-visible,.todo-item:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .tile-k{font-size:0.8125rem;font-weight:600;color:var(--muted);margin:0}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -159,8 +160,8 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;font-size:0.8
 .trend{width:100%}.trend svg{display:block}
 .trend .line{fill:none;stroke:var(--teal);stroke-width:3;stroke-linejoin:round}
 .trend .dot{fill:var(--teal)}.trend .dot.last{fill:var(--accent)}
-.trend text{font:0.75rem var(--font);fill:var(--muted)}.trend .val{font-weight:700;fill:var(--ink)}
-.hero .trend .line{stroke:#fff}.hero .trend text{fill:var(--on-deep)}.hero .trend .val{fill:#fff}.hero .trend .goal line{stroke:var(--on-deep2)}.hero .trend .goal text{fill:var(--on-deep2)}.hero .trend .dot{fill:#fff}.hero .trend .dot.last{fill:var(--accent)}
+.trend text{font:0.75rem var(--font);fill:var(--muted)}.trend .val{font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}
+.hero .trend .line{stroke:#fff}.hero .trend text{fill:var(--on-deep)}.hero .trend .val{fill:#fff;stroke:var(--deep2)}.hero .trend .goal line{stroke:var(--on-deep2)}.hero .trend .goal text{fill:var(--on-deep2)}.hero .trend .dot{fill:#fff}.hero .trend .dot.last{fill:var(--accent)}
 .trend .goal line{stroke:var(--good);stroke-dasharray:5 5;stroke-width:1.5}.trend .goal text{fill:var(--good);font-weight:600}
 
 /* Results */
@@ -403,7 +404,7 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .big-targets .link-btn{min-height:48px;padding-inline:12px}
 .big-targets .seg-opt span{min-height:52px}
 .big-targets .checkline{min-height:52px}.big-targets .checkline input{width:28px;height:28px}
-.big-targets .content a:not(.btn):not(.tile):not(.fam-row){display:inline-block;min-height:44px;padding-block:10px}
+.big-targets .content a:not(.btn):not(.tile):not(.todo-item){display:inline-block;min-height:44px;padding-block:10px}
 .big-targets .sw-option{min-height:84px}
 
 /* High contrast: near-black on white (or the reverse), darker lines, underlined links, thicker focus. */
@@ -412,21 +413,23 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
   --ink:light-dark(#000000,#ffffff);--muted:light-dark(#1f1f1f,#e6e6e6);--line:light-dark(#000000,#ffffff);
   --field:light-dark(#000000,#ffffff);--teal:light-dark(#00494b,#7fe3e0);--on-teal:light-dark(#ffffff,#000000);
   --info:light-dark(#00405a,#a6e1f7);--warn:light-dark(#5c3500,#ffd38a);--good:light-dark(#0b4a26,#9df0bd);--bad:light-dark(#7a120d,#ffb3ab)}
-.hc a:not(.btn):not(.tile):not(.fam-row):not(.nav-item):not(.skip){text-decoration:underline;text-underline-offset:3px}
+.hc a:not(.btn):not(.tile):not(.todo-item):not(.nav-item):not(.skip){text-decoration:underline;text-underline-offset:3px}
 .hc :focus-visible{outline-width:4px;outline-color:var(--ink)}
 .hc .card,.hc .tile,.hc .badge,.hc .btn.ghost{border-width:2px;border-color:var(--line)}
 
 /* ---------- Family snapshot on Home ---------- */
 .family-toggle{border:0;padding:0;margin:0 0 16px}
 .family{margin-bottom:24px}
-.family-grid{list-style:none;margin:12px 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,18.75rem),1fr))}
+.family-grid{list-style:none;margin:12px 0;padding:0;display:grid;gap:14px}
 .family-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px;align-content:start}
-.family-who{display:flex;gap:12px;align-items:center}.family-who h3{margin:0}.family-who p{margin:2px 0 4px}
-.family-facts{display:grid;gap:2px;margin:0;padding:0;list-style:none}
-.fam-row{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:0;border-bottom:1px solid var(--line);padding:6px 4px;color:var(--ink);text-decoration:none;border-radius:6px}
-.fam-row.link{min-height:44px}.fam-row.link:hover{background:var(--soft)}
-.fam-k{color:var(--muted);font-size:0.875rem;white-space:nowrap}.fam-v{text-align:end;font-weight:600;font-size:0.875rem}
-.fam-row .fam-cta{grid-column:1 / -1;justify-self:end;margin-top:0;font-size:0.8125rem}
+.family-who{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.family-who>div{flex:1 1 9rem}.family-who h3{margin:0;font-size:1.125rem}.family-who p{margin:2px 0 4px}
+/* The bucket's bulleted list: what's new on the left, what to do about it on the right. */
+.todo{list-style:none;margin:0 0 14px;padding:0}.todo li{border-bottom:1px solid var(--line)}
+.todo-item{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;min-height:44px;padding:8px 6px;color:var(--ink);text-decoration:none;border-radius:6px}
+.todo-item::before{content:"\2022";content:"\2022" / "";color:var(--teal);font-weight:700}.todo-item[data-todo=visit]::before{color:var(--muted)}
+.todo-text{flex:1 1 15rem}.todo-item .todo-cta{margin:0 0 0 auto;align-self:center}.todo-item:hover{background:var(--soft)}
+.todo-none{margin:0 0 6px}.glance-h{margin:0 0 10px}
+.family-badges{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto;justify-content:flex-end}
 /* A deep-linked item is marked with a steady border, no animation. */
 .is-target{border-color:var(--teal)!important;box-shadow:inset 4px 0 0 var(--teal)}
 tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
@@ -506,11 +509,10 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 .move{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:16px}
 .checkin{display:grid;gap:16px}.checkin>p{margin:0}.checkin h3{margin:8px 0 0}.checkin form,.checkin form>.fade-in{display:grid;gap:16px}.checkin form h2,.checkin form p,.checkin form .facts{margin:0}.checkin section>h2{margin:0 0 8px}.earlier .prep-note p.small{margin-top:10px}.choice legend{font-weight:600}.choice[aria-invalid] .seg-opt span{border-color:var(--bad)}.checkin .error-box .link-btn{color:inherit;text-align:start;text-decoration:underline;min-height:24px}.checkin .facts dd{overflow-wrap:anywhere}
 .checkin-link{justify-self:start}
-.due-card{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}.due-card p{margin:0}
 @media(max-width:900px){.appt .act{flex-direction:row;flex-wrap:wrap}}
 
 /* Hover and selected colors ease instead of snapping. */
-.btn,.nav-item,.nav-toggle,.panel-head,.tile,.slot span,.seg-opt span,.thread-btn,.tracker li,.persona span,.sw-toggle,.sw-option,.switch input,.fam-row.link,.admin-nav a{transition:background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out,box-shadow .15s ease-out,filter .15s ease-out}
+.btn,.nav-item,.nav-toggle,.panel-head,.tile,.slot span,.seg-opt span,.thread-btn,.tracker li,.persona span,.sw-toggle,.sw-option,.switch input,.todo-item,.admin-nav a{transition:background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out,box-shadow .15s ease-out,filter .15s ease-out}
 
 /* Visit summaries */
 .summary{display:grid;gap:16px}.summary>.back{justify-self:start}.summary .card p:last-child{margin-bottom:0}

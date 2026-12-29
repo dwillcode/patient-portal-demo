@@ -29,7 +29,7 @@ export function Trend({ points, goal, label }: { points: { date: string; value: 
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const h = 170, pad = { l: 34, r: 16, t: 18, b: 28 }
+  const h = 170, pad = { l: 34, r: 26, t: 18, b: 28 }
   const vals = points.map(p => p.value).concat(goal ?? [])
   const lo = Math.floor(Math.min(...vals) - 0.5), hi = Math.ceil(Math.max(...vals) + 0.3)
   const x = (i: number) => pad.l + (i * (w - pad.l - pad.r)) / Math.max(points.length - 1, 1)
@@ -43,7 +43,7 @@ export function Trend({ points, goal, label }: { points: { date: string; value: 
         {goal !== undefined && (
           <g className="goal">
             <line x1={pad.l} x2={w - pad.r} y1={y(goal)} y2={y(goal)} />
-            <text x={w - pad.r} y={y(goal) - 6} textAnchor="end">{t.results.goal(goal)}</text>
+            <text x={pad.l} y={y(goal) + (points[0].value > goal ? 16 : -6)}>{t.results.goal(goal)}</text>
           </g>
         )}
         <path d={d} className="line" pathLength={1} />
@@ -178,7 +178,7 @@ function ResultItem({ r }: { r: LabResult }) {
 }
 
 export function Results() {
-  const { appointments, log, results, who, prefs, setPref, waiting, showEarly } = usePortal()
+  const { appointments, log, results, who, prefs, setPref, waiting, showEarly, markSeen } = usePortal()
   const { t, td } = useT()
   const x = t.results
   const { reports, observations } = results
@@ -192,6 +192,7 @@ export function Results() {
   })
   const [open, setOpen] = useState(linked.report || (reports[0]?.id ?? ''))
   useEffect(() => { if (linked.report) log('VIEW', `DiagnosticReport/${linked.report}`) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) markSeen(open) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   useFocusItem(linked.item, !!linked.item)
   const tracked = reports.flatMap(rep => rep.results.map(r => ({ r, f: followUpFor(r.id, r.flag, appointments) })))
     .filter(y => y.f.kind !== 'not-needed')

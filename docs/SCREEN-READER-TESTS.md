@@ -50,6 +50,8 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 34. **Video visit (Jordan, Appointments, "Try the video visit").** Each step's heading should be read. In the call, press "Next line": only the new line should be read. Turn captions off and on.
 35. **Home readings (Jordan, Health summary, Home readings).** Take a reading: "Saved" and the number should be read. Send a dangerous reading: the 911 notice should interrupt.
 36. **Another hospital (Jordan, Health summary).** Press Connect without checking the box: the error should be read. Connect: each entry should be read with its source.
+37. **Home lists (Alicia).** Move by heading from person to person, then through Sofia's list: each line should read its action, her name and the facts. The message buttons for the two Sofias should be told apart by date of birth.
+38. **Theme (sign-in page or top bar).** The picker should read as "Theme" with Auto, Light and Dark.
 
 ## Known limits to confirm
 
