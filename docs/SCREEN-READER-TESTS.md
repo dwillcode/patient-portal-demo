@@ -65,6 +65,8 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 45. **Plain text copy (Jordan, Print or download the record).** Download plain text and open it with a braille display or screen reader. Each part should have a blank line before it, and nothing should be read as decoration.
 46. **Windows contrast theme.** Turn one on in Windows and visit every page. The current menu item, chosen options, switches, chart and result ranges should all be visible.
 
+47. **Guided tour (sign-in page, then Jordan).** Press "Take the guided tour": the text saying the guide is on should be read. After signing in, focus should be on "One thing first" with no sound. Press Next: the new page should open with focus on the next title. Read the words, then press Play and check whether the two voices can be told apart, and that Pause is easy to reach. Escape should return to the numbered button.
+
 ## Known limits to confirm
 
 - Some screen readers read the "·" separator aloud; note where it gets in the way.

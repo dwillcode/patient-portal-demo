@@ -79,7 +79,7 @@ export function Security() {
         </Card>
       </div>
 
-      <Card title={x.log} aside={<div className="row"><button className="btn sm primary" onClick={verify}>{x.verify}</button><button className="btn sm ghost" onClick={tamper}>{x.tamper}</button></div>}>
+      <Card title={x.log} stop="log" aside={<div className="row"><button className="btn sm primary" onClick={verify}>{x.verify}</button><button className="btn sm ghost" onClick={tamper}>{x.tamper}</button></div>}>
         <Reveal>{check && <p className={`check ${check.kind}`} role="status">{check.text}</p>}</Reveal>
         <div className="scroll log" tabIndex={0} role="region" aria-label={x.logAria}>
           <table>

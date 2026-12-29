@@ -1,3 +1,4 @@
+import { GuidePanel } from './guide/Guide'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { getConfig, useConfig } from './config/live'
 import { SiteNotices } from './components/SiteNotices'
@@ -307,6 +308,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
         <main id="main" className="content" key={recordId}>{pending ? null : canOpen(access, route) ? <View key={loc.item} /> : <Restricted label={label} />}</main>
         <ReachFooter />
       </div>
+      <GuidePanel warning={idle.warning} onListening={idle.extend} />
 
       <Reveal pop>{idle.warning && (
         <div className="modal-back" role="presentation">

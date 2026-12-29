@@ -1,3 +1,4 @@
+import { WithStop } from '../guide/Guide'
 import { takenTimes } from '../visits'
 import { ReachPractice } from '../components/Reach'
 import { TrendTable } from '../components/TrendTable'
@@ -253,10 +254,10 @@ export function Results() {
         title={x.title}
         lead={<NameIn text={x.lead(who)} />}
         action={reports.length > 0 && (
-          <label className="switch">
+          <WithStop id="results"><label className="switch">
             <input type="checkbox" role="switch" checked={prefs.easyRead} onChange={e => setPref('easyRead', e.target.checked)} />
             <span>{t.easy.toggle}</span>
-          </label>
+          </label></WithStop>
         )}
       />
 

@@ -1,3 +1,4 @@
+import { WithStop } from '../guide/Guide'
 import { ProviderName, ProviderPhoto, providerById } from '../components/Provider'
 import { Terms } from '../components/Terms'
 import { Reveal } from '../components/Reveal'
@@ -180,7 +181,7 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
 
   return (
     <form className="card form" onSubmit={send} noValidate>
-      <div className="card-head"><h2 data-item={/^new-/.test(routeItem()) ? routeItem() : 'new'} tabIndex={-1}>{x.new}</h2></div>
+      <div className="card-head"><WithStop id="messages"><h2 data-item={/^new-/.test(routeItem()) ? routeItem() : 'new'} tabIndex={-1}>{x.new}</h2></WithStop></div>
       <Reveal>{errors.length > 0 && (
         <div className="error-box" role="alert"><strong>{x.fix}</strong><ul>{errors.map(e => <li key={e.text}>{e.text}</li>)}</ul></div>
       )}</Reveal>

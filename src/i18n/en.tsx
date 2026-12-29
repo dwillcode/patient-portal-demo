@@ -477,6 +477,16 @@ const en = {
       copy: 'You can print the record or download it, and choose which parts to include.', who: 'Your choices lists everyone who can open your record. You can change what they see, or stop sharing.', write: 'Choose who to write to and what it is about. For anything urgent, call instead.', interpreter: 'Save it once in Your choices, and every upcoming visit asks for one. You can also ask for captions, large print, or no phone calls.', text: 'Settings has text up to twice the size, and also line spacing, high contrast, dark colors and larger buttons.',
     },
   },
+  /** The guided tour, for people looking at how this was built. The stops' own words are in guide/stops.ts. */
+  guide: {
+    title: 'Guided tour', take: 'Take the guided tour', off: 'Turn the guide off', about: 'Six short stops on how this portal was built and why. About five minutes, to read or to hear.',
+    afterSignIn: "The guide is on. It opens after you sign in, and no sound plays unless you press Play. For this tour, choose Jordan Rivera's account.", isOn: 'The guide is on. Pink numbers mark the stops.',
+    stop: (n: number, title: string) => `Tour stop ${n}: ${title}`, where: (n: number, of: number, page: string) => `Stop ${n} of ${of} · ${page}`, words: 'What this stop says',
+    smaller: 'Make small', bigger: 'Make bigger', close: 'Close', play: 'Play', pause: 'Pause', resume: 'Keep playing', previous: 'Previous', next: 'Next', finish: 'Finish', speed: 'Speed', noVoice: "This browser can't read aloud. All the words are here.",
+    parts: { problem: 'The problem.', decision: 'The decision.', checked: 'How it was checked.', real: 'What a real portal needs.' },
+    proof: 'See the proof', proofs: { code: 'The code', test: 'The test', doc: 'The document' }, newTab: '(opens in a new tab)',
+    missing: "This stop isn't on the page for the record you have open. Sign in with Jordan Rivera's account to see it. You can still read about it here.",
+  },
   needs: {
     title: 'Communication needs', contactQ: 'How should the clinic contact you?', any: 'Phone, text or secure message', written: 'Text or secure message only, no phone calls',
     writtenHint: 'We add this to the messages you send and the visits you book, and show texting before calling across the portal.', contactAll: 'This is about you, for every record you open.',

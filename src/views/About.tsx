@@ -1,3 +1,4 @@
+import { GuideSwitch } from '../guide/Guide'
 import { Terms } from '../components/Terms'
 import { Card, PageHead } from '../components/ui'
 import { useT } from '../i18n'
@@ -8,6 +9,7 @@ export function About() {
   return (
     <>
       <PageHead title={x.title} lead={x.lead} />
+      <Card title={t.guide.title}><GuideSwitch /></Card>
       <Card title={x.workflow}>
         <ol className="steps">{x.steps.map((s, i) => <li key={s.t}><span className="step-n" aria-hidden="true">{i + 1}</span><div><strong>{s.t}</strong><p><Terms text={s.d} /></p></div></li>)}</ol>
       </Card>

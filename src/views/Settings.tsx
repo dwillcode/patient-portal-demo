@@ -39,7 +39,7 @@ export function Settings() {
           <p id="timeout-hint" className="muted small">{x.timeoutHint}</p>
         </Card>
       </div>
-      <Card title={x.display}>
+      <Card title={x.display} stop="settings">
         <fieldset className="setting">
           <legend>{x.theme}</legend>
           <div className="seg">

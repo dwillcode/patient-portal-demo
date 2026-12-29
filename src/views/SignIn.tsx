@@ -1,3 +1,4 @@
+import { GuideSwitch } from '../guide/Guide'
 import { Reveal } from '../components/Reveal'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useConfig } from '../config/live'
@@ -104,6 +105,7 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
             </fieldset>
             <button className="btn primary wide" onClick={start}>{t.signIn.continueAs(user.name)}</button>
             <p className="fine">{t.signIn.next}</p>
+            <GuideSwitch signIn />
           </>
         ) : (
           <form onSubmit={verify} noValidate>

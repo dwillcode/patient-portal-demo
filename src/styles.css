@@ -555,6 +555,25 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 :root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2'],.narrow) :is(.todo-text,.family-who>div){flex:0 1 auto}:root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2'],.narrow) .todo-item .todo-cta{margin:0}
 :root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2'],.narrow) .family-badges{margin-inline-start:0;justify-content:flex-start}
 
+/* ---------- Guided tour ----------
+   Pink is used only here, so the guide never looks like part of the portal. */
+:root{--guide-c:light-dark(#a3155f,#ff9ccb);--on-guide:light-dark(#fff,#3a0420)}
+.as-is{display:contents}.with-stop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stop{flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--on-guide);box-shadow:0 0 0 2px var(--guide-c);background:var(--guide-c);color:var(--on-guide);font:700 1rem var(--font);cursor:pointer;transition:box-shadow .15s ease-out}
+.stop:hover,.stop.on{box-shadow:0 0 0 5px var(--guide-c)}.stop:focus-visible{border-radius:50%;outline-offset:6px}
+.hero .stop:focus-visible{outline-color:#fff}
+.guide-switch{margin-top:16px}.guide-switch p{margin:8px 0 0}.card>.guide-switch{margin-top:0}
+.guide{position:fixed;inset:auto 0 0 0;z-index:40;background:var(--panel);color:var(--ink);border-top:5px solid var(--guide-c);box-shadow:0 -8px 28px rgb(0 0 0 /.22);padding:12px clamp(12px,3vw,32px);max-height:60vh;display:flex;flex-direction:column;gap:8px}
+.guide-top{display:flex;justify-content:space-between;align-items:start;gap:8px 16px;flex-wrap:wrap}.guide-where{margin:0;color:var(--guide-c);font-weight:700;font-size:.875rem}.guide h2{font-size:1.25rem}
+#guide-body{min-height:0;display:flex}#guide-body[hidden]{display:none}.guide-words{overflow-y:auto;flex:1;padding:2px 4px;max-height:40vh}.guide-words p{max-width:75ch;margin:0 0 8px}
+.said-now{background:color-mix(in srgb,var(--guide-c) 16%,transparent);text-decoration:underline;text-decoration-color:var(--guide-c);text-decoration-thickness:2px;text-underline-offset:4px}
+.guide-bar,.guide-more{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.guide-speed{display:inline-flex;align-items:center;gap:8px;margin:0}.guide-speed select{width:auto}
+.guide-proof{margin:4px 0 8px;padding-inline-start:1.3em}.guide-proof .small{overflow-wrap:anywhere}
+html{scroll-padding-bottom:calc(120px + var(--guide,0px))}.main-col{padding-bottom:var(--guide,0px)}.toasts{bottom:calc(16px + var(--guide,0px))}@media(min-width:901px){.side{scroll-padding-bottom:var(--guide,0px)}.side::after{content:'';flex:none;display:block;height:var(--guide,0px)}}
+/* Little room, or large text: the whole panel scrolls, and only Play, Previous and Next stay put. */
+@media(max-width:600px),(max-height:600px){.guide{display:block;max-height:55vh;overflow-y:auto;padding-block:8px 0}.guide-words{max-height:none;overflow:visible}.guide-bar{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding-block:8px;margin-top:8px}.guide.small .guide-where{display:none}}
+:root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2']){& .guide{display:block;max-height:55vh;overflow-y:auto;padding-bottom:0}& .guide-words{max-height:none;overflow:visible}& .guide-bar{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding-block:8px;margin-top:8px}}
+
 /* ---------- Contrast themes set on the device (Windows) ----------
    The theme replaces our colours and drops background shades, so anything
    shown only by a shade needs a line or a system colour here. */
@@ -567,6 +586,7 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
   .range{border:1px solid CanvasText}.range-ok{border:2px solid CanvasText}.range-pt{forced-color-adjust:none;background:Highlight;border-color:Canvas}
   .trend .line,.hero .trend .line{stroke:CanvasText}.trend .dot,.hero .trend .dot,.trend .dot.last,.hero .trend .dot.last{fill:CanvasText}
   .trend text,.hero .trend text,.trend .val,.hero .trend .val,.trend .goal text,.hero .trend .goal text{fill:CanvasText}.trend .val,.hero .trend .val{stroke:Canvas}.trend .goal line,.hero .trend .goal line{stroke:CanvasText}
+  .stop,.stop.on{border:2px solid ButtonText;outline:2px solid ButtonText;outline-offset:2px}.stop.on,.stop:focus-visible{outline:4px solid Highlight}.guide{border:2px solid CanvasText;border-top-width:5px}
   :focus-visible{outline-color:Highlight}
 }
 
