@@ -1,6 +1,6 @@
 # Guided tour: draft plan
 
-**Status:** draft, for review. Nothing is built.
+**Status:** approved, to be built after portal step 7. Nothing is built yet.
 
 ## The idea
 
@@ -92,7 +92,7 @@ I'd build with the browser's voice first. Each stop can take a recording later, 
 2. **The other stops and tours:** Accessibility, and Security and privacy.
 3. **Your recordings**, and a short tour of the admin app if you want one.
 
-Each is its own pull request, merged only when you approve. I'd start after portal step 7, so stops aren't written for pages that are about to change. The first part could come sooner if you need something to show, because its pages are mostly settled.
+Each is its own pull request, merged only when you approve. It starts after portal step 7, so stops aren't written for pages that are about to change.
 
 ## Left out on purpose
 
@@ -100,8 +100,8 @@ Each is its own pull request, merged only when you approve. I'd start after port
 - **Dimming the page around a stop.** It gets in the way of exploring, and it's hard to do well at large text sizes.
 - **Counting who listens.** The site has no trackers, and this shouldn't be the first.
 
-## Decisions for you
+## Decided
 
-1. **Voice:** start with the browser's voice and add your recordings later?
-2. **Timing:** after step 7, or part 1 now?
-3. **Main audience:** I assumed hiring managers first, so Highlights is in plain words with the technical detail one press away. Is that right?
+1. **Voice:** the browser's built-in voice to start. Recordings may replace it later.
+2. **Timing:** after step 7.
+3. **Main audience:** hiring managers, in plain words, with the technical detail one press away.
