@@ -1,3 +1,4 @@
+import { providerById } from '../components/Provider'
 import { useEffect, useId, useState } from 'react'
 import { link } from '../nav'
 import type { Appointment } from '../data/patient'
@@ -66,14 +67,14 @@ export function VisitSummary({ visit, summary }: { visit: Appointment; summary: 
 function Step({ text, to }: { text: string; to?: StepLink }) {
   const { appointments } = usePortal()
   const { features } = useConfig()
-  const { t } = useT()
+  const { t, td } = useT()
   const x = t.summary, id = useId()
   const target = (): [href: string, label: string] | null => {
     if (!to) return null
     if (to.go === 'results') return [link('results', to.id), x.toResults]
     if (to.go === 'medications') return [link('medications'), x.toMedicines]
     if (to.go === 'record') return [link('record'), x.toRecord]
-    if (to.go === 'message') return [link('messages', `new-${to.providerId}`), x.toMessage]
+    if (to.go === 'message') return [link('messages', `new-${to.providerId}`), x.toMessage(td(providerById(to.providerId)?.name ?? ''))]
     if (to.go === 'visit' && appointments.some(a => a.id === to.id && a.status === 'Upcoming')) return [link('appointments', to.id), x.toVisit]
     return features.booking ? [link('appointments', `new-${to.providerId}`), x.toBook] : null
   }

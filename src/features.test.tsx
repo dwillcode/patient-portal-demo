@@ -214,11 +214,10 @@ describe('family snapshot', () => {
     const cards = [...$().querySelectorAll<HTMLElement>('.family-card')]
     expect(cards.map(c => c.dataset.record)).toEqual(['alicia', 'sofia', 'mateo', 'lucas', 'sofia-c'])
     const lucas = cards.find(c => c.dataset.record === 'lucas')!
-    expect(lucas.textContent).toContain('Private')
     expect(lucas.textContent).toContain('private between Lucas and the care team')
-    expect(lucas.textContent).not.toMatch(/unread|renewal|new report/)
+    expect(lucas.textContent).not.toMatch(/New message|New test|renewal|Not shared/)
     const sofia = cards.find(c => c.dataset.record === 'sofia')!
-    expect(sofia.textContent).toContain('1 unread')
+    expect(sofia.textContent).toContain('New message from Dr. Nina Shah')
     await until(() => audit.list().some(e => e.action === 'FAMILY_VIEW' && e.resource === 'Patient/lucas/snapshot'))
     expect(audit.list().filter(e => e.action === 'FAMILY_VIEW' && e.actor === 'usr-alicia').map(e => e.resource))
       .toEqual(expect.arrayContaining(['Patient/alicia/snapshot', 'Patient/lucas/snapshot', 'Patient/sofia-c/snapshot']))

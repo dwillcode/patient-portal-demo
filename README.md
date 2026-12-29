@@ -128,6 +128,10 @@ Pages are grouped under Care, Health record, Account and Help, with a search abo
 
 One rule in `src/choices.ts` and `canOpen` decides what a caregiver sees on Home, the family view, links, printing, downloads and share codes. Visit summaries, check-in and visit preparation mix several parts, so they need all of them shared. Choices stay in memory between sign-ins and reset when the page is reloaded.
 
+## Home
+
+Home lists what's new or needs doing for each person, most pressing first: unopened results, unread messages, check-in, renewals, follow-ups, bills and care reminders. Each line links to where it's done and goes away once it's handled. Someone with nothing new gets one line saying so. The rules are in `src/components/Todo.tsx`, and they follow the family access limits.
+
 ## Light and dark
 
 The theme can be Auto (the default, which follows the device), Light or Dark. It can be changed on the sign-in page, in the top bar, in Settings and in the admin app, and it's kept in the browser. `public/theme.js` applies it before the page is drawn, so the other theme never flashes.

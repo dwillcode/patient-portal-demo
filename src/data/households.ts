@@ -36,7 +36,7 @@ export interface RecordData {
 export interface Highlight { title: string; visitId?: string; report?: string; points: HeroPoint[]; href: string; cta: string }
 
 /** `noBooking` replaces the text while online booking is off; empty drops the point. */
-export interface HeroPoint { text: string; about?: string; noBooking?: string; /** Dropped if this visit moves or is cancelled. */ visitId?: string; /** Dropped if this account can't see this result on the record it's about. */ report?: string }
+export interface HeroPoint { text: string; about?: string; noBooking?: string; /** Words in the text that link to what they name. */ go?: { words: string; href: string }; /** Dropped if this visit moves or is cancelled. */ visitId?: string; /** Dropped if this account can't see this result on the record it's about. */ report?: string }
 
 export interface Access {
   recordId: string
@@ -85,7 +85,7 @@ const marcus: RecordData = {
   summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-20' }], vitals: [{ label: 'Blood pressure', value: '122/78', unit: 'mmHg', date: '2026-02-11' }] },
   statements: [{ id: 'mbs1', date: '2026-02-11', service: 'Annual physical', charged: 240, insurancePaid: 198, adjustments: 42, youOwe: 0, status: 'Paid' }],
   bundle: bundleOf([]),
-  highlight: { title: 'Your annual physical is on February 9', visitId: 'mb1', points: [{ text: 'Nothing needs you on your own record.', about: 'marcus' }, { text: "Evelyn's record has new results.", about: 'evelyn', report: 'ev-dr-cbc-tsh' }], href: '#appointments/mb1', cta: 'See appointments' },
+  highlight: { title: 'Your annual physical is on February 9', visitId: 'mb1', points: [{ text: 'Nothing needs you on your own record.', about: 'marcus' }, { text: "Evelyn's record has new results.", about: 'evelyn', report: 'ev-dr-cbc-tsh', go: { words: 'new results', href: '#results/ev-dr-cbc-tsh?for=evelyn' } }], href: '#appointments/mb1', cta: 'See appointments' },
 }
 
 const evRef = { reference: 'Patient/evelyn', display: 'Evelyn Bell' }
@@ -142,7 +142,7 @@ const evelyn: RecordData = {
     },
     ...evObs,
   ]),
-  own: { title: 'You have new results that Dr. Okafor hasn\'t reviewed yet', report: 'ev-dr-cbc-tsh', points: [{ text: 'Your blood count and thyroid results came back on December 14.' }, { text: 'You choose what your son Marcus can see. Look under Your choices.' }], href: '#results/ev-dr-cbc-tsh', cta: 'See results' },
+  own: { title: 'You have new results that Dr. Okafor hasn\'t reviewed yet', report: 'ev-dr-cbc-tsh', points: [{ text: 'Your blood count and thyroid results came back on December 14.' }, { text: 'You choose what your son Marcus can see. Look under Your choices.', go: { words: 'Your choices', href: '#choices' } }], href: '#results/ev-dr-cbc-tsh', cta: 'See results' },
   highlight: { title: 'Evelyn has new results that Dr. Okafor hasn\'t reviewed yet', report: 'ev-dr-cbc-tsh', points: [{ text: 'Her blood count and thyroid results came back on December 14.', about: 'evelyn' }, { text: 'Each one has a plain-language note, and you can book a follow-up from there.', noBooking: 'Each one has a plain-language note.' }], href: '#results/ev-dr-cbc-tsh', cta: 'See results' },
 }
 
@@ -156,7 +156,7 @@ const alicia: RecordData = {
   summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-02' }, { name: 'Tdap', date: '2020-01-09' }] },
   statements: [],
   bundle: bundleOf([]),
-  highlight: { title: 'Nothing is due on your own record', points: [{ text: "Sofia's school asthma plan is due January 6.", about: 'sofia' }], href: '#appointments', cta: 'See your visits' },
+  highlight: { title: 'Nothing is due on your own record', points: [{ text: "Sofia's school asthma plan is due January 6.", about: 'sofia', go: { words: 'school asthma plan', href: '#messages/st1?for=sofia' } }], href: '#appointments', cta: 'See your visits' },
 }
 
 const kidAddr = alicia.patient.address

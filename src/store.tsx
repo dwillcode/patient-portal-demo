@@ -52,6 +52,8 @@ function usePortalState(account: Persona) {
   /** Home readings and the simulated hospital connection, by record. In memory only. */
   const [readingsBy, setReadingsBy] = useState(() => Object.fromEntries(persona.access.map(a => [a.recordId, startingReadings[a.recordId] ?? []])) as ByRecord<Reading[]>)
   const [outsideBy, setOutsideBy] = useState(() => byRecord<boolean>(persona, () => false))
+  /** Reports someone has opened since signing in, so Home stops calling them new. */
+  const [seenReports, setSeenReports] = useState<string[]>([])
   const [toasts, setToasts] = useState<Toast[]>([])
   const [prefs, setPrefsState] = useState<Prefs>(() => { const p = loadPrefs(persona.user.id); applyPrefs(p); return p })
   const setPref = <K extends keyof Prefs>(k: K, v: Prefs[K]) => setPrefsState(p => { const next = { ...p, [k]: v }; savePrefs(persona.user.id, next); applyPrefs(next); return next })
@@ -129,7 +131,8 @@ function usePortalState(account: Persona) {
     payments: paymentsBy[recordId], setPayments: scoped<Payment[]>(setPaymentsBy),
     /** The record's bills with any payments counted. Use these, not data.statements. */
     statements: settle(data.statements, paymentsBy[recordId]),
-    allPayments: paymentsBy,
+    allPayments: paymentsBy, allRefills: refillsBy,
+    seenReports, markSeen: (id: string) => setSeenReports(l => (l.includes(id) ? l : [...l, id])),
     readings: readingsBy[recordId], setReadings: scoped<Reading[]>(setReadingsBy),
     outsideOn: outsideBy[recordId], setOutsideOn: scoped<boolean>(setOutsideBy),
     toasts, toast, log, prefs, setPref, resetPrefs,
