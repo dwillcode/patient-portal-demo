@@ -11,7 +11,7 @@ import { grantsOn, needsOf, setNeeds, setWritten, writtenOf, PHARMACIES, pharmac
 import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { fmtDate, fmtDay, fmtTime } from '../lib'
-import { routeItem, useFocusItem } from '../nav'
+import { link, routeItem, useFocusItem } from '../nav'
 import { maskEmail, maskTail } from '../security/mask'
 import { usePortal } from '../store'
 
@@ -148,6 +148,7 @@ function NeedsPart() {
           <NeedsFields value={needs} video onChange={(next, k) => { setNeeds(recordId, next); if (k === 'other') typed.current = true; else saved() }} />
         </fieldset>
       )}
+      <Reveal>{needs.sign && canSee('appointments') && <p><a className="btn ghost sm" href={link('asl')}>{x.asl}</a></p>}</Reveal>
       <p className="muted small">{x.note}</p>
     </Part>
   )

@@ -5,7 +5,9 @@ import { useT } from '../i18n'
 import { cx } from '../lib'
 import { link } from '../nav'
 import { usePortal } from '../store'
+import type { Section } from '../data/households'
 import { providerById } from './Provider'
+import { ReportProblem } from './ReportProblem'
 
 const digits = (n: string) => n.replace(/\D/g, '')
 
@@ -31,8 +33,8 @@ export function ReachPractice({ providerId, about, message = true, children }: {
   )
 }
 
-/** On every page, in the same place: the ways to reach the clinic, for anyone who can't or won't call. */
-export function ReachFooter() {
+/** On every page, in the same place: the ways to reach the clinic, for anyone who can't or won't call, and to report a barrier. */
+export function ReachFooter({ route, item }: { route: Section; item: string }) {
   const { canSee, persona } = usePortal()
   const { practice } = useConfig()
   const { t } = useT()
@@ -50,6 +52,23 @@ export function ReachFooter() {
         {written ? [text, ...call] : [...call, text]}
         {canSee('choices') && <li><a href={link('choices', 'needs')}>{t.needs.set}</a></li>}
       </ul>
+      <ReportProblem route={route} item={item} />
     </footer>
+  )
+}
+
+/** The same on the sign-in page, for anyone who can't get in at all. */
+export function SignInHelp() {
+  const { practice } = useConfig()
+  const { t } = useT()
+  return (
+    <section className="signin-help">
+      <h2>{t.report.stuck}</h2>
+      <ul>
+        <li><a href={`sms:${digits(practice.text)}`}>{t.needs.text(practice.text)}</a></li>
+        <li><a href={`tel:${digits(practice.phone)}`}>{t.prep.call(practice.phone)}</a></li>
+        <li><a href="tel:711">{t.needs.relay}</a></li>
+      </ul>
+    </section>
   )
 }

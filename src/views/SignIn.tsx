@@ -3,6 +3,7 @@ import { Reveal } from '../components/Reveal'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useConfig } from '../config/live'
 import { SiteNotices } from '../components/SiteNotices'
+import { SignInHelp } from '../components/Reach'
 import { effective, useChoices } from '../choices'
 import { personaById, personas, records } from '../data/households'
 import { audit } from '../security/audit'
@@ -132,6 +133,7 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
             <button type="button" className="btn ghost wide" onClick={() => setStep('start')}>{t.signIn.back}</button>
           </form>
         )}
+        <SignInHelp />
       </div>
     </main>
   )

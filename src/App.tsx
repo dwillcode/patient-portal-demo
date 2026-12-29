@@ -27,6 +27,7 @@ import { Record } from './views/Record'
 import { Choices } from './views/Choices'
 import { Settings } from './views/Settings'
 import { Security } from './views/Security'
+import { Asl } from './views/Asl'
 import { Glossary } from './views/Glossary'
 import { About } from './views/About'
 import { cx, fmtDate } from './lib'
@@ -51,6 +52,7 @@ export const routes = [
   { id: 'settings', label: 'Settings', icon: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L4.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4z', View: Settings },
   { id: 'security', label: 'Security & privacy', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', View: Security },
   { id: 'helper', label: 'Portal helper', icon: 'M4 5h16v11H9l-5 4zM9.8 8.6a2.2 2.2 0 1 1 3.2 2c-.7.4-1 .8-1 1.4M12 14v.2', View: Helper },
+  { id: 'asl', label: 'ASL videos', icon: 'M3 6h12v12H3zM15 10.5l6-3.5v10l-6-3.5M7.5 9.5v5l4-2.5z', View: Asl },
   { id: 'glossary', label: 'Glossary', icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6', View: Glossary },
   { id: 'about', label: 'How it was built', icon: 'M12 8v5M12 16v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', View: About },
 ] as const
@@ -324,7 +326,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
         <SiteNotices linked />
         <WhoseRecord />
         <main id="main" className="content" key={recordId}>{pending ? null : canOpen(access, route) ? <View key={loc.item} /> : <Restricted label={label} />}</main>
-        <ReachFooter />
+        <ReachFooter route={route} item={loc.item} />
       </div>
       <BackToTop hidden={idle.warning} />
       <GuidePanel warning={idle.warning} onListening={idle.extend} account={persona.id} />

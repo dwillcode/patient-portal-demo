@@ -232,14 +232,14 @@ export const STOPS: Record<StopId, Stop> = {
       en: {
         what: 'This is a simulated video visit, starting with a check of the microphone, camera and captions.',
         problem: 'A video visit can shut out someone who cannot hear, speak or be on camera.',
-        decision: 'Captions are on from the start, so nobody has to go looking for them. They are real text, and each line waits until the patient is ready. A patient can type instead of talking, and can join without a camera or microphone. Typing urgent words brings up how to reach 911.',
+        decision: 'A confirmed sign language interpreter stays on screen, and the patient chooses who is largest. Captions are on from the start. They are real text, and each line waits until the patient is ready. A patient can type instead of talking, and can join without a camera or microphone. Typing urgent words brings up how to reach 911.',
         checked: 'Tests go through a whole call and check that the page never asks to use the camera or microphone.',
         real: 'Nobody is on the other end here. A real visit would need a video service with live captions, and a check of how accurate they are.',
       },
       es: {
         what: 'Esta es una videoconsulta simulada, que empieza con una prueba del micrófono, la cámara y los subtítulos.',
         problem: 'Una videoconsulta puede dejar fuera a quien no puede oír, hablar o estar frente a una cámara.',
-        decision: 'Los subtítulos están activados desde el principio, para que nadie tenga que buscarlos. Son texto real, y cada línea espera a que el paciente esté listo. El paciente puede escribir en lugar de hablar, y entrar sin cámara ni micrófono. Si escribe palabras urgentes, aparece cómo comunicarse con el 911.',
+        decision: 'Un intérprete de lengua de señas confirmado se queda en la pantalla, y el paciente elige quién se ve más grande. Los subtítulos están activados desde el principio. Son texto real, y cada línea espera a que el paciente esté listo. El paciente puede escribir en lugar de hablar, y entrar sin cámara ni micrófono. Si escribe palabras urgentes, aparece cómo comunicarse con el 911.',
         checked: 'Las pruebas recorren una llamada completa y comprueban que la página nunca pide usar la cámara ni el micrófono.',
         real: 'Aquí no hay nadie al otro lado. Una consulta real necesitaría un servicio de video con subtítulos en vivo, y comprobar qué tan exactos son.',
       },
