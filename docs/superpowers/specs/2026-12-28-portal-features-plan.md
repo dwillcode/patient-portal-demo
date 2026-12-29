@@ -1,6 +1,6 @@
 # Portal features: research and plan
 
-**Status:** approved, with one change: anything that would need a paid or outside service is simulated instead of left out. Steps 1 to 3 are built.
+**Status:** approved, with one change: anything that would need a paid or outside service is simulated instead of left out. Steps 1 to 4 are built.
 
 ## The short version
 
@@ -68,7 +68,7 @@ Sizes are relative to work already done: small is like the balance and hero chan
 ### Step 4: Clearer bills (medium)
 - **Estimate** for common visits, marked as an estimate and not a bill.
 - **Payment plan preview:** choose a number of months and see the amounts.
-- **Simulated payment:** pay in full or start a plan with a made-up saved card, and get a receipt. There's no box to type a card number in, so nobody enters a real one.
+- **Simulated payment:** pay in full or start a plan with a made-up saved card, and get a receipt. A caregiver can pay in full but not start a plan, because a plan is an agreement by the person who owes. There's no box to type a card number in, so nobody enters a real one.
 
 ### Step 5: Your choices (medium)
 - **Results timing:** see results right away (the default) or wait until the doctor has reviewed them. Either can be changed at any time.

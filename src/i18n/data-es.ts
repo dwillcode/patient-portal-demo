@@ -194,4 +194,5 @@ export const dataEs: Record<string, string> = {
     'Tenga la revisión anual este invierno.',
   'Get the kindergarten shots before August 2027.':
     'Póngale las vacunas para el kínder antes de agosto de 2027.',
+  'A1c blood test': 'Análisis de sangre A1c',
 }

@@ -8,6 +8,7 @@ import { useConfig } from './config/live'
 import { readdress } from './nav'
 import type { CheckInAnswers } from './visits'
 import type { Share } from './portable'
+import { settle, type Payment } from './bills'
 import type { PrepLine } from './views/VisitPrep'
 import { applyPrefs, loadPrefs, osPrefersReducedMotion, savePrefs, type Prefs } from './prefs'
 
@@ -42,6 +43,8 @@ function usePortalState(persona: Persona) {
   const [waitlist, setWaitlist] = useState<Record<string, 'waiting' | 'offered' | undefined>>({})
   /** Simulated share codes, by record. In memory only. */
   const [sharesBy, setSharesBy] = useState(() => byRecord<Share[]>(persona, () => []))
+  /** Simulated payments, by record. In memory only. */
+  const [paymentsBy, setPaymentsBy] = useState(() => byRecord<Payment[]>(persona, () => []))
   const [toasts, setToasts] = useState<Toast[]>([])
   const [prefs, setPrefsState] = useState<Prefs>(() => { const p = loadPrefs(persona.user.id); applyPrefs(p); return p })
   const setPref = <K extends keyof Prefs>(k: K, v: Prefs[K]) => setPrefsState(p => { const next = { ...p, [k]: v }; savePrefs(persona.user.id, next); applyPrefs(next); return next })
@@ -95,6 +98,10 @@ function usePortalState(persona: Persona) {
     unreadBy: Object.fromEntries(Object.entries(threadsBy).map(([k, ts]) => [k, ts.filter(t => t.unread).length])) as Record<string, number>,
     visitLists, setVisitLists, checkIns, setCheckIns, waitlist, setWaitlist,
     shares: sharesBy[recordId], setShares: scoped<Share[]>(setSharesBy),
+    payments: paymentsBy[recordId], setPayments: scoped<Payment[]>(setPaymentsBy),
+    /** The record's bills with any payments counted. Use these, not data.statements. */
+    statements: settle(data.statements, paymentsBy[recordId]),
+    allPayments: paymentsBy,
     toasts, toast, log, prefs, setPref, resetPrefs,
     timeoutMin: prefs.timeoutMin,
   }

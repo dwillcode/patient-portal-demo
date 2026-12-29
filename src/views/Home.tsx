@@ -3,6 +3,7 @@ import { ProviderName, ProviderPhoto, providerById } from '../components/Provide
 import { followUpFor, isOpen } from '../fhir/followup'
 import { trendFor } from '../fhir/results'
 import { usePortal } from '../store'
+import { dueBills, planLeft, sum } from '../bills'
 import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { Badge, Card, ClinicContact } from '../components/ui'
@@ -17,12 +18,12 @@ import { useEffect } from 'react'
 import { canCheckIn } from '../visits'
 
 export function Home() {
-  const { appointments, threads, data, results, persona, self, who, canSee, recordId, access, checkIns } = usePortal()
+  const { appointments, threads, data, results, persona, self, who, canSee, recordId, access, checkIns, statements, payments } = usePortal()
   const { t, td } = useT()
   const h = t.home
   const next = appointments.filter(a => a.status === 'Upcoming').sort((a, b) => a.start.localeCompare(b.start))[0]
   const unread = threads.filter(x => x.unread)
-  const due = data.statements.filter(s => s.status === 'Due').reduce((n, s) => n + s.youOwe, 0)
+  const due = sum(dueBills(statements))
   const newest = results.reports[0]
   const openFollowUps = results.reports.flatMap(r => r.results).filter(r => isOpen(followUpFor(r.id, r.flag, appointments))).length
   const trend = trendFor(results.observations, A1C_LOINC)
@@ -41,7 +42,7 @@ export function Home() {
   const [mode, setMode] = useFamilyMode()
   const family = self && persona.access.length > 1
   const c = t.cta
-  const dueBills = data.statements.filter(s => s.status === 'Due')
+  const bills = dueBills(statements), planOwed = payments.reduce((n, p) => n + planLeft(p), 0)
   // On an account with more than one person, each tile shows whose record it's about.
   const multi = persona.access.length > 1
   const pic = multi ? { recordId, person: data.patient.name } : {}
@@ -110,10 +111,10 @@ export function Home() {
             cta={newest && newCount === 1 ? c.viewResult : c.viewResults} />
         )}
         {canSee('billing') && <Tile {...pic} label={h.balance}
-          href={dueBills.length === 1 ? link('billing', dueBills[0].id) : link('billing')}
+          href={bills.length === 1 ? link('billing', bills[0].id) : link('billing')}
           main={money(due)}
-          detail={due ? h.visitOn(who, fmtDate(dueBills[0].date)) : h.nothingDue}
-          cta={dueBills.length === 1 ? c.viewBill : c.viewBilling} />}
+          detail={due ? h.visitOn(who, fmtDate(bills[0].date)) : planOwed ? t.pay.left(money(planOwed)) : h.nothingDue}
+          cta={bills.length === 1 ? c.viewBill : c.viewBilling} />}
       </div>
 
       <div className="grid2">

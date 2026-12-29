@@ -4,6 +4,7 @@ import { DAYS, DAY_NAMES, FEATURES, tidy, type Feature, type Palette, type Porta
 export const PALETTE_NAMES: Record<Palette, string> = { teal: 'Teal', blue: 'Blue', plum: 'Plum', slate: 'Slate' }
 export const FEATURE_INFO: Record<Feature, { name: string; off: string }> = {
   billing: { name: 'Billing', off: 'Hides the Billing page and every balance. Patients can still message the billing office.' },
+  payments: { name: 'Paying online (simulated)', off: 'Patients still see bills and estimates, with your phone number to pay. Needs billing.' },
   booking: { name: 'Online booking', off: 'Patients see your phone number instead. They can still see and cancel visits.' },
   waitlist: { name: 'Requests for an earlier time', off: 'Hides the request on upcoming visits. Needs online booking.' },
   checkIn: { name: 'Online check-in', off: 'Patients check in at the front desk.' },

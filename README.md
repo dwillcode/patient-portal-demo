@@ -55,7 +55,7 @@ When a caregiver or parent opens their own Home page, a toggle chooses between "
 
 ## Portal settings (admin app)
 
-Practice staff have their own app at [`/admin/`](https://dwillcode.github.io/patient-portal-demo/admin/), separate from the patient portal. They can change the practice name, phone numbers, phone hours and color set; turn billing, online booking, earlier-time requests, online check-in, visit preparation, share codes and Spanish on or off; and show a notice such as a holiday closure. An editor drafts and previews changes, an approver publishes them, and History keeps every version with who, when and why. An approver can publish their own changes, and History marks that nobody else checked them.
+Practice staff have their own app at [`/admin/`](https://dwillcode.github.io/patient-portal-demo/admin/), separate from the patient portal. They can change the practice name, phone numbers, phone hours and color set; turn billing, paying online, online booking, earlier-time requests, online check-in, visit preparation, share codes and Spanish on or off; and show a notice such as a holiday closure. An editor drafts and previews changes, an approver publishes them, and History keeps every version with who, when and why. An approver can publish their own changes, and History marks that nobody else checked them.
 
 The 911 and AI notices, two-step sign-in, automatic sign-out, activity log, secure messages and main phone number can't be turned off. Damaged or unknown settings are ignored and the portal uses its defaults.
 
@@ -104,6 +104,14 @@ From Health summary, a patient can choose which parts to take, then:
 - **Share with a doctor (simulated):** a code that lasts 1 hour, 1 day or 7 days and can be stopped early. "See what they see" shows the other person's view. Nothing leaves the browser.
 
 Each is in the access log, without the code or who it was for. `src/portable.ts` decides which parts can leave, so all three follow the same rule: for a teen, a parent gets only contact information and immunizations. The practice can turn share codes off in the admin app, but not printing or downloading, because patients have a right to a copy.
+
+## Clearer bills
+
+- **Estimate a cost:** what a common visit might cost, marked as an estimate and not a bill, with what could change it. Prices are made up.
+- **Pay a bill (simulated):** pay all of it, or split it over 2 to 6 months with at least $10 a month and no interest. A check step comes before anything is paid, then a receipt that can be printed. The card is made up, and there's nowhere to type a real one.
+- **Who can do what:** a caregiver can pay in full with their own card, but only the person who owes the bill, or a child's parent, can start a plan.
+
+Balances on Home, in the family view and on Billing all follow a payment. The sums are in `src/bills.ts`. The practice can turn paying online off in the admin app; bills and estimates stay.
 
 ## Test results in plain language
 
