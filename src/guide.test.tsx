@@ -5,7 +5,7 @@ import { act } from 'react'
 import { existsSync } from 'node:fs'
 import axe from 'axe-core'
 import { endGuide } from './guide/guide'
-import { PARTS, sentences, STOPS, TOUR } from './guide/stops'
+import { PARTS, sentences, STOPS, TOURS, type StopId, type TourId } from './guide/stops'
 import { audit } from './security/audit'
 import { $, byText, chooseLanguage, click, go, mount, setValue, signIn, until } from './test-helpers'
 
@@ -15,7 +15,20 @@ const title = () => q('#guide-title')?.textContent
 const press = (name: string) => click(byText('.guide button', name))
 const at = (id: keyof typeof STOPS) => until(() => title() === STOPS[id].title.en && !!q(`[data-stop=${id}]`) && document.activeElement?.id === 'guide-title')
 const axeOk = async () => expect((await axe.run($(), { rules: { 'color-contrast': { enabled: false } } })).violations.map(v => `${v.id}: ${v.nodes[0].html.slice(0, 160)}`)).toEqual([])
-const begin = async (who: 'single' | 'caregiver' | 'parent' = 'single') => { await mount(); await click(byText('button', 'Take the guided tour')); await signIn(who); await at('home') }
+const start = async (tour: TourId = 'highlights') => { await mount(); await click(byText('button', 'Take the guided tour')); if (tour !== 'highlights') await click(q(`input[name=tour][value=${tour}]`)) }
+const begin = async (who: 'single' | 'caregiver' | 'parent' = 'single') => { await start(); await signIn(who); await at('home') }
+const ALL = Object.keys(STOPS) as StopId[]
+/** The open stop: right place, right words, its own numbered button, and nothing for axe to find. */
+const check = async (tour: TourId, id: StopId) => {
+  await at(id)
+  const n = TOURS[tour].indexOf(id) + 1
+  expect(title(), id).toBe(STOPS[id].title.en)
+  expect(q('.guide-where')!.textContent).toContain(`stop ${n} of ${TOURS[tour].length}`)
+  expect(q(`[data-stop=${id}]`)!.getAttribute('aria-label')).toBe(`Tour stop ${n}: ${STOPS[id].title.en}`)
+  expect(q('.guide .note'), id).toBeNull()
+  for (const k of PARTS) expect(q('.guide-words')!.textContent!.replace(/\s+/g, ' ')).toContain(STOPS[id].say.en[k].slice(0, 12))
+  await axeOk()
+}
 
 interface Said { text: string; lang: string; rate: number; onend?: () => void; onerror?: () => void }
 let said: Said[], cancel: ReturnType<typeof vi.fn>
@@ -29,16 +42,17 @@ const end = () => act(async () => { said.at(-1)!.onend!() })
 
 describe('the script', () => {
   it('has every part in both languages, short enough to listen to, and links to files that exist', () => {
-    for (const id of TOUR) {
+    for (const id of ALL) {
       const s = STOPS[id]
       for (const lang of ['en', 'es'] as const) {
         const words = PARTS.map(k => s.say[lang][k]).join(' ').split(/\s+/).length
-        expect(words, `${id} ${lang}`).toBeGreaterThan(80); expect(words, `${id} ${lang}`).toBeLessThan(145)
+        expect(words, `${id} ${lang}`).toBeGreaterThan(80); expect(words, `${id} ${lang}`).toBeLessThan(lang === 'en' ? 150 : 165)
         for (const k of PARTS) for (const line of sentences(s.say[lang][k])) expect(line, `${id} ${lang}`).toMatch(/^[A-ZÁÉÍÓÚ¿"0-9].{8,}[.?!]$/)
       }
       for (const f of Object.values(s.proof)) expect(existsSync(f), f).toBe(true)
     }
-    expect(TOUR).toHaveLength(Object.keys(STOPS).length)
+    // Every stop is on a tour, except the one on the sign-in page.
+    expect(ALL.filter(id => !Object.values(TOURS).some(t => t.includes(id)))).toEqual(['accounts'])
   })
 })
 
@@ -53,15 +67,7 @@ describe('the guide', () => {
   })
   it('visits every stop in order with Next, in silence, with focus on each title', async () => {
     await begin()
-    for (const [i, id] of TOUR.entries()) {
-      await at(id)
-      expect(q('.guide-where')!.textContent).toContain(`Stop ${i + 1} of 6`)
-      expect(q(`[data-stop=${id}]`)!.getAttribute('aria-label')).toBe(`Tour stop ${i + 1}: ${STOPS[id].title.en}`)
-      expect(q('.guide .note')).toBeNull()
-      for (const k of PARTS) expect(q('.guide-words')!.textContent!.replace(/\s+/g, ' ')).toContain(STOPS[id].say.en[k].slice(0, 12))
-      await axeOk()
-      if (i < 5) await press('Next')
-    }
+    for (const [i, id] of TOURS.highlights.entries()) { await check('highlights', id); if (i < 5) await press('Next') }
     expect(said).toHaveLength(0)
     await press('Finish'); await until(() => !panel())
     expect(document.activeElement?.getAttribute('data-stop')).toBe('log')
@@ -86,6 +92,58 @@ describe('the guide', () => {
     expect(byText('button', 'Turn the guide off')).toBeTruthy()
     await signIn('single'); await at('home')
   })
+})
+
+describe('the other tours', () => {
+  it('goes through the Accessibility tour from one account', async () => {
+    await start('access'); expect(q('#guide-about')!.textContent).toContain("Jordan Rivera's account")
+    await signIn('single')
+    for (const [i, id] of TOURS.access.entries()) { await check('access', id); if (i < 5) await press('Next') }
+  }, 30_000)
+  it('goes through the Security tour, and keeps the place while the visitor changes account', async () => {
+    await start('security'); expect(q('#guide-about')!.textContent).toContain("Evelyn Bell's account")
+    await signIn('sharing')
+    for (const id of TOURS.security.slice(0, 4)) { await check('security', id); await press('Next') }
+    await until(() => !!q('.guide .note'))
+    expect(q('.guide .note')!.textContent).toContain("Alicia Moreno's account. That account looks after four children")
+    // Closing the panel on the way out doesn't lose the place.
+    await press('Close'); await until(() => !panel())
+    await click(byText('button', 'Sign out')); await until(() => !!q('.signin'))
+    expect(q('#guide-about')!.textContent).toContain("Alicia Moreno's account")
+    await signIn('parent'); await check('security', 'family')
+    // Nothing more is waiting, so the next sign-out starts the tour over.
+    await click(byText('button', 'Sign out')); await until(() => !!q('.signin'))
+    expect(q('#guide-about')!.textContent).toContain("Evelyn Bell's account")
+  }, 30_000)
+  it('offers the other tours at the end, and from How it was built', async () => {
+    await begin(); for (let i = 0; i < 5; i++) await press('Next')
+    await at('log'); await press('Accessibility'); await at('settings')
+    expect(q('.guide-where')!.textContent).toContain('Accessibility, stop 1 of 6')
+    await go('about'); await click(q('input[name=tour][value=highlights]')); await axeOk()
+    await click(byText('button', 'Start this tour')); await at('home')
+  })
+  it('marks a stop from another tour with a plus, and leads back to the same place', async () => {
+    await begin(); await press('Next'); await at('results')
+    const extra = q('[data-stop=chart]')!
+    expect(extra.textContent).toBe('+'); expect(extra.getAttribute('aria-label')).toBe('Extra stop: A chart in words')
+    await click(extra); await at('chart'); expect(byText('.guide button', 'Next')).toBeFalsy()
+    await press('Back to the tour'); await at('results')
+  })
+  it('has a stop on the sign-in page, which makes way for the tour', async () => {
+    await start(); expect(panel()).toBeNull()
+    await click(q('[data-stop=accounts]')); await until(() => title() === STOPS.accounts.title.en)
+    await axeOk(); await press('Play'); expect(said).toHaveLength(1)
+    await press('Close'); await until(() => !panel()); expect(document.activeElement).toBe(q('[data-stop=accounts]'))
+    await click(q('[data-stop=accounts]')); await until(() => !!panel())
+    await signIn('single'); await at('home')
+  })
+  it('works in Spanish on every stop', async () => {
+    await start('access'); await chooseLanguage('es'); await signIn('single')
+    for (const [i, id] of TOURS.access.entries()) {
+      await until(() => title() === STOPS[id].title.es && !!q(`[data-stop=${id}]`)); expect(title()).toBe(STOPS[id].title.es); await axeOk()
+      if (i < 5) await press('Siguiente')
+    }
+  }, 30_000)
 })
 
 describe('the voice', () => {

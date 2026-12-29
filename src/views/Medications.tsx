@@ -25,7 +25,7 @@ export function Medications() {
   }
   return (
     <>
-      <PageHead title={x.title} lead={<NameIn text={x.lead(who)} />} />
+      <PageHead stop="terms" title={x.title} lead={<NameIn text={x.lead(who)} />} />
       {medications.length === 0 && <Card><p className="empty">{x.none}</p></Card>}
       {medications.length > 0 && <p>{x.goTo(pharmacy.name)} <a href={link('choices', 'pharmacy')}>{x.changePharmacy}</a></p>}
       <div className="meds">

@@ -1,23 +1,40 @@
 /**
  * The guided tour, for people looking at the work rather than patients. Off
  * until someone turns it on, from the sign-in page, "How it was built" or a
- * link with ?guide=on. Kept in memory only, and nothing about it is recorded.
+ * link with ?guide=on (or ?guide=access, ?guide=security for another tour).
+ * Kept in memory only, and nothing about it is recorded.
  */
 import { useSyncExternalStore } from 'react'
-import { TOUR, type StopId } from './stops'
+import { TOUR_IDS, TOURS, type StopId, type TourId } from './stops'
 
-interface Guide { on: boolean; stop: StopId | null; small: boolean; /** Goes up each time a stop is opened, so the same one can be opened twice. */ visit: number }
-const asked = () => { try { return new URLSearchParams(location.search).get('guide') === 'on' } catch { return false } }
-const fresh = (on: boolean): Guide => ({ on, stop: on ? TOUR[0] : null, small: false, visit: 0 })
-let now = fresh(asked())
+interface Guide {
+  on: boolean; tour: TourId; stop: StopId | null; small: boolean
+  /** Where the visitor is in the tour, kept while they look at a stop outside it. */
+  place: StopId
+  /** The open stop needs another account, so signing out must not lose the place. */
+  waiting: boolean
+  /** Goes up each time a stop is opened, so the same one can be opened twice. */
+  visit: number
+}
+const asked = () => { try { return new URLSearchParams(location.search).get('guide') } catch { return null } }
+const fresh = (on: boolean, tour: TourId = 'highlights'): Guide => ({ on, tour, stop: on ? TOURS[tour][0] : null, place: TOURS[tour][0], small: false, waiting: false, visit: 0 })
+const start = asked()
+let now = fresh(start === 'on' || TOUR_IDS.includes(start as TourId), TOUR_IDS.includes(start as TourId) ? (start as TourId) : 'highlights')
 const listeners = new Set<() => void>()
 const set = (next: Partial<Guide>) => { now = { ...now, ...next }; listeners.forEach(l => l()) }
 
 export const useGuide = () => useSyncExternalStore(l => { listeners.add(l); return () => { listeners.delete(l) } }, () => now)
-export const startGuide = () => set({ ...fresh(true), visit: now.visit + 1 })
+export const startGuide = (tour: TourId = 'highlights') => set({ ...fresh(true, tour), visit: now.visit + 1 })
 export const endGuide = () => set(fresh(false))
-export const openStop = (stop: StopId) => set({ stop, small: false, visit: now.visit + 1 })
-export const closeStop = () => set({ stop: null })
+export const openStop = (stop: StopId) => set({ stop, place: TOURS[now.tour].includes(stop) ? stop : now.place, small: false, visit: now.visit + 1 })
+/** The sign-in page's stop gives way to the tour, which opens after signing in. */
+export const closeStop = () => set({ stop: now.stop === 'accounts' ? now.place : null })
+export const leaveSignIn = () => { if (now.stop === 'accounts') closeStop() }
 export const shrink = (small: boolean) => set({ small })
-/** After signing out: the tour starts again from its first stop. */
-export const rewind = () => { if (now.on) set({ stop: TOUR[0], small: false }) }
+export const setWaiting = (waiting: boolean) => { if (now.waiting !== waiting) set({ waiting }) }
+/**
+ * After signing out, the tour opens again from its first stop. If the visitor
+ * left to get the account a stop needs, it opens at that stop, even if they
+ * closed the panel on the way out.
+ */
+export const rewind = () => { if (now.on) { const at = now.waiting ? now.place : TOURS[now.tour][0]; set({ stop: at, place: at, small: false }) } }

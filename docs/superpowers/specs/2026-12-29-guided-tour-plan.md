@@ -1,8 +1,8 @@
 # Guided tour: draft plan
 
-**Status:** approved. The guide and the Highlights tour are built. The other stops and tours, and recordings, come later.
+**Status:** approved. All three tours are built, with 16 stops. Recordings and a tour of the admin app come later.
 
-The Highlights are: One thing first, Easy-read notes, An AI helper with limits, 911 comes first, Access for everyone, and A log that shows tampering. All six work from Jordan's account, so nobody has to switch sign-ins.
+The Highlights are: One thing first, Easy-read notes, An AI helper with limits, 911 comes first, Access for everyone, and A log that shows tampering. All six work from Jordan's account, so nobody has to switch sign-ins. So does the Accessibility tour: Access for everyone, Definitions you can press, A chart in words, Ask once, Captions from the start, and Never lost on a long page. Security and privacy is What Marcus can see, Take your record with you, Check before you pay, A log that shows tampering, and Two children, one name; it starts as Evelyn and ends as Alicia, and keeps its place while the visitor changes account. Four kinds of access is on the sign-in page.
 
 ## The idea
 

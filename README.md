@@ -132,7 +132,7 @@ Every page ends with the same ways to reach the clinic: message, text, call and 
 
 ## Guided tour
 
-For people looking at the work, not patients. "Take the guided tour" on the sign-in page or on How it was built puts numbered pink buttons beside six parts of the portal. Each opens a panel with what it is, the problem, the decision, how it was checked and what a real portal would need, with links to the code and tests. The browser's own voice can read it, but only after Play. A link ending in `?guide=on` opens the site with the guide on. It's off by default, kept in memory, and never logged. The script is in `src/guide/stops.ts`; its evidence is in `docs/GUIDE-SCRIPT.md`.
+For people looking at the work, not patients. "Take the guided tour" on the sign-in page or on How it was built puts numbered pink buttons beside the parts worth talking about. There are three tours, Highlights, Accessibility, and Security and privacy, with 16 stops in all. Each opens a panel with what it is, the problem, the decision, how it was checked and what a real portal would need, with links to the code and tests. The browser's own voice can read it, but only after Play. A link ending in `?guide=on` opens the site with the guide on; `?guide=access` and `?guide=security` pick another tour. It's off by default, kept in memory, and never logged. The script is in `src/guide/stops.ts`; its evidence is in `docs/GUIDE-SCRIPT.md`.
 
 ## Your choices
 

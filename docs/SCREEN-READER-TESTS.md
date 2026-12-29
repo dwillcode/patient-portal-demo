@@ -69,6 +69,8 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 
 48. **Long pages (Terms and definitions, then Security).** "On this page" should be announced as a navigation landmark with a list of sections. Choosing one should read that heading. Further down, "Back to top" should land on the page title. On a phone, open the menu and use the escape gesture: it should close and return to the Menu button.
 
+49. **Choosing a tour (sign-in page).** With the guide on, the three tours should be read as radio buttons, each with its description. Choosing Security and privacy should announce that Evelyn Bell's account comes next. At the last stop, the panel should say that Alicia Moreno's account is needed, and after signing in with it the tour should carry on at "Two children, one name".
+
 ## Known limits to confirm
 
 - Some screen readers read the "·" separator aloud; note where it gets in the way.
