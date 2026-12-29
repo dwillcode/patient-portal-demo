@@ -6,7 +6,7 @@ A working front end for a secure patient portal, built with AI-driven developmen
 
 **What a visitor can do:** pick one of four demo accounts (a single patient, a caregiver with proxy access to a parent, the parent who shares that access, or a parent of three children), sign in with a second-factor code, see upcoming visits, book or cancel one, read and send secure messages (with encrypted drafts and attachment checks), review lab results with a plain-language note on each one, book a follow-up straight from a result and track it until the visit is done, request refills, view statements, and open a Security page that shows the session's own tamper-evident access log.
 
-**Also:** English and Spanish (with room for more languages), a family view on Home for caregivers and parents, display settings (text up to 200%, high contrast, reduced motion, larger buttons), a longer inactivity timeout if needed, read-aloud and easy-read result notes, interpreter and caption requests at booking, and text and relay options beside every clinic phone number. Add `?lang=es` to the address to open the demo in Spanish.
+**Also:** English and Spanish (with room for more languages), a family view on Home for caregivers and parents, display settings (text up to 200%, line and letter spacing, a narrow page, high contrast, reduced motion, larger buttons), a longer inactivity timeout if needed, read-aloud and easy-read result notes, interpreter and caption requests at booking, and text and relay options beside every clinic phone number. Add `?lang=es` to the address to open the demo in Spanish.
 
 ## Run it
 
@@ -105,6 +105,8 @@ The text is in `src/data/summaries.ts`.
 From Health summary, a patient can choose which parts to take, then:
 
 - **Print or save as PDF:** black on white, with definitions listed at the end.
+- **Large print:** prints at 18 point or more. It starts on for someone whose saved communication needs include large print.
+- **Download plain text:** `health-record.txt`, one thing to a line, for braille displays and screen readers, or to restyle.
 - **Download a file:** a FHIR R4 file (`health-record.json`) that another health system could read. Every entry is marked as test data. It's in English in both languages.
 - **Share with a doctor (simulated):** a code that lasts 1 hour, 1 day or 7 days and can be stopped early. "See what they see" shows the other person's view. Nothing leaves the browser.
 

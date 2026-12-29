@@ -1,6 +1,6 @@
 # Plan: fixing what deaf, hard-of-hearing, blind and low-vision patients complain about
 
-**Status:** part 1 is built. Parts 2 and 3 are proposals.
+**Status:** part 1 is live and part 2 is built. Part 3 is a proposal.
 
 ## In short
 - The most reported problem is getting at their own information. In an American Foundation for the Blind survey, [78% of people who read results and records online had trouble at least some of the time](https://www.afb.org/research-and-initiatives/research/fact-sheets/healthcare).

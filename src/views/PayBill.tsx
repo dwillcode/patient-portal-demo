@@ -1,3 +1,4 @@
+import { LargePrint } from '../components/LargePrint'
 import { ReachPractice } from '../components/Reach'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { link } from '../nav'
@@ -140,7 +141,7 @@ export function Receipt({ payment: p }: { payment: Payment }) {
       </Card>
       <Card title={x.paidFor}><BillList bills={bills} /></Card>
       {p.plan && <Card title={x.preview}><Plan list={p.plan} /><p className="muted small">{x.noFees(money(sum(bills)))}</p></Card>}
-      <div className="no-print"><button className="btn ghost" onClick={() => window.print()}>{x.print}</button></div>
+      <div className="no-print"><button className="btn ghost" onClick={() => window.print()}>{x.print}</button><LargePrint /></div>
     </div>
   )
 }

@@ -4,7 +4,7 @@ import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { Card, PageHead } from '../components/ui'
 import { LanguagePicker } from '../components/LanguagePicker'
-import { defaultPrefs, TEXT_SCALES, TIMEOUTS, type Prefs } from '../prefs'
+import { defaultPrefs, LINE_SPACES, TEXT_SCALES, TIMEOUTS, type Prefs } from '../prefs'
 
 /** Language, display and session settings. Each change applies at once and is saved for this account. */
 export function Settings() {
@@ -13,7 +13,7 @@ export function Settings() {
   const { features } = useConfig()
   const x = t.settings
   const theme = useTheme()
-  const toggle = (k: 'contrast' | 'reduceMotion' | 'bigTargets' | 'easyRead', label: string, hint: string) => (
+  const toggle = (k: 'contrast' | 'reduceMotion' | 'bigTargets' | 'easyRead' | 'wideLetters' | 'narrow', label: string, hint: string) => (
     <div className="setting">
       <label className="switch">
         <input type="checkbox" role="switch" name={k} checked={prefs[k]} aria-describedby={`${k}-hint`} onChange={e => setPref(k, e.target.checked)} />
@@ -58,6 +58,17 @@ export function Settings() {
           </div>
           <p className="muted small">{x.textSizeHint}</p>
         </fieldset>
+        <fieldset className="setting">
+          <legend>{x.lines}</legend>
+          <div className="seg">
+            {LINE_SPACES.map(k => (
+              <label key={k} className="seg-opt"><input type="radio" name="line-space" value={k} checked={prefs.lines === k} onChange={() => setPref('lines', k)} /><span>{x.linesOpts[k]}</span></label>
+            ))}
+          </div>
+          <p className="muted small">{x.linesHint}</p>
+        </fieldset>
+        {toggle('wideLetters', x.letters, x.lettersHint)}
+        {toggle('narrow', x.narrow, x.narrowHint)}
         {toggle('contrast', x.contrast, x.contrastHint)}
         {toggle('reduceMotion', x.motion, x.motionHint)}
         {toggle('bigTargets', x.targets, x.targetsHint)}

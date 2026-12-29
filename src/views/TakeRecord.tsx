@@ -7,6 +7,8 @@ import { Badge, Card, PageHead } from '../components/ui'
 import { NameIn } from '../components/PersonLink'
 import { Reveal } from '../components/Reveal'
 import { Terms, TermScope } from '../components/Terms'
+import { LargePrint } from '../components/LargePrint'
+import { plainText } from '../plain-text'
 import { RecordParts } from '../components/RecordParts'
 import { DEMO_NOW, fmtDay, fmtTime } from '../lib'
 import { cleanText } from '../security/sanitize'
@@ -56,7 +58,7 @@ const focusParts = () => document.querySelector<HTMLElement>('input[name=part]')
 
 /** #record/download: print the record, or save it as a FHIR file. */
 export function DownloadRecord() {
-  const { access, data, appointments, log, toast } = usePortal()
+  const { access, data, appointments, results, log, toast } = usePortal()
   const { t } = useT()
   const { practice } = useConfig()
   const x = t.take
@@ -70,7 +72,13 @@ export function DownloadRecord() {
     log('RECORD_DOWNLOADED', `record/${parts.join('+')}`)
     // No name in the file name: other people can see a downloads folder.
     saveFile('health-record.json', 'application/fhir+json', JSON.stringify(fhirFile(data, appointments, access, parts), null, 2))
-    toast(x.saved)
+    toast(x.saved('health-record.json'))
+  }
+  const saveText = () => {
+    if (!ready()) return
+    log('RECORD_DOWNLOADED', `record/${parts.join('+')}`)
+    saveFile('health-record.txt', 'text/plain;charset=utf-8', plainText({ data, access, parts, appointments, observations: results.observations, practice, t }))
+    toast(x.saved('health-record.txt'))
   }
   return (
     <div className="summary">
@@ -82,7 +90,8 @@ export function DownloadRecord() {
         <PartPicker value={parts} onChange={p => { setParts(p); setError('') }} error={error} />
         <p className="note"><strong>{x.warnH}</strong> {x.warn}</p>
         <div className="take-ways">
-          <div><button className="btn primary" aria-describedby="print-hint" onClick={print}>{x.print}</button><p id="print-hint" className="muted small"><Terms text={x.printHint} /></p></div>
+          <div><button className="btn primary" aria-describedby="print-hint" onClick={print}>{x.print}</button><p id="print-hint" className="muted small"><Terms text={x.printHint} /></p><LargePrint /></div>
+          <div><button className="btn ghost" aria-describedby="text-hint" onClick={saveText}>{x.text}</button><p id="text-hint" className="muted small"><Terms text={x.textHint} /></p></div>
           <div><button className="btn ghost" aria-describedby="file-hint" onClick={save}>{x.file}</button><p id="file-hint" className="muted small"><Terms text={x.fileHint} /></p></div>
         </div>
       </div></TermScope>

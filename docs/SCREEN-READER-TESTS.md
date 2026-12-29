@@ -60,6 +60,11 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 41. **Communication needs (Jordan, Your choices).** Each question should read as a group with its hint. Check "Sign language interpreter": "Communication needs saved" should be read, and the new list of sign languages should be next. Choose "Text or secure message only": at the end of any page, texting should now come before calling.
 42. **Interpreter for a visit (Jordan, Appointments, after 41).** The visit should read "Sign language interpreter: requested". Press "Play the clinic confirming": the confirmation should be read, with focus on it.
 
+43. **A1c as a table (Jordan, Home).** Follow "See the chart as a table". Focus should land on the table and read its caption. Move through it: each cell should read with its month and column.
+44. **Visit summary, easy and aloud (Jordan, Appointments, a past visit).** Turn on "Easy-read notes": the short version should be next. "Read aloud: Visit summary" should become "Stop reading". Check that the browser's voice and the screen reader don't talk over each other in a confusing way.
+45. **Plain text copy (Jordan, Print or download the record).** Download plain text and open it with a braille display or screen reader. Each part should have a blank line before it, and nothing should be read as decoration.
+46. **Windows contrast theme.** Turn one on in Windows and visit every page. The current menu item, chosen options, switches, chart and result ranges should all be visible.
+
 ## Known limits to confirm
 
 - Some screen readers read the "·" separator aloud; note where it gets in the way.

@@ -39,12 +39,12 @@ const en = {
       home: 'start main overview dashboard', appointments: 'visits calendar schedule book cancel reschedule move check in directions map video call telehealth', messages: 'inbox email write ask question contact nurse',
       'care-team': 'doctor doctors providers nurse specialist contact phone', results: 'labs lab tests blood work reports', medications: 'medicine medicines meds drugs pills prescriptions rx refill refills renew',
       billing: 'bill bills pay payment balance owe cost money insurance statement receipt', record: 'conditions allergies vaccines shots immunizations vitals history my record', choices: 'preferences share sharing privacy caregiver family access proxy pharmacy reminders',
-      settings: 'language spanish text size font bigger contrast dark light theme mode motion timeout accessibility', security: 'password log activity who opened safety hipaa', helper: 'ai assistant chat ask question help how do i support', glossary: 'definitions meaning words terms abbreviations', about: 'demo technology code',
+      settings: 'line letter spacing narrow reading dyslexia magnifier language spanish text size font bigger contrast dark light theme mode motion timeout accessibility', security: 'password log activity who opened safety hipaa', helper: 'ai assistant chat ask question help how do i support', glossary: 'definitions meaning words terms abbreviations', about: 'demo technology code',
     } as Record<string, string>,
     /** Each task's name, then other words that find it. */
     tasks: {
       book: ['Book a visit', 'schedule appointment new see doctor'], write: ['Write a message', 'send new ask question email doctor nurse'], askBill: ['Ask about a bill', 'billing office question insurance wrong charge'],
-      download: ['Print or download the record', 'copy pdf file save export'], share: ['Share with a doctor', 'send record code new doctor specialist'],
+      download: ['Print or download the record', 'copy pdf file save export large print braille plain text'], share: ['Share with a doctor', 'send record code new doctor specialist'],
       outside: ['Records from another hospital', 'connect outside link other health system import'], readings: ['Add a home reading', 'blood pressure sugar glucose cuff meter device monitor'],
       pay: ['Pay a bill', 'payment plan card balance owe monthly'], estimate: ['Estimate a cost', 'price how much visit'],
       who: ['Choose who can see your record', 'sharing caregiver family access privacy proxy'], timing: ['Choose when results show', 'test results labs timing wait reviewed'],
@@ -229,7 +229,7 @@ const en = {
     warnH: 'Once a copy leaves the portal, we can\'t protect it.', warn: 'Anyone who has the paper or the file can read it. Keep it somewhere private, and be careful on a shared computer.',
     print: 'Print or save as PDF', printHint: 'Best for reading, or to bring to a visit. To save a PDF, choose it in the print window.',
     file: 'Download a file', fileHint: 'Best for another health system or a health app. It uses a standard format called FHIR and is hard to read by eye.',
-    saved: 'File saved as health-record.json.', printTitle: 'Health record', preview: "What's included", inches: 'inches', words: "Words in the doctors' notes",
+    saved: (file: string) => `File saved as ${file}.`, large: 'Large print', text: 'Download plain text', textHint: 'Best for a braille display or a screen reader, or to change the size and font yourself.', printTitle: 'Health record', preview: "What's included", inches: 'inches', words: "Words in the doctors' notes",
     flag: { high: 'High.', low: 'Low.', normal: 'In the usual range.', unknown: '' },
     shareH: 'Share with a doctor', shareLead: 'Make a code that lets someone see parts of this record for a short time. You can stop it whenever you like.',
     simulated: 'Simulated.', simulatedShare: 'Nobody outside this demo can use the code, and nothing leaves this browser. Codes also end when you sign out.',
@@ -474,7 +474,7 @@ const en = {
       move: 'On the Appointments page, each upcoming visit has buttons to reschedule or cancel it.', checkin: 'Online check-in opens 30 days before a visit. The visit shows a button for it on the Appointments page.',
       results: (w: Who) => `They're on the Test results page, each with a plain-language note. To ask what one means for ${w.self ? 'you' : w.name}, contact the practice.`, refill: 'On the Medications page, use the button on the medicine you need. If no refills are left, the request goes to the doctor.',
       owe: (amount: string) => `The balance due is ${amount}. The Billing page shows what it's for.`, oweNothing: 'Nothing is due right now.', pay: 'You can pay all at once or in monthly parts. In this demo no real payment is made.',
-      copy: 'You can print the record or download it, and choose which parts to include.', who: 'Your choices lists everyone who can open your record. You can change what they see, or stop sharing.', write: 'Choose who to write to and what it is about. For anything urgent, call instead.', interpreter: 'Save it once in Your choices, and every upcoming visit asks for one. You can also ask for captions, large print, or no phone calls.', text: 'Settings has text up to twice the size, and also high contrast, dark colors and larger buttons.',
+      copy: 'You can print the record or download it, and choose which parts to include.', who: 'Your choices lists everyone who can open your record. You can change what they see, or stop sharing.', write: 'Choose who to write to and what it is about. For anything urgent, call instead.', interpreter: 'Save it once in Your choices, and every upcoming visit asks for one. You can also ask for captions, large print, or no phone calls.', text: 'Settings has text up to twice the size, and also line spacing, high contrast, dark colors and larger buttons.',
     },
   },
   needs: {
@@ -529,7 +529,10 @@ const en = {
     contrast: 'High contrast', contrastHint: 'Stronger colours, darker lines and underlined links.',
     motion: 'Reduce motion', motionHint: 'Turns off animation and movement. On by default if your device asks for less motion.',
     targets: 'Larger buttons and links', targetsHint: 'Makes buttons, links and form fields bigger and easier to tap.',
-    easyRead: 'Easy-read result notes', easyReadHint: 'Shows a shorter, simpler note with each test result.',
+    easyRead: 'Easy-read notes', easyReadHint: 'Shows a shorter, simpler note with each test result and visit summary.',
+    lines: 'Space between lines', linesOpts: { normal: 'Normal', more: 'More', most: 'Most' }, linesHint: 'More space can make it easier to keep your place.',
+    letters: 'Space out letters and words', lettersHint: 'Adds a little space between letters and between words.',
+    narrow: 'Narrow page', narrowHint: 'Keeps lines short, and everything closer together for a screen magnifier.',
     session: 'Session', timeout: 'Sign out after inactivity',
     timeoutHint: 'Choose a longer time if you need it. A warning always comes 30 seconds before, with a button to stay signed in.',
     minutes: (n: number) => `${n} minute${n > 1 ? 's' : ''}`, saved: 'Settings saved.', reset: 'Reset to defaults',
@@ -574,7 +577,12 @@ const en = {
     other: 'Anything else we should know', otherHint: '(optional, 140 characters)',
     requested: 'Requested:', captionsShort: 'Live captions', largePrint: 'Large-print forms and handouts', largePrintShort: 'Large print', textOnlyShort: 'Text or message only',
   },
-  speech: { read: 'Read aloud', stop: 'Stop reading', readAria: (test: string) => `Read aloud the note for ${test}`, stopAria: (test: string) => `Stop reading the note for ${test}` },
+  trend: {
+    way: (dir: 'down' | 'up' | 'same', from: string, since: string, to: string, now: string) => dir === 'same' ? `The number was ${from} in ${since} and is ${to} in ${now}.` : `The number went ${dir}, from ${from} in ${since} to ${to} in ${now}.`,
+    latest: (under: boolean, goal: string) => under ? `The latest is under the goal of ${goal}.` : `The latest is not yet under the goal of ${goal}.`,
+    show: 'Show as a table', hide: 'Hide the table', see: 'See the chart as a table', cols: ['Month', 'Result', 'Goal'], goal: (under: boolean, goal: string) => under ? `Under ${goal}` : `Not under ${goal}`,
+  },
+  speech: { read: 'Read aloud', stop: 'Stop reading', readAria: (what: string) => `Read aloud: ${what}`, stopAria: (what: string) => `Stop reading: ${what}` },
   easy: {
     toggle: 'Easy-read notes', heading: 'Easy read',
     status: (w: Who, flag: 'high' | 'low' | 'normal' | 'unknown'): string => {

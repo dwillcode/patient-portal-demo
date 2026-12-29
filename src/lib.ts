@@ -6,6 +6,8 @@ export function toDate(s: string): Date {
 }
 export const fmtDate = (s: string) =>
   toDate(s).toLocaleDateString(localeTag(), { month: 'short', day: 'numeric', year: 'numeric' })
+/** "December 2026", from 2026-12. */
+export const fmtMonth = (ym: string) => toDate(`${ym}-01`).toLocaleDateString(localeTag(), { month: 'long', year: 'numeric' })
 export const fmtDay = (s: string) =>
   toDate(s).toLocaleDateString(localeTag(), { weekday: 'long', month: 'long', day: 'numeric' })
 export const fmtTime = (s: string) =>

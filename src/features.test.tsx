@@ -138,7 +138,7 @@ describe('result notes', () => {
       await signIn('single')
       await go('results')
       const read = $().querySelector<HTMLButtonElement>('.read-aloud')!
-      expect(read.getAttribute('aria-label')).toMatch(/^Read aloud the note for /)
+      expect(read.getAttribute('aria-label')).toMatch(/^Read aloud: /)
       await click(read)
       expect(spoken.at(-1)?.lang).toBe('en-US')
       expect(read.getAttribute('aria-pressed')).toBe('true')

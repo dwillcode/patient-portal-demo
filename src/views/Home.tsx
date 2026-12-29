@@ -99,7 +99,7 @@ export function Home() {
           </div>
         </div>
         {trend.length > 1 && canSee('results') ? (
-          <div className="hero-chart"><Trend points={trend} goal={7} label={h.a1c} /></div>
+          <div className="hero-chart"><Trend points={trend} goal={7} label={h.a1c} /><a className="chart-link" href={link('results', 'a1c-table')}>{t.trend.see}</a></div>
         ) : seeVisits && (
           <div className="hero-next">
             <p className="tile-k">{h.nextVisit}</p>
