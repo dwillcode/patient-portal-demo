@@ -29,6 +29,11 @@ describe('finding your way on long pages', () => {
     await click($().querySelectorAll<HTMLElement>('.jump a')[2])
     expect(document.activeElement).toBe(heads[2]); expect(location.hash).toBe(before)
   })
+  it('names each result by its test and date only', async () => {
+    await mount(); await signIn('single'); await go('results'); await until(() => names().length > 0)
+    expect(names()).toContain('Hemoglobin A1c · Dec 12, 2026')
+    expect(names().join(' ')).not.toMatch(/Reviewed by|outside range/)
+  })
   it('follows the language, and is not on short pages', async () => {
     await mount(); await signIn('single'); await go('security'); await until(() => names().length > 0)
     const en = names(); await chooseLanguage('es'); await until(() => names().join() !== en.join())

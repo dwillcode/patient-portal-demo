@@ -3,8 +3,8 @@ import { useT } from '../i18n'
 import { cx } from '../lib'
 
 const heads = () => [...document.querySelectorAll<HTMLElement>('#main .card h2')]
-/** A heading's words, without a definition that happens to be open inside it. */
-const words = (h: HTMLElement) => { const c = h.cloneNode(true) as HTMLElement; c.querySelectorAll('.term-def').forEach(d => d.remove()); return (c.textContent ?? '').trim() }
+/** A heading's words, without the status line and badge on a result, or a definition that happens to be open. */
+const words = (h: HTMLElement) => { const c = h.cloneNode(true) as HTMLElement; c.querySelectorAll('.term-def, .small, .badge').forEach(d => d.remove()); return (c.textContent ?? '').trim() }
 
 /** Links to each section, for pages long enough to need them. Read from the headings, so the list can't drift from the page. */
 export function OnThisPage() {
