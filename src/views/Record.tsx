@@ -8,6 +8,9 @@ import { fmtDate } from '../lib'
 import { maskEmail } from '../security/mask'
 import { usePortal } from '../store'
 import { useT } from '../i18n'
+import { useConfig } from '../config/live'
+import { routeItem } from '../nav'
+import { DownloadRecord, ShareRecord, TakeCard } from './TakeRecord'
 
 /** Who can open this record, and on what authority. Shown on every record. */
 function AccessCard() {
@@ -45,7 +48,15 @@ function AccessCard() {
   )
 }
 
+/** The health summary, #record/download to take a copy, or #record/share to share it. */
 export function Record() {
+  const { features } = useConfig()
+  const item = routeItem()
+  if (item === 'download') return <DownloadRecord />
+  return item === 'share' && features.sharing ? <ShareRecord /> : <Snapshot />
+}
+
+function Snapshot() {
   const { data, who, access } = usePortal()
   const { t, td } = useT()
   const x = t.record
@@ -107,6 +118,7 @@ export function Record() {
           </Card>
         )}
       </div>
+      <TakeCard />
     </>
   )
 }

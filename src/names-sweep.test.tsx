@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { $, byText, chooseLanguage, click, go, mount, openRecord, signIn } from './test-helpers'
 import { personaById, records } from './data/households'
 
-const ROUTES = ['appointments', 'appointments/new', 'appointments/prep-a1', 'appointments/prep-eb1', 'appointments/checkin-a1', 'appointments/checkin-eb1', 'appointments/checkin-sm1', 'appointments/summary-a3', 'appointments/summary-a4', 'appointments/summary-eb2', 'appointments/summary-am1', 'appointments/summary-sm2', 'appointments/summary-mm1', 'appointments/summary-sc1', 'messages', 'messages/new', 'care-team', 'results', 'medications', 'billing', 'record', 'settings', 'security', 'about']
+const ROUTES = ['appointments', 'appointments/new', 'appointments/prep-a1', 'appointments/prep-eb1', 'appointments/checkin-a1', 'appointments/checkin-eb1', 'appointments/checkin-sm1', 'appointments/summary-a3', 'appointments/summary-a4', 'appointments/summary-eb2', 'appointments/summary-am1', 'appointments/summary-sm2', 'appointments/summary-mm1', 'appointments/summary-sc1', 'record/download', 'record/share', 'messages', 'messages/new', 'care-team', 'results', 'medications', 'billing', 'record', 'settings', 'security', 'about']
 /** Links can't sit inside controls or other links, and message text is shown exactly as written. */
 const PLAIN = 'a, button, select, textarea, .bubble p, .sr, .toasts, .side'
 

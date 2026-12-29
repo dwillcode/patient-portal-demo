@@ -7,6 +7,7 @@ import { tr, type Who } from './i18n'
 import { useConfig } from './config/live'
 import { readdress } from './nav'
 import type { CheckInAnswers } from './visits'
+import type { Share } from './portable'
 import type { PrepLine } from './views/VisitPrep'
 import { applyPrefs, loadPrefs, osPrefersReducedMotion, savePrefs, type Prefs } from './prefs'
 
@@ -39,6 +40,8 @@ function usePortalState(persona: Persona) {
   /** Check-in answers and requests for an earlier time, by visit. Also in memory only. */
   const [checkIns, setCheckIns] = useState<Record<string, CheckInAnswers>>({})
   const [waitlist, setWaitlist] = useState<Record<string, 'waiting' | 'offered' | undefined>>({})
+  /** Simulated share codes, by record. In memory only. */
+  const [sharesBy, setSharesBy] = useState(() => byRecord<Share[]>(persona, () => []))
   const [toasts, setToasts] = useState<Toast[]>([])
   const [prefs, setPrefsState] = useState<Prefs>(() => { const p = loadPrefs(persona.user.id); applyPrefs(p); return p })
   const setPref = <K extends keyof Prefs>(k: K, v: Prefs[K]) => setPrefsState(p => { const next = { ...p, [k]: v }; savePrefs(persona.user.id, next); applyPrefs(next); return next })
@@ -91,6 +94,7 @@ function usePortalState(persona: Persona) {
     allAppointments: appts as ByRecord<Appointment[]>, allThreads: threadsBy as ByRecord<Thread[]>,
     unreadBy: Object.fromEntries(Object.entries(threadsBy).map(([k, ts]) => [k, ts.filter(t => t.unread).length])) as Record<string, number>,
     visitLists, setVisitLists, checkIns, setCheckIns, waitlist, setWaitlist,
+    shares: sharesBy[recordId], setShares: scoped<Share[]>(setSharesBy),
     toasts, toast, log, prefs, setPref, resetPrefs,
     timeoutMin: prefs.timeoutMin,
   }

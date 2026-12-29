@@ -84,3 +84,12 @@ export function Terms({ text }: { text: string }) {
 
   return <>{parts.map((p, i) => (p.id && mine.delete(p.id) ? <Term key={i} id={p.id}>{p.text}</Term> : p.text))}</>
 }
+
+/** Definitions can't be opened on paper, so the words in some text print as a list. Not shown on screen. */
+export function WordList({ texts, title }: { texts: string[]; title: string }) {
+  const { lang } = useT()
+  const define = useDefinition()
+  const words = [...new Set(texts.flatMap(text => findTerms(text, lang).flatMap(w => w.id ?? [])))].map(define)
+  if (!words.length) return null
+  return <div className="print-only"><h3>{title}</h3><ul>{words.map(w => <li key={w.term}><strong>{w.term}:</strong> {w.def}</li>)}</ul></div>
+}

@@ -508,9 +508,15 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 /* Visit summaries */
 .summary{display:grid;gap:16px}.summary>.back{justify-self:start}.summary .card p:last-child{margin-bottom:0}
 .print-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}.print-bar .checkline,.print-bar p{margin:0}
-.plain-list{margin:0;padding-inline-start:1.4em;display:grid;gap:12px}.plain-list li>.btn{vertical-align:middle}.plain-list li>span{margin-inline-end:12px}
+.plain-list{margin:0;padding-inline-start:1.4em;display:grid;gap:12px}.plain-list li>.btn{vertical-align:middle}.plain-list li>.step-text{margin-inline-end:12px}
 .doctor-note section+section{margin-top:12px}.doctor-note h3{margin:0 0 4px}.doctor-note p{margin:0}.summary .ask{margin-top:16px}
 .summary-link{display:inline-block;padding:4px 0;min-height:28px}.big-targets .summary-link{min-height:44px;padding:10px 0}
+.plain-list.tight{gap:8px}.record-parts section+section,.record-parts>p+section{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}.record-parts section>h3{margin:12px 0 6px}.record-parts h4{margin:0 0 4px;font-size:1rem}.part-visit+.part-visit{margin-top:20px}.part-visit>p{margin:0 0 6px}
+.part-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:0 16px}.part-grid .checkline,.parts p{margin:0 0 4px}
+.take-ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}.take-ways p{margin:8px 0 0}
+.shares{list-style:none;margin:0;padding:0;display:grid;gap:20px}.shares>li+li{border-top:1px solid var(--line);padding-top:16px}.shares h3{margin:0;overflow-wrap:anywhere}.shares p{margin:6px 0}
+.share-code .mono{font-size:1.5rem;font-weight:700;letter-spacing:.06em}.share-view{margin-top:14px;padding:14px;border:1.5px solid var(--field);border-radius:10px}
+.print-title{font-size:1.75rem;font-weight:700}
 .print-only{display:none}
 
 /* Paper: black on white, only the page itself, and nothing you can press. */
