@@ -128,6 +128,14 @@ Pages are grouped under Care, Health record, Account and Help, with a search abo
 
 One rule in `src/choices.ts` and `canOpen` decides what a caregiver sees on Home, the family view, links, printing, downloads and share codes. Visit summaries, check-in and visit preparation mix several parts, so they need all of them shared. Choices stay in memory between sign-ins and reset when the page is reloaded.
 
+## Simulated connections
+
+- **Video visit:** a device check, waiting room and call with a still picture and captions that move on when the patient chooses. It never asks for a camera or microphone. Patients can type instead of talking, and urgent words show the 911 or 988 notice.
+- **Records from another hospital:** connect a made-up hospital and see its entries, each marked with where it came from. They stay separate, and anything this practice may not know about is pointed out. Only the patient or a child's parent can connect one.
+- **Home readings:** a made-up blood pressure cuff and glucose meter, or type a number in. The page says nobody is watching, never says a number is fine, and shows the 911 notice for dangerous ones. The limits are in `src/readings.ts` and haven't been reviewed by clinicians.
+
+Each can be turned off in the admin app.
+
 ## Test results in plain language
 
 Patients often see lab results before their doctor does, and most portals still show the raw report written for clinicians. The Test results screen reads FHIR-shaped Observations and, for each result, says what the test measures, whether the number is in the lab's range, and what to do next. Reports a doctor hasn't reviewed yet say so. Any result can be booked for a follow-up through the normal appointments flow, and a tracker keeps it open (released, booked, visit done) until the visit is done; cancelling the visit reopens it. The parser skips anything that isn't a final, numeric, LOINC-coded result rather than show it wrong, and every explanation is rendered as plain text.

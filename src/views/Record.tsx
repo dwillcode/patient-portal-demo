@@ -9,6 +9,8 @@ import { maskEmail } from '../security/mask'
 import { usePortal } from '../store'
 import { useT } from '../i18n'
 import { useConfig } from '../config/live'
+import { wholeCare } from '../choices'
+import { ConnectCard, OutsideRecords, Readings } from './Connections'
 import { link, routeItem } from '../nav'
 import { DownloadRecord, ShareRecord, TakeCard } from './TakeRecord'
 
@@ -53,8 +55,11 @@ function AccessCard() {
 /** The health summary, #record/download to take a copy, or #record/share to share it. */
 export function Record() {
   const { features } = useConfig()
+  const { access } = usePortal()
   const item = routeItem()
   if (item === 'download') return <DownloadRecord />
+  if (item === 'outside' && features.outside && wholeCare(access)) return <OutsideRecords />
+  if (item === 'readings' && features.readings && wholeCare(access)) return <Readings />
   return item === 'share' && features.sharing ? <ShareRecord /> : <Snapshot />
 }
 
@@ -120,6 +125,7 @@ function Snapshot() {
           </Card>
         )}
       </div>
+      <ConnectCard />
       <TakeCard />
     </>
   )

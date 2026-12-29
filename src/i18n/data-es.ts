@@ -200,4 +200,18 @@ export const dataEs: Record<string, string> = {
   'Get the kindergarten shots before August 2027.':
     'Póngale las vacunas para el kínder antes de agosto de 2027.',
   'A1c blood test': 'Análisis de sangre A1c',
+  'Emergency room visit': 'Visita a la sala de emergencias',
+  'Sprained ankle': 'Esguince de tobillo',
+  'Latex': 'Látex',
+  'Skin rash': 'Sarpullido en la piel',
+  'Ibuprofen 600 mg': 'Ibuprofeno 600 mg',
+  'For pain, as needed': 'Para el dolor, cuando haga falta',
+  'Ankle X-ray': 'Radiografía del tobillo',
+  'No broken bones': 'Sin huesos rotos',
+  'Hospital stay, 2 nights': 'Hospitalización, 2 noches',
+  'Pneumonia': 'Neumonía',
+  'Vitamin D, 1,000 units': 'Vitamina D, 1,000 unidades',
+  'One a day': 'Una al día',
+  'Chest X-ray': 'Radiografía de tórax',
+  'Clear at follow-up': 'Normal en el control',
 }

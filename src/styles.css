@@ -527,6 +527,9 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 .choice label{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;font-weight:600;cursor:pointer}.choice input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--teal)}
 .grant h3,.grant .switch{margin:0}.grant .setting .setting{margin-bottom:14px}.grant .setting .setting p{margin:0 0 0 58px}.grant>p{margin:4px 0 16px}.grant .confirm{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .phone{margin:0 0 12px;padding:14px;max-width:420px;border:1.5px solid var(--field);border-radius:22px}.phone figcaption{font-size:.875rem;margin-bottom:10px}.phone ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.phone li{display:grid;gap:2px;padding:10px 14px;border-radius:14px;background:var(--soft)}
+.stage{position:relative;display:grid;place-items:center;padding:24px;border-radius:14px;background:var(--deep)}.self-view{position:absolute;right:14px;bottom:14px}.video .card>*,.reading-form{margin-bottom:14px}.video h3{margin:18px 0 8px}
+.said{margin:0;padding:0;list-style:none;display:grid;gap:8px}.said li{padding:10px 14px;border-radius:12px;background:var(--soft)}.said .mine{border-inline-start:4px solid var(--teal)}.say{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-top:14px}.say label{flex:1 1 240px;margin:0}
+.reading-form .row{align-items:end}.reading-form label{flex:1 1 140px;max-width:220px;margin:0}.reading-form h3{margin:14px 0 8px}.reading-saved{margin:12px 0;font-weight:600}.reading-saved:empty{display:none}
 .suggest p{margin:0 0 8px}
 .print-title{font-size:1.75rem;font-weight:700}
 .print-only{display:none}

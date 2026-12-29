@@ -9,6 +9,7 @@ import { readdress } from './nav'
 import type { CheckInAnswers } from './visits'
 import type { Share } from './portable'
 import { effective, timingOf, useChoices } from './choices'
+import { startingReadings, type Reading } from './readings'
 import { settle, type Payment } from './bills'
 import type { PrepLine } from './views/VisitPrep'
 import { applyPrefs, loadPrefs, osPrefersReducedMotion, savePrefs, type Prefs } from './prefs'
@@ -48,6 +49,9 @@ function usePortalState(account: Persona) {
   const [sharesBy, setSharesBy] = useState(() => byRecord<Share[]>(persona, () => []))
   /** Simulated payments, by record. In memory only. */
   const [paymentsBy, setPaymentsBy] = useState(() => byRecord<Payment[]>(persona, () => []))
+  /** Home readings and the simulated hospital connection, by record. In memory only. */
+  const [readingsBy, setReadingsBy] = useState(() => Object.fromEntries(persona.access.map(a => [a.recordId, startingReadings[a.recordId] ?? []])) as ByRecord<Reading[]>)
+  const [outsideBy, setOutsideBy] = useState(() => byRecord<boolean>(persona, () => false))
   const [toasts, setToasts] = useState<Toast[]>([])
   const [prefs, setPrefsState] = useState<Prefs>(() => { const p = loadPrefs(persona.user.id); applyPrefs(p); return p })
   const setPref = <K extends keyof Prefs>(k: K, v: Prefs[K]) => setPrefsState(p => { const next = { ...p, [k]: v }; savePrefs(persona.user.id, next); applyPrefs(next); return next })
@@ -126,6 +130,8 @@ function usePortalState(account: Persona) {
     /** The record's bills with any payments counted. Use these, not data.statements. */
     statements: settle(data.statements, paymentsBy[recordId]),
     allPayments: paymentsBy,
+    readings: readingsBy[recordId], setReadings: scoped<Reading[]>(setReadingsBy),
+    outsideOn: outsideBy[recordId], setOutsideOn: scoped<boolean>(setOutsideBy),
     toasts, toast, log, prefs, setPref, resetPrefs,
     timeoutMin: prefs.timeoutMin,
   }

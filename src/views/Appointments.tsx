@@ -18,6 +18,7 @@ import { testName } from '../fhir/explain'
 import { canPrepare } from '../assistant/simulated'
 import { VisitPrep } from './VisitPrep'
 import { CheckIn } from './CheckIn'
+import { VideoVisit } from './VideoVisit'
 import { VisitSummary } from './VisitSummary'
 import { summaries } from '../data/summaries'
 import { CalendarButton, EarlierTime, focusVisit, MoveVisit, SlotPicker } from '../components/VisitActions'
@@ -44,17 +45,20 @@ export function accommodationList(a: Accommodations | undefined, t: Dict): strin
   ].filter((v): v is string => !!v)
 }
 
-/** The visits page, #appointments/prep-<visit> to get ready for one, #appointments/checkin-<visit> to check in, or #appointments/summary-<visit> to look back. None is offered on limited records: they could show private results, messages or medicines. */
+/** The visits page, #appointments/prep-<visit> to get ready for one, #appointments/checkin-<visit> to check in, #appointments/video-<visit> for a simulated call, or #appointments/summary-<visit> to look back. None is offered on limited records: they could show private results, messages or medicines. */
 export function Appointments() {
   const { appointments, access } = usePortal()
   const [id] = useState(() => /^prep-/.test(routeItem()) ? routeItem().slice(5) : '')
   const [inId] = useState(() => /^checkin-/.test(routeItem()) ? routeItem().slice(8) : '')
   const [backId] = useState(() => /^summary-/.test(routeItem()) ? routeItem().slice(8) : '')
+  const [videoId] = useState(() => /^video-/.test(routeItem()) ? routeItem().slice(6) : '')
+  const video = appointments.find(a => a.id === videoId && a.status === 'Upcoming' && a.mode === 'Video visit')
   const pastVisit = appointments.find(a => a.id === backId && a.status === 'Completed')
   const summary = pastVisit && summaries[pastVisit.id]
   const arriving = appointments.find(a => a.id === inId && canCheckIn(a))
   const visit = appointments.find(a => a.id === id && a.status === 'Upcoming' && canPrepare(a.id))
   if (pastVisit && summary && summary !== 'hidden' && wholeCare(access)) return <VisitSummary visit={pastVisit} summary={summary} />
+  if (video && wholeCare(access)) return <VideoVisit visit={video} />
   if (arriving && wholeCare(access)) return <CheckIn visit={arriving} />
   return visit && wholeCare(access) ? <VisitPrep visit={visit} /> : <Visits />
 }
@@ -116,6 +120,7 @@ function Visits() {
                     {features.checkIn && !due && !arrived?.done && wholeCare(access) && <span className="muted small">{v.opens(fmtDay(checkInOpens(a).toISOString()))}</span>}
                     {due && !wholeCare(access) && <span className="muted small"><NameIn text={v.atDesk(data.patient.preferred)} /></span>}
                     {due && wholeCare(access) && !arrived?.done && <a className="btn primary sm checkin-link" href={link('appointments', `checkin-${a.id}`)}>{arrived ? v.finish : v.checkIn}<span className="sr">: {td(a.type)}, {fmtDay(a.start)}</span></a>}
+                    {features.video && a.mode === 'Video visit' && wholeCare(access) && <a className="btn ghost sm video-link" href={link('appointments', `video-${a.id}`)}>{t.video.tryIt}<span className="sr">: {td(a.type)}, {fmtDay(a.start)}</span></a>}
                     {features.visitPrep && wholeCare(access) && canPrepare(a.id) && <a className="btn ghost sm prep-link" href={link('appointments', `prep-${a.id}`)}>{t.prep.cta}</a>}
                   </div>
                   <div className="act">

@@ -1,4 +1,5 @@
 /** How the portal's menu is grouped, and what its search can find. */
+import { wholeCare } from './choices'
 import type { Access, Section } from './data/households'
 import type { Feature } from './config/schema'
 import type { Dict } from './i18n'
@@ -20,13 +21,15 @@ export const TASKS = [
   { id: 'askBill', page: 'messages', item: 'new-billing' },
   { id: 'download', page: 'record', item: 'download' },
   { id: 'share', page: 'record', item: 'share', needs: 'sharing' },
+  { id: 'outside', page: 'record', item: 'outside', needs: 'outside', whole: true },
+  { id: 'readings', page: 'record', item: 'readings', needs: 'readings', whole: true },
   { id: 'pay', page: 'billing', item: 'pay', needs: 'payments' },
   { id: 'estimate', page: 'billing', item: 'estimate' },
   { id: 'who', page: 'choices', item: 'sharing', own: true },
   { id: 'timing', page: 'choices', item: 'results' },
   { id: 'pharmacy', page: 'choices', item: 'pharmacy', sees: 'medications' },
   { id: 'remind', page: 'choices', item: 'reminders' },
-] as const satisfies readonly { id: string; page: Section; item: string; needs?: Feature; own?: boolean; sees?: Section }[]
+] as const satisfies readonly { id: string; page: Section; item: string; needs?: Feature; own?: boolean; whole?: boolean; sees?: Section }[]
 export type TaskId = (typeof TASKS)[number]['id']
 
 export interface Found { href: string; label: string; /** The page a task is on. */ page?: string }
@@ -45,7 +48,7 @@ export function searchMenu(query: string, pages: Section[], at: { t: Dict; acces
   if (!asked.length) return []
   const { t, access, features, canSee } = at
   const hit = (...text: string[]) => { const have = wordsOf(text.join(' ')); return asked.every(q => have.some(w => w.startsWith(q))) }
-  const tasks = TASKS.filter(k => canSee(k.page) && !('needs' in k && !features[k.needs]) && !('own' in k && access.relation !== 'self') && !('sees' in k && !canSee(k.sees)))
+  const tasks = TASKS.filter(k => canSee(k.page) && !('needs' in k && !features[k.needs]) && !('own' in k && access.relation !== 'self') && !('whole' in k && !wholeCare(access)) && !('sees' in k && !canSee(k.sees)))
   return [
     ...pages.filter(p => canSee(p) && hit(t.routes[p], t.menu.words[p])).map(p => ({ href: link(p), label: t.routes[p] })),
     ...tasks.filter(k => hit(...t.menu.tasks[k.id])).map(k => ({ href: link(k.page, k.item), label: t.menu.tasks[k.id][0], page: t.routes[k.page] })),
