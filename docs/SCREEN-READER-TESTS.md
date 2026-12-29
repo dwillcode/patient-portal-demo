@@ -55,6 +55,8 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 
 39. **Portal helper (Jordan, Help menu).** The accuracy and 911 notices should come before the question box. Choose "When is my next visit?": focus should land on the answer's heading, starting "You asked". Press "Ask another question": focus should return to the box. Type "chest pain" and press Enter: the 911 notice should interrupt, with focus still in the box.
 
+40. **Book from the follow-up list (Jordan, Test results).** Each button should name its test, such as "Book a follow-up for Triglycerides", and say whether its form is open. Opening it should read the form's title. After booking, focus should land on that test's line, which should say it's booked.
+
 ## Known limits to confirm
 
 - Some screen readers read the "·" separator aloud; note where it gets in the way.
