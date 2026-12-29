@@ -28,6 +28,7 @@ export const TASKS = [
   { id: 'who', page: 'choices', item: 'sharing', own: true },
   { id: 'timing', page: 'choices', item: 'results' },
   { id: 'pharmacy', page: 'choices', item: 'pharmacy', sees: 'medications' },
+  { id: 'needs', page: 'choices', item: 'needs' },
   { id: 'remind', page: 'choices', item: 'reminders' },
 ] as const satisfies readonly { id: string; page: Section; item: string; needs?: Feature; own?: boolean; whole?: boolean; sees?: Section }[]
 export type TaskId = (typeof TASKS)[number]['id']

@@ -4,7 +4,8 @@ import { ANSWERS, checkPick, screen, type AnswerId, type Reply } from '../assist
 import type { Urgent } from '../assistant/guard'
 import { simulatedAssistant as assistant } from '../assistant/simulated'
 import { dueBills, sum } from '../bills'
-import { AskPractice, ReachPractice } from '../components/AskPractice'
+import { AskPractice } from '../components/AskPractice'
+import { ReachPractice } from '../components/Reach'
 import { NameIn } from '../components/PersonLink'
 import { providerById } from '../components/Provider'
 import { Terms, TermScope, useDefinition } from '../components/Terms'
@@ -28,7 +29,7 @@ function useOffered(): AnswerId[] {
   const can: Record<AnswerId, boolean> = {
     visit: canSee('appointments'), book: canSee('appointments'), move: canSee('appointments'),
     checkin: features.checkIn && wholeCare(access), results: canSee('results'), refill: canSee('medications'),
-    owe: canSee('billing'), pay: canSee('billing') && features.payments, copy: canSee('record'), who: self, write: canSee('messages'), text: true,
+    owe: canSee('billing'), pay: canSee('billing') && features.payments, copy: canSee('record'), who: self, write: canSee('messages'), text: true, interpreter: true,
   }
   return ANSWERS.filter(a => can[a])
 }
@@ -55,6 +56,7 @@ function Answer({ id }: { id: AnswerId }) {
     copy: { text: a.copy, href: link('record', 'download'), cta: t.menu.tasks.download[0] },
     who: { text: a.who, href: link('choices', 'sharing'), cta: t.menu.tasks.who[0] },
     write: { text: a.write, href: link('messages', 'new'), cta: t.menu.tasks.write[0] },
+    interpreter: { text: a.interpreter, href: link('choices', 'needs'), cta: t.needs.set },
     text: { text: a.text, ...page('settings') },
   }
   const s = say[id]

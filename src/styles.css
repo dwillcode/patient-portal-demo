@@ -375,6 +375,7 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .switch input:checked::after{transform:translateX(20px);background:var(--on-teal)}
 .switch input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .setting{border:0;padding:0;margin:0 0 16px}.setting legend{font-weight:600;margin-bottom:8px}.setting p{margin:4px 0 0}
+.reach-foot{border-top:1px solid var(--line);margin:32px 36px 0;padding:16px 0 28px}.reach-foot h2{font-size:1rem;margin:0 0 4px}.reach-foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 22px}.reach-foot a{display:inline-flex;align-items:center;min-height:44px}.reach .btn,.interpreter .btn{white-space:normal;height:auto;text-align:start;padding-block:7px}.interpreter{display:grid;gap:12px}.interpreter .reach{margin-top:0}.note .reach,.balance .reach{margin-top:10px}.prep-note.good{background:var(--good-bg);color:var(--good)}.interpreter{margin-top:12px}
 .contact{margin-top:8px}.contact-h{margin:0 0 8px}
 .contact-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}
 .contact-k{display:inline-block;min-width:9em;color:var(--muted);font-weight:600}
@@ -541,7 +542,7 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 /* Paper: black on white, only the page itself, and nothing you can press. */
 @media print{
   :root,:root[data-theme]{color-scheme:light!important;--bg:#fff;--panel:#fff;--ink:#000;--muted:#333}
-  .no-print,.whose,.side,.topbar,.toasts,.skip,.site-notice,.preview-bar,.modal-back,.term-def{display:none!important}
+  .no-print,.reach-foot,.whose,.side,.topbar,.toasts,.skip,.site-notice,.preview-bar,.modal-back,.term-def{display:none!important}
   .print-only{display:block}
   .shell,.main-col,.content{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
   .card{border:0;border-top:1px solid #999;border-radius:0;box-shadow:none;padding:12px 0}

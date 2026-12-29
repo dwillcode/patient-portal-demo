@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Badge, Card, ClinicContact, PageHead } from '../components/ui'
 import { NameIn } from '../components/PersonLink'
 import { PlaceInfo } from '../components/Place'
+import { ReachPractice } from '../components/Reach'
 import { ProviderPhoto, useCareTeam } from '../components/Provider'
 import { Terms } from '../components/Terms'
 import { useConfig } from '../config/live'
@@ -11,16 +12,15 @@ import { link, routeItem, useFocusItem } from '../nav'
 import { usePortal } from '../store'
 import { useT } from '../i18n'
 
-/** Message this provider, or call the clinic where the account can't open messages. */
+/** Message this provider, or call or text the clinic where the account can't open messages. */
 function Contact({ p, primary }: { p: Provider; primary?: boolean }) {
   const { canSee } = usePortal()
-  const { practice: clinic } = useConfig()
   const { t, td } = useT()
   const x = t.team
   const cls = primary ? 'btn primary sm' : 'btn ghost sm'
   return canSee('messages')
     ? <a className={cls} href={link('messages', `new-${p.id}`)}>{x.message}<span className="sr">{x.messageTo(td(p.name))}</span></a>
-    : <a className={cls} href={`tel:${clinic.phone.replace(/\D/g, '')}`}>{x.call}<span className="sr">{x.callFor(td(p.name))}</span></a>
+    : <ReachPractice providerId={p.id} about={td(p.name)} />
 }
 
 export function CareTeam() {

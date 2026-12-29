@@ -42,7 +42,7 @@ describe('booking from the follow-up list', () => {
     localStorage.setItem(PUBLISHED_KEY, JSON.stringify({ ...DEFAULT_CONFIG, features: { ...DEFAULT_CONFIG.features, booking: false } }))
     await mount({ keepStorage: true }); await signIn('single'); await go('results')
     expect($().querySelector('[data-followup] button.btn.primary')).toBeNull()
-    expect(open()[0].querySelector('a[href^="tel:"]')!.textContent).toMatch(/Call .* to book\. Book a follow-up for /)
+    expect(open()[0].querySelector('a[href^="tel:"]')!.textContent).toMatch(/^Call .*: Book a follow-up for /)
   })
   it('offers a call to a caregiver who can’t open visits', async () => {
     await mount(); await act(async () => { setSharing('evelyn', 'usr-marcus', { hidden: ['appointments'] }) })

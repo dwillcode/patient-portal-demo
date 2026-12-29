@@ -47,6 +47,7 @@ const es: Dict = {
       outside: ['Expedientes de otro hospital', 'conectar externo sistema de salud importar'], readings: ['Agregar una medición en casa', 'presión arterial azúcar glucosa medidor dispositivo'],
       pay: ['Pagar una cuenta', 'factura pago plan tarjeta saldo mensual'], estimate: ['Calcular un costo', 'precio cuánto cuesta estimación cita'],
       who: ['Elegir quién puede ver su expediente', 'compartir cuidador familia acceso privacidad'], timing: ['Elegir cuándo se muestran los resultados', 'pruebas análisis esperar revisión'],
+      needs: ['Indicar necesidades de comunicación', 'intérprete sordo audición señas subtítulos solo texto sin llamadas letra grande ciego adaptaciones'],
       pharmacy: ['Cambiar de farmacia', 'preferida resurtidos medicamentos'], remind: ['Configurar recordatorios', 'mensaje texto correo avisos'],
     },
   },
@@ -169,7 +170,7 @@ const es: Dict = {
     title: 'Citas',
     lead: w => `Haga, revise o cancele ${thePlLower(w, 'citas', true)}. Cancele con al menos 24 horas de anticipación para evitar un cargo.`,
     leadNoBooking: w => `Revise o cancele ${thePlLower(w, 'citas', true)}. Cancele con al menos 24 horas de anticipación para evitar un cargo.`,
-    bookingOff: 'Las citas en línea no están disponibles en este momento.', callToBook: phone => `Llame al ${phone} para hacer una cita`,
+    bookingOff: 'Las citas en línea no están disponibles en este momento.',
     book: 'Hacer una cita', comingUp: 'Próximas', minutes: n => `${n} min`,
     followUpFor: names => `Seguimiento de ${names}`, aTestResult: 'un resultado de prueba',
     confirmAria: 'Confirmar cancelación', cancelQ: '¿Cancelar esta cita?', yesCancel: 'Sí, cancelar', keep: 'Conservarla', cancel: 'Cancelar',
@@ -455,7 +456,7 @@ const es: Dict = {
     questions: {
       visit: w => (w.self ? '¿Cuándo es mi próxima cita?' : `¿Cuándo es la próxima cita de ${w.name}?`), book: () => '¿Cómo pido una cita?', move: () => '¿Cómo cambio o cancelo una cita?', checkin: () => '¿Cómo hago el registro en línea?',
       results: () => '¿Dónde están los resultados?', refill: () => '¿Cómo pido un resurtido?', owe: () => '¿Cuál es el saldo?', pay: () => '¿Cómo pago una cuenta?',
-      copy: () => '¿Cómo obtengo una copia del expediente?', who: () => '¿Quién puede ver mi expediente?', write: () => '¿Cómo envío un mensaje al equipo de atención?', text: () => '¿Cómo hago más grande el texto?',
+      copy: () => '¿Cómo obtengo una copia del expediente?', who: () => '¿Quién puede ver mi expediente?', write: () => '¿Cómo envío un mensaje al equipo de atención?', interpreter: () => '¿Cómo pido un intérprete?', text: () => '¿Cómo hago más grande el texto?',
     },
     answers: {
       visit: (type, doc, day, time) => `${type} con ${doc}: ${day} a las ${time}.`, noVisit: w => (w.self ? 'Usted no tiene ninguna cita.' : `${w.name} no tiene ninguna cita.`),
@@ -463,11 +464,23 @@ const es: Dict = {
       move: 'En la página Citas, cada próxima cita tiene botones para cambiarla o cancelarla.', checkin: 'El registro en línea se abre 30 días antes de la cita. La cita muestra un botón para hacerlo en la página Citas.',
       results: w => `Están en la página Resultados de pruebas, cada uno con una nota en lenguaje sencillo. Para preguntar qué significa uno para ${w.self ? 'usted' : w.name}, comuníquese con el consultorio.`, refill: 'En la página Medicamentos, use el botón del medicamento que necesita. Si no quedan resurtidos, la solicitud va al médico.',
       owe: amount => `El saldo por pagar es de ${amount}. La página Facturación muestra a qué corresponde.`, oweNothing: 'No hay nada por pagar ahora.', pay: 'Puede pagar todo de una vez o en partes cada mes. En esta demostración no se hace ningún pago real.',
-      copy: 'Puede imprimir el expediente o descargarlo, y elegir qué partes incluir.', who: 'Sus preferencias muestra a todas las personas que pueden abrir su expediente. Puede cambiar lo que ven o dejar de compartirlo.', write: 'Elija a quién escribir y sobre qué. Si es algo urgente, mejor llame.', text: 'En Configuración puede poner el texto hasta al doble de tamaño, y también alto contraste, colores oscuros y botones más grandes.',
+      copy: 'Puede imprimir el expediente o descargarlo, y elegir qué partes incluir.', who: 'Sus preferencias muestra a todas las personas que pueden abrir su expediente. Puede cambiar lo que ven o dejar de compartirlo.', write: 'Elija a quién escribir y sobre qué. Si es algo urgente, mejor llame.', interpreter: 'Guárdelo una vez en Sus preferencias y se pedirá para todas las próximas citas. También puede pedir subtítulos, letra grande o que no le llamen.', text: 'En Configuración puede poner el texto hasta al doble de tamaño, y también alto contraste, colores oscuros y botones más grandes.',
     },
   },
+  needs: {
+    title: 'Necesidades de comunicación', contactQ: '¿Cómo debe comunicarse la clínica con usted?', any: 'Teléfono, mensaje de texto o mensaje seguro', written: 'Solo mensaje de texto o mensaje seguro, sin llamadas',
+    writtenHint: 'Lo agregamos a los mensajes que envía y a las citas que pide, y mostramos los mensajes de texto antes que las llamadas en todo el portal.', contactAll: 'Esto es sobre usted, para todos los expedientes que abre.',
+    visitQ: 'Ayuda en las citas', visitHint: w => `Para ${w.self ? 'usted' : w.name} o quien le acompañe. Se usa en todas las próximas citas, para que nadie tenga que pedirlo otra vez. Puede cambiarlo para una sola cita cuando la pida.`,
+    note: 'Se guarda al elegir. En esta demostración no se envía nada a una clínica.', saved: 'Necesidades de comunicación guardadas.', set: 'Indicar necesidades de comunicación', change: 'Cambiar necesidades de comunicación',
+    none: 'Ninguna guardada.', filled: 'Tomado de Sus preferencias. Los cambios aquí son solo para esta cita.',
+    askedH: what => `${what}: solicitado.`, asked: 'La clínica todavía no lo ha confirmado.', close: 'Si la cita es pronto, pregúntenos:',
+    confirmedH: what => `${what}: confirmado.`, confirmed: name => `${name} estará en esta cita. Si cambia la hora, volvemos a solicitarlo. (Simulado.)`,
+    people: { sign: 'Riley Quinn', spoken: 'Sam Ortega' }, play: 'Simular la confirmación de la clínica (demostración)',
+    text: n => `Mensaje de texto al ${n}`, relay: 'Servicio de retransmisión: 711', messageTeam: 'Enviar un mensaje al equipo de atención', toBook: 'Comuníquese con la clínica para pedir, cambiar o cancelar una cita.',
+    signed: 'Por favor, comuníquense conmigo solo por mensaje de texto o mensaje seguro, no por teléfono.', sentWith: 'Agregamos a su mensaje que prefiere un mensaje de texto o mensaje seguro, no una llamada.',
+  },
   choices: {
-    title: 'Sus preferencias', lead: 'Decida quién ve su expediente, cuándo se muestran los resultados, adónde van los resurtidos y cómo le enviamos recordatorios. Puede cambiarlo cuando quiera. En esta demostración, lo que elija dura hasta que se vuelva a cargar la página.',
+    title: 'Sus preferencias', lead: 'Decida quién ve su expediente, qué ayuda necesita, cuándo se muestran los resultados, adónde van los resurtidos y cómo le enviamos recordatorios. Puede cambiarlo cuando quiera. En esta demostración, lo que elija dura hasta que se vuelva a cargar la página.',
     who: 'Quién puede ver su expediente', nobody: phone => `Solo usted. Para dar acceso a un familiar, llame al ${phone}.`,
     since: (from, to) => `Tiene acceso desde el ${from} hasta el ${to}.`, canSee: name => `Lo que puede ver ${name}`,
     parts: {
@@ -515,7 +528,7 @@ const es: Dict = {
   team: {
     title: 'Equipo de atención', lead: w => `Quién hace qué en ${w.self ? 'su equipo de atención' : `el equipo de atención de ${w.name}`} y con quién comunicarse.`,
     whoToContact: 'Con quién comunicarse', primary: 'Atención primaria', helpsWith: 'Puede ayudar con', where: 'Dónde estamos',
-    message: 'Enviar un mensaje', messageTo: name => ` a ${name}`, call: 'Llamar a la clínica', callFor: name => ` para ${name}`,
+    message: 'Enviar un mensaje', messageTo: name => ` a ${name}`,
     needs: {
       nurse: 'Síntomas nuevos, resurtidos o formularios', pcp: 'Exámenes de rutina, afecciones crónicas y resultados de pruebas',
       park: 'Diabetes, tiroides y otros problemas hormonales', billing: 'Facturas y seguro',
@@ -549,7 +562,7 @@ const es: Dict = {
     spokenOpts: { es: 'Español', vi: 'Vietnamita', zh: 'Mandarín', ar: 'Árabe', other: 'Otro idioma' },
     captions: 'Subtítulos en vivo durante la videoconsulta', textOnly: 'Comunicarse conmigo solo por mensaje de texto o mensaje seguro, no por llamada',
     other: 'Algo más que debamos saber', otherHint: '(opcional, 140 caracteres)',
-    requested: 'Solicitado:', captionsShort: 'Subtítulos en vivo', textOnlyShort: 'Solo texto o mensaje',
+    requested: 'Solicitado:', captionsShort: 'Subtítulos en vivo', largePrint: 'Formularios y folletos en letra grande', largePrintShort: 'Letra grande', textOnlyShort: 'Solo texto o mensaje',
   },
   speech: { read: 'Leer en voz alta', stop: 'Dejar de leer', readAria: test => `Leer en voz alta la nota de ${test}`, stopAria: test => `Dejar de leer la nota de ${test}` },
   easy: {
@@ -586,7 +599,7 @@ const es: Dict = {
       SIGN_IN_STARTED: 'Inicio de sesión comenzado', MFA_SUCCESS: 'Segundo factor aprobado', MFA_FAILED: 'Código incorrecto', MFA_LOCKED: 'Bloqueado por códigos incorrectos',
       VIEW: 'Vio', PHI_REVEAL: 'Mostró', MESSAGE_SENT: 'Mensaje enviado', APPOINTMENT_BOOKED: 'Cita hecha',
       APPOINTMENT_CANCELLED: 'Cita cancelada', FOLLOWUP_COMPLETED: 'Seguimiento hecho', RECORD_SWITCHED: 'Abrió expediente', REFILL_REQUESTED: 'Resurtido pedido', ATTACHMENT_REJECTED: 'Adjunto bloqueado',
-      SESSION_EXTENDED: 'Sesión extendida', SESSION_TIMEOUT: 'Tiempo agotado', SIGN_OUT: 'Cerró sesión', LANGUAGE_CHANGED: 'Cambió el idioma', FAMILY_VIEW: 'Resumen familiar', RECORD_PRINTED: 'Imprimió el expediente', RECORD_DOWNLOADED: 'Descargó el expediente', PAYMENT_MADE: 'Hizo un pago', VIDEO_JOINED: 'Entró a una videoconsulta', VIDEO_LEFT: 'Salió de una videoconsulta', OUTSIDE_CONNECTED: 'Conectó otro hospital', OUTSIDE_DISCONNECTED: 'Desconectó otro hospital', READING_ADDED: 'Agregó una medición en casa', SHARING_CHANGED: 'Cambió lo que comparte', SHARING_STOPPED: 'Dejó de compartir', RESULTS_TIMING_CHANGED: 'Cambió cuándo ve resultados', PHARMACY_CHANGED: 'Cambió la farmacia', REMINDERS_CHANGED: 'Cambió los recordatorios', PAYMENT_PLAN_STARTED: 'Empezó un plan de pagos', SHARE_CREATED: 'Creó un código para compartir', SHARE_OPENED: 'Se abrió un código', SHARE_STOPPED: 'Dejó de compartir', SHARE_EXPIRED: 'Terminó un código', VISIT_SUMMARY_OPENED: 'Abrió el resumen de una cita', VISIT_SUMMARY_PRINTED: 'Imprimió el resumen de una cita', APPOINTMENT_MOVED: 'Cita cambiada', WAITLIST_JOINED: 'Pidió un horario más cercano', WAITLIST_LEFT: 'Salió de la lista de horarios', EARLIER_TIME_TAKEN: 'Aceptó un horario más cercano', CALENDAR_SAVED: 'Archivo de calendario guardado', CHECKIN_STARTED: 'Registro iniciado', CHECKIN_SENT: 'Se registró en línea', HELPER_ASKED: 'Preguntó al ayudante', VISIT_LIST_STARTED: 'Lista para la cita comenzada', URGENT_NOTICE_SHOWN: 'Aviso de emergencia mostrado',
+      SESSION_EXTENDED: 'Sesión extendida', SESSION_TIMEOUT: 'Tiempo agotado', SIGN_OUT: 'Cerró sesión', LANGUAGE_CHANGED: 'Cambió el idioma', FAMILY_VIEW: 'Resumen familiar', RECORD_PRINTED: 'Imprimió el expediente', RECORD_DOWNLOADED: 'Descargó el expediente', PAYMENT_MADE: 'Hizo un pago', VIDEO_JOINED: 'Entró a una videoconsulta', VIDEO_LEFT: 'Salió de una videoconsulta', OUTSIDE_CONNECTED: 'Conectó otro hospital', OUTSIDE_DISCONNECTED: 'Desconectó otro hospital', READING_ADDED: 'Agregó una medición en casa', NEEDS_CHANGED: 'Cambió las necesidades de comunicación', INTERPRETER_CONFIRMED: 'Intérprete confirmado', SHARING_CHANGED: 'Cambió lo que comparte', SHARING_STOPPED: 'Dejó de compartir', RESULTS_TIMING_CHANGED: 'Cambió cuándo ve resultados', PHARMACY_CHANGED: 'Cambió la farmacia', REMINDERS_CHANGED: 'Cambió los recordatorios', PAYMENT_PLAN_STARTED: 'Empezó un plan de pagos', SHARE_CREATED: 'Creó un código para compartir', SHARE_OPENED: 'Se abrió un código', SHARE_STOPPED: 'Dejó de compartir', SHARE_EXPIRED: 'Terminó un código', VISIT_SUMMARY_OPENED: 'Abrió el resumen de una cita', VISIT_SUMMARY_PRINTED: 'Imprimió el resumen de una cita', APPOINTMENT_MOVED: 'Cita cambiada', WAITLIST_JOINED: 'Pidió un horario más cercano', WAITLIST_LEFT: 'Salió de la lista de horarios', EARLIER_TIME_TAKEN: 'Aceptó un horario más cercano', CALENDAR_SAVED: 'Archivo de calendario guardado', CHECKIN_STARTED: 'Registro iniciado', CHECKIN_SENT: 'Se registró en línea', HELPER_ASKED: 'Preguntó al ayudante', VISIT_LIST_STARTED: 'Lista para la cita comenzada', URGENT_NOTICE_SHOWN: 'Aviso de emergencia mostrado',
     },
     hipaa: 'Medidas técnicas de HIPAA, explicadas', inDemo: 'En esta demostración', inProd: 'En producción',
     safeguards: [
@@ -644,6 +657,7 @@ const es: Dict = {
     real: 'Qué es real y qué es simulado', realCols: ['Función', 'Estado', 'Diferencia en la demostración'],
     realRows: [
       ['Configuración del portal y aplicación de administración', 'Pantallas que funcionan, funciones de demostración', 'La configuración se queda en este navegador. Una real necesita un servidor que verifique los permisos del personal'],
+      ['Necesidades de comunicación', 'Pantallas que funcionan, clínica simulada', 'Se guardan una vez y se usan en citas, registro y mensajes. Un botón de demostración confirma a un intérprete inventado'],
       ['Ayudante del portal', 'IA simulada, controles de seguridad reales', 'La IA solo elige una respuesta de una lista fija. El portal la escribe con los datos del expediente. Las palabras urgentes se detectan primero'],
       ['Prepárese para su cita', 'IA simulada, controles de seguridad reales', 'Las respuestas se escribieron de antemano. Leer el expediente, revisar las fuentes, detectar palabras urgentes y enviar son código que funciona'],
       ['Segundo factor, bloqueo, comparación en tiempo constante', 'Lógica real', 'El código aparece en pantalla en vez de llegar por mensaje de texto'],

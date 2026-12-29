@@ -1,3 +1,4 @@
+import { ReachPractice } from '../components/Reach'
 import { providerById } from '../components/Provider'
 import { useEffect, useId, useState } from 'react'
 import { link } from '../nav'
@@ -46,7 +47,8 @@ export function VisitSummary({ visit, summary }: { visit: Appointment; summary: 
       <Card title={x.steps}><ol className="plain-list">{summary.steps.map(s => <Step key={s.text} text={td(s.text)} to={s.to} />)}</ol></Card>
       <Card title={x.help}>
         {summary.watch && <p><NameIn text={td(summary.watch)} /></p>}
-        <p>{x.call} <a href={`tel:${practice.phone.replace(/\D/g, '')}`}>{practice.phone}</a>. <strong>{x.emergency}</strong></p>
+        <p>{x.call} {practice.phone}. <strong>{x.emergency}</strong></p>
+        <div className="no-print"><ReachPractice providerId={visit.providerId} /></div>
       </Card>
 
       <Card title={x.note} className={withNote ? undefined : 'no-print'}>

@@ -1,4 +1,5 @@
 import { takenTimes } from '../visits'
+import { ReachPractice } from '../components/Reach'
 import { Reveal } from '../components/Reveal'
 import { ProviderPhoto, providerByName } from '../components/Provider'
 import { Terms, TermScope } from '../components/Terms'
@@ -95,15 +96,15 @@ function Tracker({ f }: { f: FollowUp }) {
   )
 }
 
-/** Books a follow-up for one named result. A phone call instead when online booking is off or this account can't open visits. */
+/** Books a follow-up for one named result. The ways to reach the clinic instead when online booking is off or this account can't open visits. */
 function BookFollowUp({ r, onBook, open }: { r: LabResult; onBook: () => void; open?: boolean }) {
-  const { canSee } = usePortal()
+  const { canSee, data } = usePortal()
   const { t } = useT()
-  const { features, practice } = useConfig()
+  const { features } = useConfig()
   const label = t.results.presetTitle(testName(r))
   return features.booking && canSee('appointments')
     ? <button type="button" className="btn primary sm" aria-expanded={open} onClick={onBook}>{label}</button>
-    : <a className="btn ghost sm" href={`tel:${practice.phone.replace(/\D/g, '')}`}>{t.appts.callToBook(practice.phone)}<span className="sr">. {label}</span></a>
+    : <ReachPractice providerId={data.patient.pcpId} about={label} />
 }
 
 function usePreset(r: LabResult): BookPreset {

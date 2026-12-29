@@ -1,3 +1,4 @@
+import { ReachPractice } from '../components/Reach'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { link } from '../nav'
 import { usePortal } from '../store'
@@ -22,12 +23,11 @@ function Plan({ list }: { list: Installment[] }) {
   return <ol className="plain-list tight">{list.map((p, i) => <li key={p.date}>{i === 0 ? t.pay.todayPay(money(p.amount)) : t.pay.laterPay(fmtDate(p.date), money(p.amount))}</li>)}</ol>
 }
 
-/** Help for someone who can't pay: a message where the account can send one, otherwise the phone. */
+/** Help for someone who can't pay: a message where the account can send one, otherwise a call or a text. */
 export function PayHelp() {
   const { canSee } = usePortal()
   const { t } = useT()
-  const { practice } = useConfig()
-  return <p>{t.pay.trouble} {canSee('messages') ? <a href={link('messages', 'new-billing')}>{t.pay.askBilling}</a> : <a href={`tel:${practice.phone.replace(/\D/g, '')}`}>{t.appts.callToBook(practice.phone)}</a>}</p>
+  return canSee('messages') ? <p>{t.pay.trouble} <a href={link('messages', 'new-billing')}>{t.pay.askBilling}</a></p> : <><p>{t.pay.trouble}</p><ReachPractice providerId="billing" /></>
 }
 
 /** #billing/pay: choose, check, then a simulated payment. Nothing is charged until the check step, so a slip can be fixed. */

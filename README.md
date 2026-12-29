@@ -122,6 +122,12 @@ Balances on Home, in the family view and on Billing all follow a payment. The su
 
 Pages are grouped under Care, Health record, Account and Help, with a search above them. It knows everyday words ("labs", "shots", "pay") and goes straight to common tasks, such as paying a bill or changing pharmacy. It only offers what the account can open, and never searches the record itself. The groups and tasks are in `src/menu.ts`, and the words in `src/i18n/`.
 
+## Communication needs
+
+Saved once under Your choices, then used everywhere: a sign language or spoken-language interpreter, live captions, large print, a note for staff, and "text or secure message only, no phone calls". Every upcoming visit follows the saved needs, booking starts from them, check-in shows them, and someone who doesn't want calls has that added to the messages they send. A visit changed on its own keeps its own answers. Help at visits belongs to the patient's record; how to be contacted belongs to whoever is signed in, because the person the clinic calls may be a deaf parent. Each visit says whether its interpreter is requested or confirmed; a demo button plays the clinic. The rules are in `src/needs.ts`.
+
+Every page ends with the same ways to reach the clinic: message, text, call and relay (711). There's no admin switch for any of this, for the same reason there's none for the 911 notices.
+
 ## Your choices
 
 - **Who can see your record:** Evelyn can turn off visits, messages, results, medicines, health summary or bills for Marcus, or stop all sharing. Sign out and back in as Marcus to see the difference.

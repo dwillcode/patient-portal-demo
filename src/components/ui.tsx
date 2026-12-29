@@ -74,6 +74,7 @@ export function Empty({ children }: { children: ReactNode }) {
  */
 export function ClinicContact({ compact = false }: { compact?: boolean }) {
   const { t, lang } = useT()
+  const { canSee } = usePortal()
   const { practice: clinic } = useConfig()
   const tel = (n: string) => `tel:${n.replace(/\D/g, '')}`
   const sms = (n: string) => `sms:${n.replace(/\D/g, '')}`
@@ -84,7 +85,7 @@ export function ClinicContact({ compact = false }: { compact?: boolean }) {
         <li><span className="contact-k">{t.contact.call}</span> <a href={tel(clinic.phone)}>{clinic.phone}</a></li>
         <li><span className="contact-k">{t.contact.text}</span> <a href={sms(clinic.text)}>{clinic.text}</a></li>
         <li><span className="contact-k">{t.contact.relay}</span> <a href="tel:711">711</a> <span className="muted">({t.contact.relayHow})</span></li>
-        <li><a href="#messages">{t.contact.secure}</a></li>
+        {canSee('messages') && <li><a href="#messages">{t.contact.secure}</a></li>}
       </ul>
       {!compact && <p className="muted small">{t.contact.hours(hoursText(clinic.hours, lang))}</p>}
       <p className="small"><strong>{t.contact.emergency}</strong></p>

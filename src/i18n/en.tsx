@@ -48,6 +48,7 @@ const en = {
       outside: ['Records from another hospital', 'connect outside link other health system import'], readings: ['Add a home reading', 'blood pressure sugar glucose cuff meter device monitor'],
       pay: ['Pay a bill', 'payment plan card balance owe monthly'], estimate: ['Estimate a cost', 'price how much visit'],
       who: ['Choose who can see your record', 'sharing caregiver family access privacy proxy'], timing: ['Choose when results show', 'test results labs timing wait reviewed'],
+      needs: ['Set communication needs', 'interpreter deaf hearing hard asl sign language captions text only no calls large print blind accommodations'],
       pharmacy: ['Change pharmacy', 'drugstore preferred refills medicine'], remind: ['Set reminders', 'text email notifications alerts'],
     } as Record<TaskId, [string, string]>,
   },
@@ -174,7 +175,7 @@ const en = {
     title: 'Appointments',
     lead: (w: Who) => `Book, review or cancel ${possLower(w)} visits. Cancel at least 24 hours ahead to avoid a fee.`,
     leadNoBooking: (w: Who) => `Review or cancel ${possLower(w)} visits. Cancel at least 24 hours ahead to avoid a fee.`,
-    bookingOff: "Online booking isn't available right now.", callToBook: (phone: string) => `Call ${phone} to book`,
+    bookingOff: "Online booking isn't available right now.",
     book: 'Book a visit', comingUp: 'Coming up', minutes: (n: number) => `${n} min`,
     followUpFor: (names: string) => `Follow-up for ${names}`, aTestResult: 'a test result',
     confirmAria: 'Confirm cancellation', cancelQ: 'Cancel this visit?', yesCancel: 'Yes, cancel', keep: 'Keep it', cancel: 'Cancel',
@@ -465,7 +466,7 @@ const en = {
     questions: {
       visit: w => (w.self ? 'When is my next visit?' : `When is ${w.name}'s next visit?`), book: () => 'How do I book a visit?', move: () => 'How do I move or cancel a visit?', checkin: () => 'How do I check in online?',
       results: () => 'Where are the test results?', refill: () => 'How do I ask for a refill?', owe: () => 'What is the balance?', pay: () => 'How do I pay a bill?',
-      copy: () => 'How do I get a copy of the record?', who: () => 'Who can see my record?', write: () => 'How do I message the care team?', text: () => 'How do I make the text bigger?',
+      copy: () => 'How do I get a copy of the record?', who: () => 'Who can see my record?', write: () => 'How do I message the care team?', interpreter: () => 'How do I ask for an interpreter?', text: () => 'How do I make the text bigger?',
     } as Record<AnswerId, (w: Who) => string>,
     answers: {
       visit: (type: string, doc: string, day: string, time: string) => `${type} with ${doc} is on ${day} at ${time}.`, noVisit: (w: Who) => (w.self ? 'You have no visit booked.' : `${w.name} has no visit booked.`),
@@ -473,11 +474,23 @@ const en = {
       move: 'On the Appointments page, each upcoming visit has buttons to reschedule or cancel it.', checkin: 'Online check-in opens 30 days before a visit. The visit shows a button for it on the Appointments page.',
       results: (w: Who) => `They're on the Test results page, each with a plain-language note. To ask what one means for ${w.self ? 'you' : w.name}, contact the practice.`, refill: 'On the Medications page, use the button on the medicine you need. If no refills are left, the request goes to the doctor.',
       owe: (amount: string) => `The balance due is ${amount}. The Billing page shows what it's for.`, oweNothing: 'Nothing is due right now.', pay: 'You can pay all at once or in monthly parts. In this demo no real payment is made.',
-      copy: 'You can print the record or download it, and choose which parts to include.', who: 'Your choices lists everyone who can open your record. You can change what they see, or stop sharing.', write: 'Choose who to write to and what it is about. For anything urgent, call instead.', text: 'Settings has text up to twice the size, and also high contrast, dark colors and larger buttons.',
+      copy: 'You can print the record or download it, and choose which parts to include.', who: 'Your choices lists everyone who can open your record. You can change what they see, or stop sharing.', write: 'Choose who to write to and what it is about. For anything urgent, call instead.', interpreter: 'Save it once in Your choices, and every upcoming visit asks for one. You can also ask for captions, large print, or no phone calls.', text: 'Settings has text up to twice the size, and also high contrast, dark colors and larger buttons.',
     },
   },
+  needs: {
+    title: 'Communication needs', contactQ: 'How should the clinic contact you?', any: 'Phone, text or secure message', written: 'Text or secure message only, no phone calls',
+    writtenHint: 'We add this to the messages you send and the visits you book, and show texting before calling across the portal.', contactAll: 'This is about you, for every record you open.',
+    visitQ: 'Help at visits', visitHint: (w: Who) => `For ${w.self ? 'you' : w.name}, or anyone who comes along. Used for every upcoming visit, so nobody has to ask again. You can change it for one visit when you book.`,
+    note: 'Saved as you choose. In this demo, nothing is sent to a clinic.', saved: 'Communication needs saved.', set: 'Set communication needs', change: 'Change communication needs',
+    none: 'None saved.', filled: 'Filled in from Your choices. Changes here are for this visit only.',
+    askedH: (what: string) => `${what}: requested.`, asked: "The clinic hasn't confirmed one yet.", close: 'If the visit is close, ask us about it:',
+    confirmedH: (what: string) => `${what}: confirmed.`, confirmed: (name: string) => `${name} will be at this visit. If the time changes, we ask again. (Simulated.)`,
+    people: { sign: 'Riley Quinn', spoken: 'Sam Ortega' }, play: 'Play the clinic confirming (demo)',
+    text: (n: string) => `Text ${n}`, relay: 'Relay service: 711', messageTeam: 'Message the care team', toBook: 'Contact the clinic to book, move or cancel a visit.',
+    signed: 'Please contact me by text or secure message only, not by phone.', sentWith: 'We add to your message that you want a text or secure message, not a phone call.',
+  },
   choices: {
-    title: 'Your choices', lead: 'Decide who sees your record, when results show, where refills go and how we remind you. Change any of it at any time. In this demo, choices last until the page is reloaded.',
+    title: 'Your choices', lead: 'Decide who sees your record, what help you need, when results show, where refills go and how we remind you. Change any of it at any time. In this demo, choices last until the page is reloaded.',
     who: 'Who can see your record', nobody: (phone: string) => `Only you. To give a family member access, call ${phone}.`,
     since: (from: string, to: string) => `Has access since ${from}, until ${to}.`, canSee: (name: string) => `What ${name} can see`,
     parts: {
@@ -525,7 +538,7 @@ const en = {
   team: {
     title: 'Care Team', lead: (w: Who) => `Who does what on ${possLower(w)} care team, and who to contact.`,
     whoToContact: 'Who to contact', primary: 'Primary care', helpsWith: 'Can help with', where: 'Where to find us',
-    message: 'Send a message', messageTo: (name: string) => ` to ${name}`, call: 'Call the clinic', callFor: (name: string) => ` for ${name}`,
+    message: 'Send a message', messageTo: (name: string) => ` to ${name}`,
     needs: {
       nurse: 'New symptoms, refills or forms', pcp: 'Checkups, ongoing conditions and test results',
       park: 'Diabetes, thyroid and other hormone care', billing: 'Bills and insurance',
@@ -559,7 +572,7 @@ const en = {
     spokenOpts: { es: 'Spanish', vi: 'Vietnamese', zh: 'Mandarin', ar: 'Arabic', other: 'Another language' } as Record<string, string>,
     captions: 'Live captions during the video visit', textOnly: 'Contact me by text or secure message only, not phone calls',
     other: 'Anything else we should know', otherHint: '(optional, 140 characters)',
-    requested: 'Requested:', captionsShort: 'Live captions', textOnlyShort: 'Text or message only',
+    requested: 'Requested:', captionsShort: 'Live captions', largePrint: 'Large-print forms and handouts', largePrintShort: 'Large print', textOnlyShort: 'Text or message only',
   },
   speech: { read: 'Read aloud', stop: 'Stop reading', readAria: (test: string) => `Read aloud the note for ${test}`, stopAria: (test: string) => `Stop reading the note for ${test}` },
   easy: {
@@ -595,7 +608,7 @@ const en = {
       SIGN_IN_STARTED: 'Sign-in started', MFA_SUCCESS: 'Second factor passed', MFA_FAILED: 'Wrong code', MFA_LOCKED: 'Locked after wrong codes',
       VIEW: 'Viewed', PHI_REVEAL: 'Revealed', MESSAGE_SENT: 'Message sent', APPOINTMENT_BOOKED: 'Visit booked',
       APPOINTMENT_CANCELLED: 'Visit cancelled', FOLLOWUP_COMPLETED: 'Follow-up done', RECORD_SWITCHED: 'Opened record', REFILL_REQUESTED: 'Refill requested', ATTACHMENT_REJECTED: 'Attachment blocked',
-      SESSION_EXTENDED: 'Session extended', SESSION_TIMEOUT: 'Timed out', SIGN_OUT: 'Signed out', LANGUAGE_CHANGED: 'Language changed', FAMILY_VIEW: 'Family snapshot', RECORD_PRINTED: 'Record printed', RECORD_DOWNLOADED: 'Record downloaded', PAYMENT_MADE: 'Payment made', VIDEO_JOINED: 'Joined a video visit', VIDEO_LEFT: 'Left a video visit', OUTSIDE_CONNECTED: 'Other hospital connected', OUTSIDE_DISCONNECTED: 'Other hospital disconnected', READING_ADDED: 'Home reading added', SHARING_CHANGED: 'Sharing changed', SHARING_STOPPED: 'Sharing stopped', RESULTS_TIMING_CHANGED: 'Results timing changed', PHARMACY_CHANGED: 'Pharmacy changed', REMINDERS_CHANGED: 'Reminders changed', PAYMENT_PLAN_STARTED: 'Payment plan started', SHARE_CREATED: 'Share code made', SHARE_OPENED: 'Share code opened', SHARE_STOPPED: 'Sharing stopped', SHARE_EXPIRED: 'Share code ended', VISIT_SUMMARY_OPENED: 'Visit summary opened', VISIT_SUMMARY_PRINTED: 'Visit summary printed', APPOINTMENT_MOVED: 'Visit moved', WAITLIST_JOINED: 'Asked for an earlier time', WAITLIST_LEFT: 'Left the earlier-time list', EARLIER_TIME_TAKEN: 'Took an earlier time', CALENDAR_SAVED: 'Calendar file saved', CHECKIN_STARTED: 'Check-in started', CHECKIN_SENT: 'Checked in online', HELPER_ASKED: 'Asked the helper', VISIT_LIST_STARTED: 'Visit list started', URGENT_NOTICE_SHOWN: 'Emergency notice shown',
+      SESSION_EXTENDED: 'Session extended', SESSION_TIMEOUT: 'Timed out', SIGN_OUT: 'Signed out', LANGUAGE_CHANGED: 'Language changed', FAMILY_VIEW: 'Family snapshot', RECORD_PRINTED: 'Record printed', RECORD_DOWNLOADED: 'Record downloaded', PAYMENT_MADE: 'Payment made', VIDEO_JOINED: 'Joined a video visit', VIDEO_LEFT: 'Left a video visit', OUTSIDE_CONNECTED: 'Other hospital connected', OUTSIDE_DISCONNECTED: 'Other hospital disconnected', READING_ADDED: 'Home reading added', NEEDS_CHANGED: 'Changed communication needs', INTERPRETER_CONFIRMED: 'Interpreter confirmed', SHARING_CHANGED: 'Sharing changed', SHARING_STOPPED: 'Sharing stopped', RESULTS_TIMING_CHANGED: 'Results timing changed', PHARMACY_CHANGED: 'Pharmacy changed', REMINDERS_CHANGED: 'Reminders changed', PAYMENT_PLAN_STARTED: 'Payment plan started', SHARE_CREATED: 'Share code made', SHARE_OPENED: 'Share code opened', SHARE_STOPPED: 'Sharing stopped', SHARE_EXPIRED: 'Share code ended', VISIT_SUMMARY_OPENED: 'Visit summary opened', VISIT_SUMMARY_PRINTED: 'Visit summary printed', APPOINTMENT_MOVED: 'Visit moved', WAITLIST_JOINED: 'Asked for an earlier time', WAITLIST_LEFT: 'Left the earlier-time list', EARLIER_TIME_TAKEN: 'Took an earlier time', CALENDAR_SAVED: 'Calendar file saved', CHECKIN_STARTED: 'Check-in started', CHECKIN_SENT: 'Checked in online', HELPER_ASKED: 'Asked the helper', VISIT_LIST_STARTED: 'Visit list started', URGENT_NOTICE_SHOWN: 'Emergency notice shown',
     } as Record<string, string>,
     hipaa: 'HIPAA technical safeguards, mapped', inDemo: 'In this demo', inProd: 'In production',
     safeguards: [
@@ -653,6 +666,7 @@ const en = {
     real: "What's real and what's simulated", realCols: ['Feature', 'Status', 'Demo difference'],
     realRows: [
       ['Portal settings and admin app', 'Working screens, demo roles', 'Settings stay in this browser. A real one needs a server that checks staff roles'],
+      ['Communication needs', 'Working screens, simulated clinic', 'Saved once and used on visits, check-in and messages. A made-up interpreter is confirmed by a demo button'],
       ['Portal helper', 'Simulated AI, real safety checks', 'The AI only picks an answer from a set list. The portal writes it from the record. Urgent words are caught first'],
       ['Get ready for your visit', 'Simulated AI, real safety checks', 'The replies are written ahead of time. Reading the record, checking sources, catching urgent words and sending are working code'],
       ['Second factor, lockout, constant-time check', 'Real logic', 'The code arrives on screen instead of by text'],

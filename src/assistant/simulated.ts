@@ -63,6 +63,7 @@ export const mistake: RawLine = {
 
 /** Stands in for a model reading the question. The first match wins, so the narrower ones come first. */
 const PICKS: [AnswerId, RegExp][] = [
+  ['interpreter', /\b(interpreters?|sign language|captions?|interpretes?|lengua de senas|subtitulos)\b/],
   ['checkin', /\bcheck(ing)?[- ]?in\b.*(online|visit|appointment)|^(how|when|where|can) .*\bcheck[- ]?in$|registr(o|ar|arme) .*(en linea|cita)|registrarme$/],
   ['move', /\b(move|cancel|reschedule|change|cambio|cambiar|cancelar|cancelo|reprogramar|mover)\b.*\b(visit|appointment|cita)/],
   ['book', /\b(book|schedule|make|pido|pedir|programar|agendar|sacar)\b.*\b(visit|appointment|cita)/],
