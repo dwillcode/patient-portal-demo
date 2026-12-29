@@ -3,6 +3,8 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterAll, expect } from 'vitest'
 import { clearToastTimers } from './store'
 import App from './App'
+import { resetChoices } from './choices'
+import type { Persona } from './data/households'
 import { setLangForTests } from './i18n'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -23,6 +25,7 @@ let host: HTMLElement
 export async function mount({ keepStorage = false } = {}) {
   clearToastTimers()
   if (root) await act(async () => root!.unmount())
+  resetChoices()
   if (!keepStorage) { sessionStorage.clear(); localStorage.clear() }
   setLangForTests((sessionStorage.getItem('ppd.lang') as 'en' | 'es' | null) ?? 'en')
   document.documentElement.className = ''
@@ -64,7 +67,7 @@ export async function setValue(el: HTMLInputElement | HTMLSelectElement, v: stri
 }
 
 /** Picks a demo account, passes the one-time code, and lands on Home. */
-export async function signIn(personaId: 'single' | 'caregiver' | 'parent') {
+export async function signIn(personaId: Persona['id']) {
   await click(host.querySelector(`input[name="persona"][value="${personaId}"]`))
   await click(host.querySelector('.signin-panel button.btn.primary.wide'))
   const code = host.querySelector('.code-demo strong')!.textContent!

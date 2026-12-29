@@ -78,7 +78,7 @@ export const openSlots: Record<string, string[]> = {
   shah: ['2027-01-04T15:30', '2027-01-06T08:00', '2027-01-11T16:10', '2027-01-13T10:40'],
 }
 
-export interface Message { id: string; from: 'patient' | string; body: string; at: string }
+export interface Message { id: string; from: 'patient' | string; body: string; at: string;   /** Who wrote it, when someone else wrote for the patient. */ by?: string }
 export interface Thread { id: string; providerId: string; subject: string; unread: boolean; messages: Message[] }
 export const threads: Thread[] = [
   {

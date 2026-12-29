@@ -4,7 +4,7 @@
 
 A working front end for a secure patient portal, built with AI-driven development by an engineer with years of patient-engagement software experience. Every person, clinic and number in it is synthetic.
 
-**What a visitor can do:** pick one of three demo accounts (a single patient, a caregiver with proxy access to a parent, or a parent of three children), sign in with a second-factor code, see upcoming visits, book or cancel one, read and send secure messages (with encrypted drafts and attachment checks), review lab results with a plain-language note on each one, book a follow-up straight from a result and track it until the visit is done, request refills, view statements, and open a Security page that shows the session's own tamper-evident access log.
+**What a visitor can do:** pick one of four demo accounts (a single patient, a caregiver with proxy access to a parent, the parent who shares that access, or a parent of three children), sign in with a second-factor code, see upcoming visits, book or cancel one, read and send secure messages (with encrypted drafts and attachment checks), review lab results with a plain-language note on each one, book a follow-up straight from a result and track it until the visit is done, request refills, view statements, and open a Security page that shows the session's own tamper-evident access log.
 
 **Also:** English and Spanish (with room for more languages), a family view on Home for caregivers and parents, display settings (text up to 200%, high contrast, reduced motion, larger buttons), a longer inactivity timeout if needed, read-aloud and easy-read result notes, interpreter and caption requests at booking, and text and relay options beside every clinic phone number. Add `?lang=es` to the address to open the demo in Spanish.
 
@@ -39,12 +39,13 @@ npm run build    # static build in dist/, deployable to any static host
 | `src/prefs.ts` | Display and session settings, saved per account on the device |
 | `docs/AI-WORKFLOW.md` | How the build used AI, and where the engineer's decisions sit |
 
-## Three kinds of account
+## Four demo accounts
 
 | Account | Who | Records it can open |
 |---|---|---|
 | Single patient | Jordan Rivera | Their own |
 | Caregiver with proxy access | Marcus Bell | His own, and his mother Evelyn's (full access granted by Evelyn, with an end date) |
+| Patient who shares access | Evelyn Bell | Her own. She chooses what Marcus can see of it |
 | Parent of three | Alicia Moreno | Her own, Sofia's (9) and Mateo's (6) in full, Lucas's (15) with limited access, and her niece's, who is also named Sofia Moreno (4), as legal guardian |
 
 Each record has a profile photo, the kind a clinic takes at the new-patient visit; in the demo each one is an AI-generated picture of a person who doesn't exist, and all eight come from one image that's easy to swap (see Changing the profile photos below). A record switcher in the top bar opens any record the account can see and lists each person with their photo, name, date of birth and relationship, so the two Sofia Morenos can't be confused. A banner under it always repeats the photo, name and date of birth of the open record, and says on what authority it's open. Every switch, and every page viewed afterwards, is written to the access log under the account holder's name with the patient's record named, for example `Patient/evelyn/results`. Lucas's record follows a typical teen privacy policy: a parent sees visits, bills and immunizations, while messages, results and medications stay between Lucas and the care team and show a plain explanation instead. Messages sent on someone else's record are signed "Marcus Bell for Evelyn". Results, follow-up booking and plain-language notes work on every record and name whose result it is ("Evelyn's result is 5.8 mIU/L…").
@@ -112,6 +113,16 @@ Each is in the access log, without the code or who it was for. `src/portable.ts`
 - **Who can do what:** a caregiver can pay in full with their own card, but only the person who owes the bill, or a child's parent, can start a plan.
 
 Balances on Home, in the family view and on Billing all follow a payment. The sums are in `src/bills.ts`. The practice can turn paying online off in the admin app; bills and estimates stay.
+
+## Your choices
+
+- **Who can see your record:** Evelyn can turn off visits, messages, results, medicines, health summary or bills for Marcus, or stop all sharing. Sign out and back in as Marcus to see the difference.
+- **When results show:** right away (the default), or after a doctor has reviewed them. A waiting result is always mentioned and can be opened early.
+- **Preferred pharmacy** (made up), used for refills.
+- **Reminders (simulated):** by text, by email or none, with a preview. They never name a condition, test or medicine.
+- **Message topics:** a new message starts with the 911 notice, then can suggest who to write to.
+
+One rule in `src/choices.ts` and `canOpen` decides what a caregiver sees on Home, the family view, links, printing, downloads and share codes. Visit summaries, check-in and visit preparation mix several parts, so they need all of them shared. Choices stay in memory between sign-ins and reset when the page is reloaded.
 
 ## Test results in plain language
 

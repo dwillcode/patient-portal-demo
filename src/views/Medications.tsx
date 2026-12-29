@@ -7,10 +7,12 @@ import { useT } from '../i18n'
 import { Badge, Card, PageHead } from '../components/ui'
 import { fmtDate } from '../lib'
 import { useState } from 'react'
-import { routeItem, useFocusItem } from '../nav'
+import { pharmacyOf, useChoices } from '../choices'
+import { link, routeItem, useFocusItem } from '../nav'
 
 export function Medications() {
-  const { refills, setRefills, log, toast, data, who } = usePortal()
+  const { refills, setRefills, log, toast, data, who, recordId } = usePortal()
+  const pharmacy = pharmacyOf(useChoices(), recordId)
   const { t, td } = useT()
   const x = t.meds
   const medications = data.medications
@@ -19,12 +21,13 @@ export function Medications() {
   const request = (m: Medication) => {
     setRefills(r => ({ ...r, [m.id]: new Date().toISOString() }))
     log('REFILL_REQUESTED', `medication/${m.id}`)
-    toast(m.refillsLeft > 0 ? x.refillSent(td(m.name)) : x.renewAsked(m.prescriber, td(m.name)))
+    toast(m.refillsLeft > 0 ? x.refillSent(td(m.name), pharmacy.name) : x.renewAsked(m.prescriber, td(m.name)))
   }
   return (
     <>
       <PageHead title={x.title} lead={<NameIn text={x.lead(who)} />} />
       {medications.length === 0 && <Card><p className="empty">{x.none}</p></Card>}
+      {medications.length > 0 && <p>{x.goTo(pharmacy.name)} <a href={link('choices', 'pharmacy')}>{x.changePharmacy}</a></p>}
       <div className="meds">
         {medications.map(m => (
           <Card key={m.id} className={m.id === linked ? 'med is-target' : 'med'}>

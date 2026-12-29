@@ -9,7 +9,7 @@ import { maskEmail } from '../security/mask'
 import { usePortal } from '../store'
 import { useT } from '../i18n'
 import { useConfig } from '../config/live'
-import { routeItem } from '../nav'
+import { link, routeItem } from '../nav'
 import { DownloadRecord, ShareRecord, TakeCard } from './TakeRecord'
 
 /** Who can open this record, and on what authority. Shown on every record. */
@@ -26,16 +26,17 @@ function AccessCard() {
             {others.map(a => (
               <li key={a.recordId}>
                 <span><strong><PersonLink recordId={a.recordId} /></strong><br /><span className="muted small">{x.accessUntil(td(a.label), a.relation === 'caregiver', fmtDate(a.expires!))}</span></span>
-                <Badge tone={a.level === 'full' ? 'good' : 'warn'}>{a.level === 'full' ? x.full : x.limited}</Badge>
+                <Badge tone={a.level === 'full' && !a.hidden ? 'good' : 'warn'}>{a.hidden ? t.choices.someShared : a.level === 'full' ? x.full : x.limited}</Badge>
               </li>
             ))}
           </ul>
         ) : <p className="muted">{x.onlyOwn}</p>}
+        <p><a href={link('choices', 'sharing')}>{t.choices.seeWho}</a></p>
       </Card>
     )
   }
   return (
-    <Card title={x.yourAccess} aside={<Badge tone={access.level === 'full' ? 'good' : 'warn'}>{access.level === 'full' ? x.full : x.limited}</Badge>}>
+    <Card title={x.yourAccess} aside={<Badge tone={access.level === 'full' && !access.hidden ? 'good' : 'warn'}>{access.hidden ? t.choices.someShared : access.level === 'full' ? x.full : x.limited}</Badge>}>
       <dl className="facts">
         <div><dt>{x.recordOf}</dt><dd><PersonLink recordId={data.patient.id} /> ({td(access.label).toLowerCase()})</dd></div>
         <div><dt>{x.type}</dt><dd>{access.relation === 'caregiver' ? x.caregiverType : x.parentType}</dd></div>
@@ -43,6 +44,7 @@ function AccessCard() {
         {access.expires && <div><dt>{x.ends}</dt><dd>{fmtDate(access.expires)}{access.relation === 'caregiver' ? x.unlessRenewed : ''}</dd></div>}
       </dl>
       {access.limitNote && <p className="small"><NameIn text={td(access.limitNote)} /></p>}
+      {access.hidden && <p className="small"><NameIn text={t.choices.notShared(data.patient.preferred, access.hidden.map(s => t.routes[s]))} /></p>}
       <p className="muted small">{x.logged}</p>
     </Card>
   )

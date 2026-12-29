@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode, type SetStateAction } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode, type SetStateAction } from 'react'
 import { canOpen, records, type Access, type Persona, type RecordData, type Section } from './data/households'
 import type { Appointment, Thread } from './data/patient'
 import { readBundle } from './fhir/results'
@@ -8,6 +8,7 @@ import { useConfig } from './config/live'
 import { readdress } from './nav'
 import type { CheckInAnswers } from './visits'
 import type { Share } from './portable'
+import { effective, timingOf, useChoices } from './choices'
 import { settle, type Payment } from './bills'
 import type { PrepLine } from './views/VisitPrep'
 import { applyPrefs, loadPrefs, osPrefersReducedMotion, savePrefs, type Prefs } from './prefs'
@@ -30,7 +31,9 @@ function byRecord<T>(persona: Persona, pick: (d: RecordData) => T): ByRecord<T> 
   return Object.fromEntries(persona.access.map(a => [a.recordId, pick(records[a.recordId])]))
 }
 
-function usePortalState(persona: Persona) {
+function usePortalState(account: Persona) {
+  const choices = useChoices()
+  const persona = useMemo(() => effective(account, choices), [account, choices])
   const { features } = useConfig()
   const [recordId, setRecordId] = useState(persona.access[0].recordId)
   const [appts, setAppts] = useState(() => byRecord(persona, d => d.appointments))
@@ -51,8 +54,26 @@ function usePortalState(persona: Persona) {
   const resetPrefs = (d: Prefs) => { savePrefs(persona.user.id, d); applyPrefs(d); setPrefsState(d) }
 
   const access = persona.access.find(a => a.recordId === recordId)!
-  const data = records[recordId]
   const self = access.relation === 'self'
+  /** Unreviewed results opened early by someone who chose to wait. */
+  const [shownEarly, setShownEarly] = useState<string[]>([])
+  const wait = timingOf(choices, persona.user.id) === 'reviewed'
+  const waitingOn = (id: string) => (wait ? resultsFor(id).reports.filter(r => !r.reviewedBy && !shownEarly.includes(r.id)) : [])
+  /** A record's results, without any this person is waiting on. Use this, not resultsFor, for anything on screen. */
+  const resultsOf = (id: string) => {
+    const all = resultsFor(id), waiting = waitingOn(id)
+    if (!waiting.length) return all
+    const held = new Set(waiting.flatMap(r => r.results.map(o => o.id)))
+    return { ...all, reports: all.reports.filter(r => !waiting.includes(r)), observations: all.observations.filter(o => !held.has(o.id)) }
+  }
+  /** The open record. Waiting results are taken out here, so printing, downloading and sharing leave them out too. */
+  const data = useMemo((): RecordData => {
+    const d = records[recordId], held = new Set(waitingOn(recordId).flatMap(r => [r.id, ...r.results.map(o => o.id)]))
+    return {
+      ...d, highlight: (self && d.own) || d.highlight,
+      bundle: held.size ? { ...d.bundle, entry: d.bundle.entry?.filter(e => !held.has((e.resource as { id?: string } | undefined)?.id ?? '')) } : d.bundle,
+    }
+  }, [recordId, self, wait, shownEarly]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Every audit entry names who acted and whose record it touched. */
   const log = (action: AuditAction, resource: string) =>
@@ -89,13 +110,16 @@ function usePortalState(persona: Persona) {
     who: { self, name: data.patient.preferred } as Who,
     /** Allowed for this account and turned on by the practice. */
     canSee: (s: Section) => canOpen(access, s) && (s !== 'billing' || features.billing),
-    results: resultsFor(recordId),
+    results: resultsOf(recordId), resultsOf,
+    waiting: waitingOn(recordId), showEarly: (id: string) => setShownEarly(l => [...l, id]),
+    /** Whether this account can see one report right now: shared with them, and not waiting. */
+    reportShown: (rec: string, report: string) => persona.access.some(a => a.recordId === rec && canOpen(a, 'results')) && resultsOf(rec).reports.some(r => r.id === report),
     appointments: appts[recordId] as Appointment[], setAppointments: scoped<Appointment[]>(setAppts),
     threads: threadsBy[recordId] as Thread[], setThreads: scoped<Thread[]>(setThreadsBy),
     refills: refillsBy[recordId], setRefills: scoped<Record<string, string>>(setRefillsBy),
     /** Every record's live appointments and threads, for the family snapshot on Home. */
     allAppointments: appts as ByRecord<Appointment[]>, allThreads: threadsBy as ByRecord<Thread[]>,
-    unreadBy: Object.fromEntries(Object.entries(threadsBy).map(([k, ts]) => [k, ts.filter(t => t.unread).length])) as Record<string, number>,
+    unreadBy: Object.fromEntries(Object.entries(threadsBy).map(([k, ts]) => [k, !persona.access.some(a => a.recordId === k && canOpen(a, 'messages')) ? 0 : ts.filter(t => t.unread).length])) as Record<string, number>,
     visitLists, setVisitLists, checkIns, setCheckIns, waitlist, setWaitlist,
     shares: sharesBy[recordId], setShares: scoped<Share[]>(setSharesBy),
     payments: paymentsBy[recordId], setPayments: scoped<Payment[]>(setPaymentsBy),

@@ -18,6 +18,7 @@ import { Results } from './views/Results'
 import { Medications } from './views/Medications'
 import { Billing } from './views/Billing'
 import { Record } from './views/Record'
+import { Choices } from './views/Choices'
 import { Settings } from './views/Settings'
 import { Security } from './views/Security'
 import { Glossary } from './views/Glossary'
@@ -39,6 +40,7 @@ export const routes = [
   { id: 'medications', label: 'Medications', icon: 'M7 17L17 7a3.5 3.5 0 0 0-5-5L2 12a3.5 3.5 0 0 0 5 5zM7 7l5 5', View: Medications },
   { id: 'billing', label: 'Billing', icon: 'M3 6h18v12H3zM3 10h18M7 15h4', View: Billing },
   { id: 'record', label: 'Health summary', icon: 'M6 3h9l4 4v14H6zM9 12h6M9 16h6M12 9v6', View: Record },
+  { id: 'choices', label: 'Your choices', icon: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', View: Choices },
   { id: 'settings', label: 'Settings', icon: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L4.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4z', View: Settings },
   { id: 'security', label: 'Security & privacy', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', View: Security },
   { id: 'glossary', label: 'Glossary', icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6', View: Glossary },
@@ -166,7 +168,7 @@ function Restricted({ label }: { label: string }) {
       <header className="page-head"><div><h1 tabIndex={-1} id="page-title">{label}</h1></div></header>
       <section className="card">
         <h2><NameIn text={t.restricted.title(data.patient.preferred)} /></h2>
-        <p><NameIn text={td(access.limitNote)} /></p>
+        <p><NameIn text={access.limitNote ? td(access.limitNote) : t.choices.choseNot(data.patient.preferred)} /></p>
         <p className="muted"><NameIn text={t.restricted.body(data.patient.preferred)} /></p>
         <ClinicContact />
       </section>

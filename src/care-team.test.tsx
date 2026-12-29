@@ -94,7 +94,7 @@ describe('Care Team page', () => {
     const card = document.activeElement!.closest('.card')!
     const [msg, book] = [...card.querySelectorAll('.row a')].map(a => a.getAttribute('href')!.slice(1))
     await go(msg)
-    expect($().querySelector<HTMLSelectElement>('form.card select')!.value).toBe('park')
+    expect($().querySelector<HTMLSelectElement>('form.card select[name=to]')!.value).toBe('park')
     expect(document.activeElement?.textContent).toBe('New message')
     await go(book)
     expect($().querySelector<HTMLSelectElement>('form.card select')!.value).toBe('park')

@@ -4,7 +4,8 @@
  * file and the share all ask `partsFor`, so none can hold more than the
  * account can see on screen.
  */
-import type { Access, RecordData } from './data/households'
+import { wholeCare } from './choices'
+import { canOpen, type Access, type RecordData } from './data/households'
 import { providers, type Appointment } from './data/patient'
 import { summaries, type Summary } from './data/summaries'
 import { LOINC, UCUM } from './fhir/types'
@@ -14,7 +15,8 @@ export type Part = (typeof PARTS)[number]
 
 /** What a parent can see of a teen's record: the same as on the Health summary page. */
 const LIMITED: Part[] = ['about', 'immunizations']
-export const partsFor = (access: Access): Part[] => (access.level === 'full' ? [...PARTS] : LIMITED)
+export const partsFor = (access: Access): Part[] => 
+  access.level === 'full' ? PARTS.filter(p => (p === 'results' || p === 'medications' ? canOpen(access, p) : p === 'visits' ? wholeCare(access) : true)) : LIMITED
 /** Drops anything the account can't see, whatever was asked for. */
 export const allowed = (access: Access, wanted: Part[]): Part[] => partsFor(access).filter(p => wanted.includes(p))
 

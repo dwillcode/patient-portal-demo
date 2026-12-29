@@ -41,14 +41,14 @@ describe('definitions', () => {
     expect(new Set(glossary.map(g => g.id)).size).toBe(glossary.length)
   })
 
-  for (const persona of ['single', 'caregiver', 'parent'] as const) for (const lang of ['en', 'es'] as const) {
+  for (const persona of ['single', 'caregiver', 'parent', 'sharing'] as const) for (const lang of ['en', 'es'] as const) {
     it(`every abbreviation is defined, and marked once per section: ${persona}, ${lang}`, async () => {
       await mount()
       await signIn(persona)
       if (lang === 'es') await chooseLanguage('es')
       const missing = new Set<string>(), unmarked = new Set<string>()
       for (const a of personaById(persona).access) {
-        if (persona !== 'single') await openRecord(a.recordId)
+        if (personaById(persona).access.length > 1) await openRecord(a.recordId)
         for (const r of [...routes.map(r => r.id), 'appointments/new', 'messages/new', 'billing/pay', 'billing/estimate', 'record/download', 'record/share', ...records[a.recordId].appointments.filter(v => v.status === 'Completed').map(v => `appointments/summary-${v.id}`)]) {
           await go(r)
           for (const b of $().querySelectorAll('.panel-head[aria-expanded="false"]')) await click(b)

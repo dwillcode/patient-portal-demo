@@ -1,0 +1,185 @@
+import { useState, type ReactNode } from 'react'
+import { PageHead } from '../components/ui'
+import { NameIn } from '../components/PersonLink'
+import { Reveal } from '../components/Reveal'
+import { Terms, TermScope } from '../components/Terms'
+import { grantsOn, PHARMACIES, pharmacyOf, remindOf, setPharmacy, setRemind, setSharing, setTiming, SHAREABLE, sharingOf, timingOf, useChoices, type RemindBy, type Shareable, type Timing } from '../choices'
+import { useConfig } from '../config/live'
+import { useT } from '../i18n'
+import { fmtDate, fmtDay, fmtTime } from '../lib'
+import { routeItem, useFocusItem } from '../nav'
+import { maskEmail, maskTail } from '../security/mask'
+import { usePortal } from '../store'
+
+/** A card a link can point at: #choices/<id> puts focus on its heading. */
+function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return <TermScope><section className="card choice-card"><div className="card-head"><h2 data-item={id} tabIndex={-1}><Terms text={title} /></h2></div>{children}</section></TermScope>
+}
+const focusPart = (id: string) => setTimeout(() => document.querySelector<HTMLElement>(`[data-item="${id}"]`)?.focus(), 0)
+
+function Radio({ name, value, checked, label, hint, onChange }: { name: string; value: string; checked: boolean; label: string; hint?: string; onChange: () => void }) {
+  return (
+    <div className="choice">
+      <label><input type="radio" name={name} value={value} checked={checked} aria-describedby={hint ? `${name}-${value}` : undefined} onChange={onChange} /><span>{label}</span></label>
+      {hint && <p id={`${name}-${value}`} className="muted small"><Terms text={hint} /></p>}
+    </div>
+  )
+}
+
+/** #choices: who can see the record, when results show, the pharmacy and reminders. */
+export function Choices() {
+  const { t } = useT()
+  const { canSee } = usePortal()
+  useFocusItem(routeItem(), true)
+  return (
+    <>
+      <PageHead title={t.choices.title} lead={t.choices.lead} />
+      <SharingPart />
+      <TimingPart />
+      {canSee('medications') && <PharmacyPart />}
+      <RemindPart />
+    </>
+  )
+}
+
+function SharingPart() {
+  const { self, access, data } = usePortal()
+  const { t } = useT()
+  const x = t.choices
+  const { practice } = useConfig()
+  if (!self) {
+    return (
+      <Part id="sharing" title={x.yourAccess}>
+        <p><NameIn text={access.relation === 'caregiver' ? x.theyChoose(data.patient.preferred) : x.policy} /></p>
+        {access.hidden && <p><NameIn text={x.notShared(data.patient.preferred, access.hidden.map(s => t.routes[s]))} /></p>}
+      </Part>
+    )
+  }
+  const grants = grantsOn(data.patient.id)
+  return (
+    <Part id="sharing" title={x.who}>
+      {grants.length ? grants.map(g => <Grant key={g.user.id} {...g} />) : <p>{x.nobody(practice.phone)}</p>}
+    </Part>
+  )
+}
+
+function Grant({ user, access }: ReturnType<typeof grantsOn>[number]) {
+  const { recordId, log, toast } = usePortal()
+  const { t } = useT()
+  const x = t.choices
+  const { features } = useConfig()
+  const [asking, setAsking] = useState(false)
+  const { hidden, stopped } = sharingOf(useChoices(), recordId, user.id)
+  const parts = SHAREABLE.filter(s => s !== 'billing' || features.billing)
+
+  const turn = (s: Shareable, on: boolean) => {
+    setSharing(recordId, user.id, { hidden: SHAREABLE.filter(k => (k === s ? !on : hidden.includes(k))) })
+    log('SHARING_CHANGED', `sharing/${user.id}/${s}-${on ? 'on' : 'off'}`)
+    toast(on ? x.nowSees(user.name, t.routes[s]) : x.nowHidden(user.name, t.routes[s]))
+  }
+  const stop = (v: boolean) => {
+    setSharing(recordId, user.id, { stopped: v })
+    log(v ? 'SHARING_STOPPED' : 'SHARING_CHANGED', `sharing/${user.id}${v ? '' : '/access-on'}`)
+    toast(v ? x.stopped(user.name) : x.restarted(user.name))
+    setAsking(false)
+    focusPart('sharing')
+  }
+  return (
+    <div className="grant">
+      <h3>{user.name}</h3>
+      {stopped ? (
+        <>
+          <p>{x.stopped(user.name)}</p>
+          <button type="button" className="btn ghost" onClick={() => stop(false)}>{x.shareAgain}</button>
+        </>
+      ) : (
+        <>
+          <p className="muted small">{x.since(fmtDate(access.grantedOn!), fmtDate(access.expires!))}</p>
+          <fieldset className="setting">
+            <legend>{x.canSee(user.name)}</legend>
+            {parts.map(s => (
+              <div key={s} className="setting">
+                <label className="switch"><input type="checkbox" role="switch" name={`share-${s}`} checked={!hidden.includes(s)} aria-describedby={`share-${s}-hint`} onChange={e => turn(s, e.target.checked)} /><span>{t.routes[s]}</span></label>
+                <p id={`share-${s}-hint`} className="muted small"><Terms text={x.parts[s]} /></p>
+              </div>
+            ))}
+          </fieldset>
+          <p className="note small"><Terms text={x.mixed(user.name)} /></p>
+          {asking ? (
+            <div className="confirm" role="group" aria-label={x.stopQ(user.name)}>
+              <span>{x.stopQ(user.name)}</span>
+              <button type="button" className="btn danger sm" onClick={() => stop(true)}>{x.stopYes}</button>
+              <button type="button" autoFocus className="btn ghost sm" onClick={() => { setAsking(false); focusPart('sharing') }}>{x.stopNo}</button>
+            </div>
+          ) : <button type="button" className="btn ghost" onClick={() => setAsking(true)}>{x.stop(user.name)}</button>}
+        </>
+      )}
+    </div>
+  )
+}
+
+function TimingPart() {
+  const { persona, log, toast } = usePortal()
+  const { t } = useT()
+  const x = t.choices, uid = persona.user.id
+  const v = timingOf(useChoices(), uid)
+  const pick = (k: Timing) => { setTiming(uid, k); log('RESULTS_TIMING_CHANGED', `results-timing/${k}`); toast(x.savedAs(x.timing[k])) }
+  return (
+    <Part id="results" title={x.when}>
+      <fieldset className="setting">
+        <legend>{x.whenQ}</legend>
+        {(['now', 'reviewed'] as const).map(k => <Radio key={k} name="timing" value={k} checked={v === k} label={x.timing[k]} hint={x.timingHint[k]} onChange={() => pick(k)} />)}
+      </fieldset>
+      <p className="muted small"><Terms text={persona.access.length > 1 ? x.timingAll : x.timingOne} /></p>
+    </Part>
+  )
+}
+
+function PharmacyPart() {
+  const { recordId, who, log, toast } = usePortal()
+  const { t } = useT()
+  const x = t.choices
+  const v = pharmacyOf(useChoices(), recordId)
+  return (
+    <Part id="pharmacy" title={x.pharmacy}>
+      <p><NameIn text={x.pharmacyLead(who)} /></p>
+      <fieldset className="setting">
+        <legend>{x.pharmacyQ}</legend>
+        {PHARMACIES.map(p => <Radio key={p.id} name="pharmacy" value={p.id} checked={v.id === p.id} label={p.name} hint={p.address || x.byMail}
+          onChange={() => { setPharmacy(recordId, p.id); log('PHARMACY_CHANGED', `pharmacy/${p.id}`); toast(x.savedAs(p.name)) }} />)}
+      </fieldset>
+      <p className="muted small">{x.pharmacyNote}</p>
+    </Part>
+  )
+}
+
+/** Reminders say that something is waiting, never what: other people can see a locked phone. */
+function RemindPart() {
+  const { persona, data, self, allAppointments, log, toast } = usePortal()
+  const { t } = useT()
+  const x = t.choices, uid = persona.user.id
+  const { practice } = useConfig()
+  const v = remindOf(useChoices(), uid)
+  const next = allAppointments[persona.access[0].recordId].filter(a => a.status === 'Upcoming').sort((a, b) => a.start.localeCompare(b.start))[0]
+  const pick = (k: RemindBy) => { setRemind(uid, k); log('REMINDERS_CHANGED', `reminders/${k}`); toast(x.savedAs(x.remind[k])) }
+  const lines = [next && x.remindVisit(fmtDay(next.start), fmtTime(next.start)), x.remindMessage, x.remindNew].filter((s): s is string => !!s)
+  const email = `${persona.user.name.toLowerCase().replace(' ', '.')}@example.com`
+  return (
+    <Part id="reminders" title={x.reminders}>
+      {!self && <p><NameIn text={x.remindYou(data.patient.preferred)} /></p>}
+      <fieldset className="setting">
+        <legend>{x.remindQ}</legend>
+        <div className="seg">
+          {(['text', 'email', 'none'] as const).map(k => <label key={k} className="seg-opt"><input type="radio" name="remind" value={k} checked={v === k} onChange={() => pick(k)} /><span>{x.remind[k]}</span></label>)}
+        </div>
+      </fieldset>
+      <Reveal>{v !== 'none' && (
+        <figure className="phone">
+          <figcaption><strong>{x.simulated}</strong> {v === 'text' ? x.phoneText(maskTail(persona.user.phone, 4).slice(-4)) : x.phoneEmail(maskEmail(email))}</figcaption>
+          <ul>{lines.map(l => <li key={l}><strong>{practice.name}</strong><span>{l}</span></li>)}</ul>
+        </figure>
+      )}</Reveal>
+      <p className="muted small">{v === 'none' ? x.noneNote : x.remindNote}</p>
+    </Part>
+  )
+}
