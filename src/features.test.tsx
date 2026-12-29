@@ -218,7 +218,7 @@ describe('family snapshot', () => {
     expect(lucas.textContent).not.toMatch(/New message|New test|renewal|Not shared/)
     const sofia = cards.find(c => c.dataset.record === 'sofia')!
     expect(sofia.textContent).toContain('New message from Dr. Nina Shah')
-    await until(() => audit.list().some(e => e.action === 'FAMILY_VIEW' && e.resource === 'Patient/lucas/snapshot'))
+    await until(() => audit.list().some(e => e.action === 'FAMILY_VIEW' && e.resource === 'Patient/sofia-c/snapshot'))
     expect(audit.list().filter(e => e.action === 'FAMILY_VIEW' && e.actor === 'usr-alicia').map(e => e.resource))
       .toEqual(expect.arrayContaining(['Patient/alicia/snapshot', 'Patient/lucas/snapshot', 'Patient/sofia-c/snapshot']))
     // Opening a record from its card switches to it.

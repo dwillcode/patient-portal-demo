@@ -24,7 +24,7 @@ npm run build    # static build in dist/, deployable to any static host
 | `src/security/` | Audit hash chain, second-factor code, idle timeout, AES-GCM draft vault, masking, input and attachment checks, and their tests |
 | `src/data/patient.ts`, `src/data/fhir-bundle.ts` | All synthetic data. Lab results are FHIR R4 Observation and DiagnosticReport resources in a searchset Bundle |
 | `src/fhir/` | FHIR parser, plain-language explanations, follow-up tracking, and their tests |
-| `src/assistant/` | The simulated AI for visit preparation, and the fixed safety rules every AI line and typed word goes through |
+| `src/assistant/` | The simulated AI for visit preparation and the portal helper, and the fixed safety rules every AI line and typed word goes through |
 | `src/config/` | The settings a practice can change, the rules they must pass, and read-only access for the portal |
 | `src/admin/`, `admin/index.html` | The admin app, a second page in the same build. The only code that writes settings |
 | `src/views/` | One file per screen |
@@ -67,6 +67,10 @@ To try it, open the admin app and the portal in two tabs, publish a change, and 
 ## Languages
 
 The interface, dates, numbers and the plain-language result notes are available in English and Spanish, from a picker on the sign-in page, in the top bar and in Settings, or with `?lang=es` in the address. The page's `lang` attribute changes with it, so screen readers switch voice. Each language is one file in `src/i18n/`, and TypeScript fails the build if a translation is missing a key, so a provider can add languages without anything going blank. Messages from the care team stay in the language they were written in, as they would in a real portal. The Spanish is a demo translation: a real deployment would have it reviewed by qualified medical translators.
+
+## Portal helper (simulated AI)
+
+A page that answers a set list of questions about finding things, visits, bills and what words mean, with a link to the right page. **No AI service is called.** Typed text is checked for urgent words first, then for questions about results or medicines, which go to the practice. Only then does the simulated AI see it, and all it can do is pick an answer from the list. The portal writes the answer itself from the open record, so the AI can't invent a date, an amount or a link. With no matching answer, it says so and offers a message or a call. The rules are in `src/assistant/helper.ts`; a live model would replace only `pick` in `src/assistant/simulated.ts`.
 
 ## Get ready for your visit (simulated AI)
 

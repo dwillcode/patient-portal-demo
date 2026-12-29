@@ -17,7 +17,7 @@ export interface Hours { open: string; close: string }
 export const PALETTES = ['teal', 'blue', 'plum', 'slate'] as const
 export type Palette = (typeof PALETTES)[number]
 
-export const FEATURES = ['billing', 'payments', 'booking', 'waitlist', 'checkIn', 'visitPrep', 'sharing', 'video', 'outside', 'readings', 'spanish'] as const
+export const FEATURES = ['billing', 'payments', 'booking', 'waitlist', 'checkIn', 'visitPrep', 'helper', 'sharing', 'video', 'outside', 'readings', 'spanish'] as const
 export type Feature = (typeof FEATURES)[number]
 
 export interface PortalConfig {
@@ -36,7 +36,7 @@ export const DEFAULT_CONFIG: PortalConfig = {
     hours: { mon: weekday, tue: weekday, wed: weekday, thu: weekday, fri: weekday, sat: null, sun: null },
     palette: 'teal',
   },
-  features: { billing: true, payments: true, booking: true, waitlist: true, checkIn: true, visitPrep: true, sharing: true, video: true, outside: true, readings: true, spanish: true },
+  features: { billing: true, payments: true, booking: true, waitlist: true, checkIn: true, visitPrep: true, helper: true, sharing: true, video: true, outside: true, readings: true, spanish: true },
   notice: { on: false, en: '', es: '', from: '', to: '' },
 }
 

@@ -24,6 +24,8 @@ export interface FollowUpQuestion { ask: Record<Lang, string>; options: { label:
 export interface Assistant {
   /** Drafts the list for one visit. */
   draft(visitId: string, sources: readonly Source[]): Promise<RawLine[]>
+  /** Picks which written answer fits a question, by id, or null. It never writes the answer. */
+  pick(question: string): Promise<string | null>
   /** A question about a concern, or null to keep the patient's own words. */
   followUp(visitId: string, concern: string): Promise<FollowUpQuestion | null>
 }

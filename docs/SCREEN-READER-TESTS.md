@@ -53,6 +53,8 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 37. **Home lists (Alicia).** Move by heading from person to person, then through Sofia's list: each line should read its action, her name and the facts. The message buttons for the two Sofias should be told apart by date of birth.
 38. **Theme (sign-in page or top bar).** The picker should read as "Theme" with Auto, Light and Dark.
 
+39. **Portal helper (Jordan, Help menu).** The accuracy and 911 notices should come before the question box. Choose "When is my next visit?": focus should land on the answer's heading, starting "You asked". Press "Ask another question": focus should return to the box. Type "chest pain" and press Enter: the 911 notice should interrupt, with focus still in the box.
+
 ## Known limits to confirm
 
 - Some screen readers read the "·" separator aloud; note where it gets in the way.

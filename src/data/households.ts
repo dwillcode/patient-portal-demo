@@ -14,7 +14,7 @@ import type { Appointment, ClinicalSummary, Medication, PatientInfo, Statement, 
 import { bundleOf, lab, makeObs, okafor, resultsBundle } from './fhir-bundle'
 import { LOINC } from '../fhir/types'
 
-export type Section = 'home' | 'appointments' | 'messages' | 'care-team' | 'results' | 'medications' | 'billing' | 'record' | 'choices' | 'settings' | 'security' | 'glossary' | 'about'
+export type Section = 'home' | 'appointments' | 'messages' | 'care-team' | 'results' | 'medications' | 'billing' | 'record' | 'choices' | 'settings' | 'security' | 'helper' | 'glossary' | 'about'
 
 export interface RecordData {
   patient: PatientInfo
@@ -62,7 +62,7 @@ export interface Persona {
 }
 
 /** Sections a limited (teen) proxy can open. The rest stay between the teen and the care team. */
-export const LIMITED_SECTIONS: Section[] = ['home', 'appointments', 'care-team', 'billing', 'record', 'choices', 'settings', 'security', 'glossary', 'about']
+export const LIMITED_SECTIONS: Section[] = ['home', 'appointments', 'care-team', 'billing', 'record', 'choices', 'settings', 'security', 'helper', 'glossary', 'about']
 
 export function canOpen(a: Access, s: Section): boolean {
   return (a.level === 'full' || LIMITED_SECTIONS.includes(s)) && !a.hidden?.includes(s)
