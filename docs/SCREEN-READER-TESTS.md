@@ -46,6 +46,7 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 30. **Choose what Marcus sees (Evelyn, Your choices).** Each switch should read its name, on or off, and its hint. Turn off "Test results": "Marcus Bell can no longer see Test results" should be read once. Press "Stop all sharing": the question and "Keep sharing" should be read.
 31. **Wait for a review (Evelyn, Your choices, then Test results).** Choose "After a doctor has reviewed them", open Test results and press "Show it now": the opened report should be read.
 32. **Message topic (any account, New message).** The 911 notice should come before the first field. Choose a topic: who was chosen should be read, without moving focus.
+33. **Search the menu (any account).** Each group in the menu should read as a named list. In "Search the menu", type "refill": the number of matches should be read. Press Enter: the first match should be read. Press Escape in the box: it should clear.
 
 ## Known limits to confirm
 

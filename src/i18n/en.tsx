@@ -3,6 +3,7 @@
  * and the same function signatures (TypeScript checks this), so a missing
  * translation fails the build instead of showing up blank.
  */
+import type { TaskId } from '../menu'
 import type { ReactNode } from 'react'
 import type { LabResult } from '../fhir/results'
 
@@ -27,6 +28,26 @@ const en = {
     stay: 'Stay signed in', signOutNow: 'Sign out now',
     unreadTitle: (n: number) => `(${n}) `, warningTitle: 'Are you still there?',
     signedOut: 'You have signed out.', timedOut: 'You were signed out after a period of inactivity.',
+  },
+  menu: {
+    search: 'Search the menu', results: 'Matches', count: (n: number) => plural(n, 'match', 'matches'), on: (page: string) => `in ${page}`,
+    none: (phone: string) => `No matches. Try another word, or call ${phone}. In an emergency, call 911.`,
+    groups: { care: 'Care', health: 'Health record', account: 'Account', help: 'Help' },
+    /** Everyday words for each page, so people don't have to know our names for things. */
+    words: {
+      home: 'start main overview dashboard', appointments: 'visits calendar schedule book cancel reschedule move check in directions map', messages: 'inbox email write ask question contact nurse',
+      'care-team': 'doctor doctors providers nurse specialist contact phone', results: 'labs lab tests blood work reports', medications: 'medicine medicines meds drugs pills prescriptions rx refill refills renew',
+      billing: 'bill bills pay payment balance owe cost money insurance statement receipt', record: 'conditions allergies vaccines shots immunizations vitals history my record', choices: 'preferences share sharing privacy caregiver family access proxy pharmacy reminders',
+      settings: 'language spanish text size font bigger contrast dark motion timeout accessibility', security: 'password log activity who opened safety hipaa', glossary: 'definitions meaning words terms abbreviations', about: 'demo technology code',
+    } as Record<string, string>,
+    /** Each task's name, then other words that find it. */
+    tasks: {
+      book: ['Book a visit', 'schedule appointment new see doctor'], write: ['Write a message', 'send new ask question email doctor nurse'], askBill: ['Ask about a bill', 'billing office question insurance wrong charge'],
+      download: ['Print or download the record', 'copy pdf file save export'], share: ['Share with a doctor', 'send record code new doctor specialist'],
+      pay: ['Pay a bill', 'payment plan card balance owe monthly'], estimate: ['Estimate a cost', 'price how much visit'],
+      who: ['Choose who can see your record', 'sharing caregiver family access privacy proxy'], timing: ['Choose when results show', 'test results labs timing wait reviewed'],
+      pharmacy: ['Change pharmacy', 'drugstore preferred refills medicine'], remind: ['Set reminders', 'text email notifications alerts'],
+    } as Record<TaskId, [string, string]>,
   },
   dob: (d: string) => `Date of birth: ${d}`,
   switcher: {

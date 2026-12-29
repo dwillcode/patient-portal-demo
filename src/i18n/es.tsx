@@ -31,6 +31,24 @@ const es: Dict = {
     unreadTitle: n => `(${n}) `, warningTitle: '¿Sigue ahí?',
     signedOut: 'Cerró su sesión.', timedOut: 'Su sesión se cerró después de un tiempo sin actividad.',
   },
+  menu: {
+    search: 'Buscar en el menú', results: 'Coincidencias', count: n => (n === 1 ? '1 coincidencia' : `${n} coincidencias`), on: page => `en ${page}`,
+    none: phone => `Sin coincidencias. Pruebe otra palabra o llame al ${phone}. En una emergencia, llame al 911.`,
+    groups: { care: 'Atención', health: 'Expediente de salud', account: 'Cuenta', help: 'Ayuda' },
+    words: {
+      home: 'principal comienzo resumen', appointments: 'visitas calendario horario pedir cancelar cambiar llegada dirección mapa consulta', messages: 'bandeja correo escribir pregunta contacto enfermera',
+      'care-team': 'médico médicos doctor doctora doctores enfermera especialista contacto teléfono', results: 'laboratorio análisis exámenes sangre pruebas informes', medications: 'medicinas pastillas recetas remedios resurtido resurtidos renovar',
+      billing: 'cuenta cuentas factura pagar pago saldo deuda costo dinero seguro recibo', record: 'afecciones alergias vacunas signos vitales historial expediente', choices: 'compartir privacidad cuidador familia acceso farmacia recordatorios opciones',
+      settings: 'idioma inglés texto tamaño letra grande contraste oscuro movimiento tiempo accesibilidad', security: 'contraseña registro actividad quién abrió hipaa', glossary: 'definiciones significado palabras términos abreviaturas', about: 'demostración tecnología código',
+    },
+    tasks: {
+      book: ['Pedir una cita', 'visita consulta nueva ver médico'], write: ['Escribir un mensaje', 'enviar nuevo pregunta correo médico enfermera'], askBill: ['Preguntar sobre una cuenta', 'oficina de facturación factura seguro cobro error'],
+      download: ['Imprimir o descargar el expediente', 'copia pdf archivo guardar'], share: ['Compartir con un médico', 'enviar expediente código doctor especialista'],
+      pay: ['Pagar una cuenta', 'factura pago plan tarjeta saldo mensual'], estimate: ['Calcular un costo', 'precio cuánto cuesta estimación cita'],
+      who: ['Elegir quién puede ver su expediente', 'compartir cuidador familia acceso privacidad'], timing: ['Elegir cuándo se muestran los resultados', 'pruebas análisis esperar revisión'],
+      pharmacy: ['Cambiar de farmacia', 'preferida resurtidos medicamentos'], remind: ['Configurar recordatorios', 'mensaje texto correo avisos'],
+    },
+  },
   dob: d => `Fecha de nacimiento: ${d}`,
   switcher: {
     born: d => `Fecha de nacimiento: ${d}`,

@@ -24,6 +24,7 @@ import { Security } from './views/Security'
 import { Glossary } from './views/Glossary'
 import { About } from './views/About'
 import { cx, fmtDate } from './lib'
+import { Menu, type MenuPage } from './components/Menu'
 import { Avatar } from './components/Avatar'
 import { NameIn, PersonLink } from './components/PersonLink'
 import { Reveal, RevealList } from './components/Reveal'
@@ -63,9 +64,7 @@ const turnedOff = (l: Loc): 'billing' | 'prep' | 'checkin' | 'share' | 'pay' | n
 
 export function go(id: RouteId) { location.hash = id }
 
-function Icon({ d }: { d: string }) {
-  return <svg viewBox="0 0 24 24" className="icon" aria-hidden="true"><path d={d} /></svg>
-}
+const MENU_PAGES: MenuPage[] = routes.map(({ id, icon }) => ({ id, icon }))
 
 /**
  * Record switcher. A native select can't show photos, so this is a disclosure
@@ -274,14 +273,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
             <svg viewBox="0 0 24 24" className="icon" aria-hidden="true"><path d={collapsed ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6'} /></svg>
           </button>
         </div>
-        <nav aria-label={t.shell.navLabel} className={cx('nav', menuOpen && 'open')} id="portal-nav">
-          {routes.filter(r => canSee(r.id)).map(r => (
-            <a key={r.id} href={`#${r.id}`} className={cx('nav-item', route === r.id && 'on')} aria-current={route === r.id ? 'page' : undefined} title={collapsed ? t.routes[r.id] : undefined}>
-              <Icon d={r.icon} /> <span className="nav-label">{t.routes[r.id]}</span>
-              {r.id === 'messages' && unread > 0 && <span className="count"><span aria-hidden="true">{unread}</span><span className="sr">{t.shell.unread(unread)}</span></span>}
-            </a>
-          ))}
-        </nav>
+        <Menu pages={MENU_PAGES} route={route} unread={unread} open={menuOpen} collapsed={collapsed} onExpand={() => { if (collapsed) toggleCollapsed() }} />
         <p className="side-note">{t.shell.sideNote}</p>
       </aside>
 
