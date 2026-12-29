@@ -1,26 +1,10 @@
 import type { ReactNode } from 'react'
 import { useConfig } from '../config/live'
 import { useT } from '../i18n'
-import { link } from '../nav'
 import { usePortal } from '../store'
 import { NameIn } from './PersonLink'
 import { providerById } from './Provider'
-
-const digits = (n: string) => n.replace(/\D/g, '')
-
-/** Buttons to reach the practice. Messaging is left out where this account can't use it. */
-export function ReachPractice({ providerId, children }: { providerId: string; children?: ReactNode }) {
-  const { canSee } = usePortal()
-  const { practice } = useConfig()
-  const { t, td } = useT()
-  return (
-    <div className="row">
-      {canSee('messages') && <a className="btn ghost sm" href={link('messages', `new-${providerId}`)}>{t.prep.message(td(providerById(providerId)?.name))}</a>}
-      <a className="btn ghost sm" href={`tel:${digits(practice.phone)}`}>{t.prep.call(practice.phone)}</a>
-      {children}
-    </div>
-  )
-}
+import { ReachPractice } from './Reach'
 
 /** Sends questions about a result or a medicine to the practice. */
 export function AskPractice({ about, providerId, children }: { about: 'result' | 'medicine'; providerId: string; children?: ReactNode }) {

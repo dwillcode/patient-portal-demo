@@ -107,7 +107,7 @@ describe('Care Team page', () => {
     await go('care-team')
     expect(cards()).toContain('Dr. Nina Shah')
     expect($().querySelector('main a[href^="#messages/new"]')).toBeNull()
-    expect(byText('.provider a', 'Call the clinic')?.getAttribute('href')).toBe('tel:5550104400')
+    expect(byText('.provider a', 'Call (555) 010-4400')?.getAttribute('href')).toBe('tel:5550104400')
   })
 })
 

@@ -1,3 +1,4 @@
+import { ReachPractice } from '../components/Reach'
 import { Terms } from '../components/Terms'
 import { Badge, Card, Masked, PageHead } from '../components/ui'
 import { NameIn, PersonLink } from '../components/PersonLink'
@@ -47,7 +48,7 @@ function Bills() {
             {due > 0 && features.payments && <a className="btn primary" href={link('billing', 'pay')}>{x.pay}</a>}
             <a className="btn ghost" href={link('billing', 'estimate')}>{x.estimate}</a>
           </div>
-          {due > 0 && (features.payments ? <p className="muted small">{x.payNote}</p> : <p>{x.payOff} <a href={`tel:${practice.phone.replace(/\D/g, '')}`}>{t.appts.callToBook(practice.phone)}</a></p>)}
+          {due > 0 && (features.payments ? <p className="muted small">{x.payNote}</p> : <><p>{x.payOff}</p><ReachPractice providerId="billing" /></>)}
         </Card>
         <Card title={x.insurance}>
           <dl className="facts">

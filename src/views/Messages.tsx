@@ -144,7 +144,7 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
   // #messages/new-<provider> starts a message to that provider.
   const [to, setTo] = useState(() => { const id = routeItem().replace(/^new-?/, ''); return providers.some(p => p.id === id) ? id : '' })
   const [subject, setSubject] = useState('')
-  const { recordId, data, canSee } = usePortal()
+  const { recordId, data, canSee, savedNeeds } = usePortal()
   const { practice } = useConfig()
   const [topic, setTopic] = useState<Topic | ''>('')
   const suggest: Record<Topic, string> = { sick: 'nurse', refill: 'nurse', results: data.patient.pcpId, bill: 'billing', form: 'nurse', other: '' }
@@ -170,7 +170,7 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
     setErrors(errs)
     if (errs.length) return
     const id = `t${Date.now()}`
-    const text = cleanText(body).trim() + (file ? `\n\n${x.attached(file.name)}` : '')
+    const text = cleanText(body).trim() + (file ? `\n\n${x.attached(file.name)}` : '') + (savedNeeds.textOnly ? `\n\n${t.needs.signed}` : '')
     setThreads(ts => [{ id, providerId: to, subject: cleanText(subject, 120).trim(), unread: false, messages: [{ id: `m${Date.now()}`, from: 'patient', at: nowStamp(), body: text }] }, ...ts])
     log('MESSAGE_SENT', `message-thread/${id}`)
     setBody('')
@@ -213,6 +213,7 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
         <span className="muted small">{file ? x.fileInfo(file.name, Math.ceil(file.size / 1024)) : <Terms text={x.fileHint} />}</span>
         <Reveal>{fileErr && <p className="error" role="alert">{fileErr}</p>}</Reveal>
       </div>
+      {savedNeeds.textOnly && <p className="muted small">{t.needs.sentWith}</p>}
       <div className="row"><button className="btn primary">{x.send}{to && <span className="sr">{t.team.messageTo(td(providerById(to)!.name))}</span>}</button></div>
     </form>
   )

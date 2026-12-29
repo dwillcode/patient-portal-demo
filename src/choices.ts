@@ -1,11 +1,12 @@
 /**
- * What people chose on the Your choices page: when results show, what a
- * caregiver can open, the pharmacy and reminders. Kept outside the signed-in
+ * What people chose on the Your choices page: communication needs, when results
+ * show, what a caregiver can open, the pharmacy and reminders. Kept outside the signed-in
  * session on purpose, so what Evelyn chooses still applies when Marcus signs
  * in. In memory only: reloading the page puts everything back. A real portal
  * keeps and enforces all of this on the server.
  */
 import { useSyncExternalStore } from 'react'
+import type { Accommodations } from './data/patient'
 import { canOpen, personas, type Access, type Persona, type Section } from './data/households'
 
 /** The parts someone can choose to share or not. The other pages hold nothing private. */
@@ -28,8 +29,12 @@ interface Choices {
   pharmacy: Record<string, string>
   /** By record and then by the account that was given access. */
   sharing: Record<string, Sharing>
+  /** Help at visits, by record. */
+  needs: Record<string, Accommodations>
+  /** People who asked for text or messages only, never a phone call. */
+  written: Record<string, boolean>
 }
-const START: Choices = { timing: {}, remind: {}, pharmacy: {}, sharing: {} }
+const START: Choices = { timing: {}, remind: {}, pharmacy: {}, sharing: {}, needs: {}, written: {} }
 let now = START
 const listeners = new Set<() => void>()
 const set = (next: Choices) => { now = next; listeners.forEach(l => l()) }
@@ -43,6 +48,12 @@ export const timingOf = (c: Choices, userId: string): Timing => c.timing[userId]
 export const remindOf = (c: Choices, userId: string): RemindBy => c.remind[userId] ?? 'text'
 export const pharmacyOf = (c: Choices, recordId: string): Pharmacy => PHARMACIES.find(p => p.id === c.pharmacy[recordId]) ?? PHARMACIES[0]
 export const sharingOf = (c: Choices, recordId: string, userId: string): Sharing => c.sharing[key(recordId, userId)] ?? OPEN
+
+const NO_NEEDS: Accommodations = {}
+export const needsOf = (c: Choices, recordId: string): Accommodations => c.needs[recordId] ?? NO_NEEDS
+export const writtenOf = (c: Choices, userId: string): boolean => c.written[userId] ?? false
+export const setNeeds = (recordId: string, v: Accommodations) => set({ ...now, needs: { ...now.needs, [recordId]: v } })
+export const setWritten = (userId: string, v: boolean) => set({ ...now, written: { ...now.written, [userId]: v } })
 
 export const setTiming = (userId: string, v: Timing) => set({ ...now, timing: { ...now.timing, [userId]: v } })
 export const setRemind = (userId: string, v: RemindBy) => set({ ...now, remind: { ...now.remind, [userId]: v } })

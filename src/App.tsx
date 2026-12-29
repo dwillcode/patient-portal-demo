@@ -9,6 +9,7 @@ import { PortalProvider, usePortal } from './store'
 import { LanguageProvider, tr, useT } from './i18n'
 import { LanguagePicker } from './components/LanguagePicker'
 import { ThemePicker } from './components/ThemePicker'
+import { ReachFooter } from './components/Reach'
 import { Helper } from './views/Helper'
 import { applyPrefs, defaultPrefs } from './prefs'
 import { SignIn } from './views/SignIn'
@@ -304,6 +305,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
         <SiteNotices linked />
         <WhoseRecord />
         <main id="main" className="content" key={recordId}>{pending ? null : canOpen(access, route) ? <View key={loc.item} /> : <Restricted label={label} />}</main>
+        <ReachFooter />
       </div>
 
       <Reveal pop>{idle.warning && (

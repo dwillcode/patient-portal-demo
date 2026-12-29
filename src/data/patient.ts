@@ -61,6 +61,8 @@ export interface Accommodations {
   spoken?: string
   /** Live captions during a video visit. */
   captions?: boolean
+  /** Large-print forms and handouts. */
+  largePrint?: boolean
   /** Contact by text or secure message only, never a voice call. */
   textOnly?: boolean
   other?: string

@@ -1,3 +1,4 @@
+import { needsFor, needsList } from '../needs'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { urgent } from '../assistant/guard'
 import { NameIn } from '../components/PersonLink'
@@ -38,7 +39,7 @@ function Choice<T extends string>({ name, legend, value, options, onPick, invali
  * clinic to review": they never rewrite the record, and they're never logged.
  */
 export function CheckIn({ visit }: { visit: Appointment }) {
-  const { data, who, persona, checkIns, setCheckIns, log } = usePortal()
+  const { data, who, persona, checkIns, setCheckIns, log, savedNeeds } = usePortal()
   const { t, td } = useT()
   const x = t.checkIn, r = t.record, p = data.patient
   const a = checkIns[visit.id] ?? newCheckIn()
@@ -99,6 +100,7 @@ export function CheckIn({ visit }: { visit: Appointment }) {
   )
   const said = (v: '' | 'ok' | 'change', text: string) => (v === 'change' ? `${x.changed}: ${text}` : x.right)
   const doc = td(providerById(visit.providerId)?.name)
+  const needs = needsList(needsFor(visit, savedNeeds), t)
 
   const row = (k: string, v: ReactNode, step: number) => (
     <div key={k}><dt>{k}</dt><dd>{v} <button type="button" className="link-btn" aria-label={x.changeLabel(k)} onClick={() => set({ step })}>{x.change}</button></dd></div>
@@ -135,6 +137,9 @@ export function CheckIn({ visit }: { visit: Appointment }) {
                 </dl>
                 <Choice name="plan" invalid={bad('plan')} legend={x.planQ} value={a.plan} options={same} onPick={v => set({ plan: v })} />
                 <Reveal>{a.plan === 'change' && note('planNote', x.whatChanged)}</Reveal>
+                <h3>{t.needs.title}</h3>
+                <p>{needs.length ? <Terms text={needs.join(' · ')} /> : t.needs.none}</p>
+                <p className="small"><a href={link('choices', 'needs')}>{t.needs.change}</a></p>
               </>}
               {a.step === 1 && <>
                 <p>{data.medications.length ? x.medsLead : x.noMeds}</p>
@@ -178,6 +183,7 @@ export function CheckIn({ visit }: { visit: Appointment }) {
                   {row(x.contactShort, said(a.contact, a.contactNote), 0)}
                   {row(x.planShort, said(a.plan, a.planNote), 0)}
                   {data.medications.map(m => row(td(m.name), { yes: x.taking, no: x.notTaking, unsure: x.unsure }[a.meds[m.id] ?? 'unsure'], 1))}
+                  <div><dt>{t.needs.title}</dt><dd>{needs.length ? <Terms text={needs.join(' · ')} /> : t.needs.none}</dd></div>
                   {a.otherMeds.trim() && row(x.otherShort, a.otherMeds, 1)}
                   {row(r.allergies, said(a.allergies, a.allergyNote), 1)}
                   {row(x.hospital, a.hospital === 'yes' ? x.yes : x.no, 2)}

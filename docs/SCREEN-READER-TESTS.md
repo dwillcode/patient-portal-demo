@@ -57,6 +57,9 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 
 40. **Book from the follow-up list (Jordan, Test results).** Each button should name its test, such as "Book a follow-up for Triglycerides", and say whether its form is open. Opening it should read the form's title. After booking, focus should land on that test's line, which should say it's booked.
 
+41. **Communication needs (Jordan, Your choices).** Each question should read as a group with its hint. Check "Sign language interpreter": "Communication needs saved" should be read, and the new list of sign languages should be next. Choose "Text or secure message only": at the end of any page, texting should now come before calling.
+42. **Interpreter for a visit (Jordan, Appointments, after 41).** The visit should read "Sign language interpreter: requested". Press "Play the clinic confirming": the confirmation should be read, with focus on it.
+
 ## Known limits to confirm
 
 - Some screen readers read the "·" separator aloud; note where it gets in the way.

@@ -11,7 +11,7 @@ import { glossary } from '../i18n/glossary'
 import type { Source } from './assistant'
 import { plain, practiceOnly, urgent, type Urgent } from './guard'
 
-export const ANSWERS = ['visit', 'book', 'move', 'checkin', 'results', 'refill', 'owe', 'pay', 'copy', 'who', 'write', 'text'] as const
+export const ANSWERS = ['visit', 'book', 'move', 'checkin', 'results', 'refill', 'owe', 'pay', 'copy', 'who', 'write', 'interpreter', 'text'] as const
 export type AnswerId = (typeof ANSWERS)[number]
 export type Reply = { kind: 'answer'; id: AnswerId } | { kind: 'word'; id: string } | { kind: 'practice'; about: 'result' | 'medicine' } | { kind: 'none' }
 

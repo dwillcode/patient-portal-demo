@@ -8,8 +8,9 @@ import { useConfig } from './config/live'
 import { readdress } from './nav'
 import type { CheckInAnswers } from './visits'
 import type { Share } from './portable'
-import { effective, timingOf, useChoices } from './choices'
+import { effective, needsOf, timingOf, writtenOf, useChoices } from './choices'
 import { startingReadings, type Reading } from './readings'
+import { tidyNeeds } from './needs'
 import type { Asked } from './views/Helper'
 import { settle, type Payment } from './bills'
 import type { PrepLine } from './views/VisitPrep'
@@ -58,6 +59,8 @@ function usePortalState(account: Persona) {
   /** Questions put to the helper, by record, and one being typed. In memory only. */
   const [askedBy, setAskedBy] = useState(() => byRecord<Asked[]>(persona, () => []))
   const [askText, setAskText] = useState('')
+  /** Interpreters the clinic has confirmed. Simulated, in memory only. */
+  const [confirmed, setConfirmed] = useState<string[]>([])
   const [toasts, setToasts] = useState<Toast[]>([])
   const [prefs, setPrefsState] = useState<Prefs>(() => { const p = loadPrefs(persona.user.id); applyPrefs(p); return p })
   const setPref = <K extends keyof Prefs>(k: K, v: Prefs[K]) => setPrefsState(p => { const next = { ...p, [k]: v }; savePrefs(persona.user.id, next); applyPrefs(next); return next })
@@ -90,7 +93,8 @@ function usePortalState(account: Persona) {
     audit.record(persona.user.id, action, `Patient/${recordId}/${resource}`)
   const toast = (text: string) => {
     const id = Date.now() + Math.random()
-    setToasts(t => [...t, { id, text }])
+    // The same words again replace the last ones, so they're read once and don't pile up.
+    setToasts(t => [...t.filter(x => x.text !== text), { id, text }])
     const h = window.setTimeout(() => { toastTimers.delete(h); setToasts(t => t.filter(x => x.id !== id)) }, 4500)
     toastTimers.add(h)
   }
@@ -140,6 +144,9 @@ function usePortalState(account: Persona) {
     readings: readingsBy[recordId], setReadings: scoped<Reading[]>(setReadingsBy),
     outsideOn: outsideBy[recordId], setOutsideOn: scoped<boolean>(setOutsideBy),
     asked: askedBy[recordId], setAsked: scoped<Asked[]>(setAskedBy), askText, setAskText,
+    /** This person's contact choice with the open record's needs: what a new visit starts from. */
+    savedNeeds: tidyNeeds({ ...needsOf(choices, recordId), textOnly: writtenOf(choices, persona.user.id) }),
+    confirmed, confirmInterpreter: (key: string) => setConfirmed(l => (l.includes(key) ? l : [...l, key])),
     toasts, toast, log, prefs, setPref, resetPrefs,
     timeoutMin: prefs.timeoutMin,
   }

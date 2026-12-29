@@ -63,7 +63,7 @@ describe('settings in the portal', () => {
     expect($().querySelector('a[href="tel:5550104400"]')).not.toBeNull()
     expect($().querySelector('.nav a[href="#messages"]')).not.toBeNull()
     await go('appointments')
-    expect(byText('.no-booking a', 'Call (555) 010-4400 to book')).toBeTruthy()
+    expect(byText('.no-booking a', 'Call (555) 010-4400')).toBeTruthy()
   }, 30_000)
 
   it('opens Home with a message for an old link to something turned off', async () => {

@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { PageHead } from '../components/ui'
 import { NameIn } from '../components/PersonLink'
+import { NeedsFields } from '../components/Needs'
 import { Reveal } from '../components/Reveal'
 import { Terms, TermScope } from '../components/Terms'
-import { grantsOn, PHARMACIES, pharmacyOf, remindOf, setPharmacy, setRemind, setSharing, setTiming, SHAREABLE, sharingOf, timingOf, useChoices, type RemindBy, type Shareable, type Timing } from '../choices'
+import { grantsOn, needsOf, setNeeds, setWritten, writtenOf, PHARMACIES, pharmacyOf, remindOf, setPharmacy, setRemind, setSharing, setTiming, SHAREABLE, sharingOf, timingOf, useChoices, type RemindBy, type Shareable, type Timing } from '../choices'
 import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { fmtDate, fmtDay, fmtTime } from '../lib'
@@ -26,7 +27,7 @@ function Radio({ name, value, checked, label, hint, onChange }: { name: string; 
   )
 }
 
-/** #choices: who can see the record, when results show, the pharmacy and reminders. */
+/** #choices: who can see the record, communication needs, when results show, the pharmacy and reminders. */
 export function Choices() {
   const { t } = useT()
   const { canSee } = usePortal()
@@ -35,6 +36,7 @@ export function Choices() {
     <>
       <PageHead title={t.choices.title} lead={t.choices.lead} />
       <SharingPart />
+      <NeedsPart />
       <TimingPart />
       {canSee('medications') && <PharmacyPart />}
       <RemindPart />
@@ -115,6 +117,35 @@ function Grant({ user, access }: ReturnType<typeof grantsOn>[number]) {
         </>
       )}
     </div>
+  )
+}
+
+/** Saved once here, then used for every visit, message and check-in. */
+function NeedsPart() {
+  const { persona, recordId, who, canSee, log, toast } = usePortal()
+  const { t } = useT()
+  const x = t.needs, uid = persona.user.id
+  const c = useChoices(), written = writtenOf(c, uid), needs = needsOf(c, recordId)
+  // What someone needs is never written to the log, only that it changed.
+  const saved = () => { log('NEEDS_CHANGED', 'communication-needs'); toast(x.saved) }
+  const typed = useRef(false)
+  return (
+    <Part id="needs" title={x.title}>
+      <fieldset className="setting">
+        <legend>{x.contactQ}</legend>
+        <Radio name="written" value="any" checked={!written} label={x.any} onChange={() => { setWritten(uid, false); saved() }} />
+        <Radio name="written" value="only" checked={written} label={x.written} hint={x.writtenHint} onChange={() => { setWritten(uid, true); saved() }} />
+      </fieldset>
+      {persona.access.length > 1 && <p className="muted small">{x.contactAll}</p>}
+      {canSee('appointments') && (
+        <fieldset className="accommodations" onBlur={() => { if (typed.current) { typed.current = false; saved() } }}>
+          <legend>{x.visitQ}</legend>
+          <p className="muted small"><NameIn text={x.visitHint(who)} /></p>
+          <NeedsFields value={needs} video onChange={(next, k) => { setNeeds(recordId, next); if (k === 'other') typed.current = true; else saved() }} />
+        </fieldset>
+      )}
+      <p className="muted small">{x.note}</p>
+    </Part>
   )
 }
 
