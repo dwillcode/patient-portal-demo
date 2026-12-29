@@ -47,6 +47,9 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 31. **Wait for a review (Evelyn, Your choices, then Test results).** Choose "After a doctor has reviewed them", open Test results and press "Show it now": the opened report should be read.
 32. **Message topic (any account, New message).** The 911 notice should come before the first field. Choose a topic: who was chosen should be read, without moving focus.
 33. **Search the menu (any account).** Each group in the menu should read as a named list. In "Search the menu", type "refill": the number of matches should be read. Press Enter: the first match should be read. Press Escape in the box: it should clear.
+34. **Video visit (Jordan, Appointments, "Try the video visit").** Each step's heading should be read. In the call, press "Next line": only the new line should be read. Turn captions off and on.
+35. **Home readings (Jordan, Health summary, Home readings).** Take a reading: "Saved" and the number should be read. Send a dangerous reading: the 911 notice should interrupt.
+36. **Another hospital (Jordan, Health summary).** Press Connect without checking the box: the error should be read. Connect: each entry should be read with its source.
 
 ## Known limits to confirm
 

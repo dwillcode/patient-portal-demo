@@ -8,6 +8,7 @@ import { audit } from '../security/audit'
 import { codesMatch, MAX_ATTEMPTS, newCode } from '../security/mfa'
 import { maskTail } from '../security/mask'
 import { useT } from '../i18n'
+import { ThemePicker } from '../components/ThemePicker'
 import { LanguagePicker } from '../components/LanguagePicker'
 
 export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string) => void; notice?: string }) {
@@ -76,7 +77,7 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
 
       <div className="signin-panel">
         <SiteNotices />
-        <div className="signin-top"><LanguagePicker /></div>
+        <div className="signin-top"><LanguagePicker /><ThemePicker label={t.settings.theme} names={t.settings.themes} /></div>
         <div className="demo-note" role="note">
           <strong>{t.signIn.demoOnly}</strong> {t.signIn.demoNote}
         </div>

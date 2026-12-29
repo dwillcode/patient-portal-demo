@@ -1,3 +1,4 @@
+import { setTheme, THEMES, useTheme } from '../theme'
 import { usePortal } from '../store'
 import { useConfig } from '../config/live'
 import { useT } from '../i18n'
@@ -11,6 +12,7 @@ export function Settings() {
   const { t, lang } = useT()
   const { features } = useConfig()
   const x = t.settings
+  const theme = useTheme()
   const toggle = (k: 'contrast' | 'reduceMotion' | 'bigTargets' | 'easyRead', label: string, hint: string) => (
     <div className="setting">
       <label className="switch">
@@ -39,6 +41,15 @@ export function Settings() {
       </div>
       <Card title={x.display}>
         <fieldset className="setting">
+          <legend>{x.theme}</legend>
+          <div className="seg">
+            {THEMES.map(k => (
+              <label key={k} className="seg-opt"><input type="radio" name="theme-choice" value={k} checked={theme === k} onChange={() => setTheme(k)} /><span>{x.themes[k]}</span></label>
+            ))}
+          </div>
+          <p className="muted small">{x.themeHint}</p>
+        </fieldset>
+        <fieldset className="setting">
           <legend>{x.textSize}</legend>
           <div className="seg">
             {TEXT_SCALES.map(s => (
@@ -51,7 +62,7 @@ export function Settings() {
         {toggle('reduceMotion', x.motion, x.motionHint)}
         {toggle('bigTargets', x.targets, x.targetsHint)}
         {toggle('easyRead', x.easyRead, x.easyReadHint)}
-        <button type="button" className="btn ghost" onClick={() => { resetPrefs(defaultPrefs()); toast(x.saved) }}>{x.reset}</button>
+        <button type="button" className="btn ghost" onClick={() => { resetPrefs(defaultPrefs()); setTheme('auto'); toast(x.saved) }}>{x.reset}</button>
       </Card>
     </>
   )

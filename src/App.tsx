@@ -8,6 +8,7 @@ import { closeVault, openVault } from './security/vault'
 import { PortalProvider, usePortal } from './store'
 import { LanguageProvider, tr, useT } from './i18n'
 import { LanguagePicker } from './components/LanguagePicker'
+import { ThemePicker } from './components/ThemePicker'
 import { applyPrefs, defaultPrefs } from './prefs'
 import { SignIn } from './views/SignIn'
 import { Home } from './views/Home'
@@ -53,11 +54,14 @@ const isRoute = (h: string): h is RouteId => routes.some(r => r.id === h)
 const readHash = (): RouteId => { const h = parseHash().route; return isRoute(h) ? h : 'home' }
 
 /** Which feature an address needs, if the practice has it turned off. */
-const turnedOff = (l: Loc): 'billing' | 'prep' | 'checkin' | 'share' | 'pay' | null => {
+const turnedOff = (l: Loc): 'billing' | 'prep' | 'checkin' | 'share' | 'pay' | 'video' | 'outside' | 'readings' | null => {
   const { features } = getConfig()
   if (l.route === 'billing' && !features.billing) return 'billing'
   if (l.route === 'appointments' && l.item.startsWith('checkin-') && !features.checkIn) return 'checkin'
   if (l.route === 'billing' && l.item === 'pay' && !features.payments) return 'pay'
+  if (l.route === 'appointments' && l.item.startsWith('video-') && !features.video) return 'video'
+  if (l.route === 'record' && l.item === 'outside' && !features.outside) return 'outside'
+  if (l.route === 'record' && l.item === 'readings' && !features.readings) return 'readings'
   if (l.route === 'record' && l.item === 'share' && !features.sharing) return 'share'
   return l.route === 'appointments' && l.item.startsWith('prep-') && !features.visitPrep ? 'prep' : null
 }
@@ -286,6 +290,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
           </span>
           <RecordSwitcher />
           <LanguagePicker onChange={() => { log('LANGUAGE_CHANGED', 'settings'); toast(tr().lang.changed) }} />
+          <ThemePicker label={t.settings.theme} names={t.settings.themes} />
           <span className="timer" title={t.shell.sessionEnds}>
             <svg viewBox="0 0 24 24" className="icon sm" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" /></svg>
             <span className="sr">{t.shell.autoSignOut}</span>

@@ -10,6 +10,9 @@ export const FEATURE_INFO: Record<Feature, { name: string; off: string }> = {
   checkIn: { name: 'Online check-in', off: 'Patients check in at the front desk.' },
   visitPrep: { name: 'Get ready for your visit (simulated AI)', off: 'Hides the button on upcoming visits.' },
   sharing: { name: 'Share codes (simulated)', off: 'Hides share codes. Patients can still print or download their record.' },
+  video: { name: 'Video visits (simulated)', off: 'Hides the video call. Patients still see the visit and can call you.' },
+  outside: { name: 'Records from other places (simulated)', off: 'Hides the connection to other hospitals.' },
+  readings: { name: 'Home readings (simulated)', off: 'Hides blood pressure and blood sugar readings taken at home.' },
   spanish: { name: 'Spanish', off: 'The portal is in English only. Anyone reading in Spanish keeps it until they sign out.' },
 }
 export interface Change { label: string; before: string; after: string }
