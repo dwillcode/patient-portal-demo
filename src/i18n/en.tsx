@@ -38,7 +38,7 @@ const en = {
       home: 'start main overview dashboard', appointments: 'visits calendar schedule book cancel reschedule move check in directions map video call telehealth', messages: 'inbox email write ask question contact nurse',
       'care-team': 'doctor doctors providers nurse specialist contact phone', results: 'labs lab tests blood work reports', medications: 'medicine medicines meds drugs pills prescriptions rx refill refills renew',
       billing: 'bill bills pay payment balance owe cost money insurance statement receipt', record: 'conditions allergies vaccines shots immunizations vitals history my record', choices: 'preferences share sharing privacy caregiver family access proxy pharmacy reminders',
-      settings: 'language spanish text size font bigger contrast dark motion timeout accessibility', security: 'password log activity who opened safety hipaa', glossary: 'definitions meaning words terms abbreviations', about: 'demo technology code',
+      settings: 'language spanish text size font bigger contrast dark light theme mode motion timeout accessibility', security: 'password log activity who opened safety hipaa', glossary: 'definitions meaning words terms abbreviations', about: 'demo technology code',
     } as Record<string, string>,
     /** Each task's name, then other words that find it. */
     tasks: {
@@ -482,8 +482,9 @@ const en = {
     savedAs: (v: string) => `Saved: ${v}.`, heroPlain: (w: Who) => (w.self ? 'Your record' : `${w.name}'s record`), seeTeam: 'See the care team',
   },
   settings: {
-    title: 'Settings', lead: "Language, display and session settings. They're saved for this account on this device.",
+    title: 'Settings', lead: "Language, display and session settings. They're saved on this device.",
     language: 'Language', languageHint: "Changes the portal's words, dates and numbers. Messages from the care team stay in the language they were written in.",
+    theme: 'Theme', themes: { auto: 'Auto', light: 'Light', dark: 'Dark' }, themeHint: 'Auto matches your device. Your choice is kept in this browser, including on the sign-in page.',
     display: 'Display', textSize: 'Text size', textSizeHint: 'Makes all text larger, up to twice the normal size.',
     contrast: 'High contrast', contrastHint: 'Stronger colours, darker lines and underlined links.',
     motion: 'Reduce motion', motionHint: 'Turns off animation and movement. On by default if your device asks for less motion.',

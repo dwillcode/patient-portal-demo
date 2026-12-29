@@ -8,6 +8,7 @@ import { closeVault, openVault } from './security/vault'
 import { PortalProvider, usePortal } from './store'
 import { LanguageProvider, tr, useT } from './i18n'
 import { LanguagePicker } from './components/LanguagePicker'
+import { ThemePicker } from './components/ThemePicker'
 import { applyPrefs, defaultPrefs } from './prefs'
 import { SignIn } from './views/SignIn'
 import { Home } from './views/Home'
@@ -289,6 +290,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
           </span>
           <RecordSwitcher />
           <LanguagePicker onChange={() => { log('LANGUAGE_CHANGED', 'settings'); toast(tr().lang.changed) }} />
+          <ThemePicker label={t.settings.theme} names={t.settings.themes} />
           <span className="timer" title={t.shell.sessionEnds}>
             <svg viewBox="0 0 24 24" className="icon sm" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" /></svg>
             <span className="sr">{t.shell.autoSignOut}</span>

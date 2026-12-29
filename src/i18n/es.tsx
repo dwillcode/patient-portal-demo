@@ -39,7 +39,7 @@ const es: Dict = {
       home: 'principal comienzo resumen', appointments: 'visitas calendario horario pedir cancelar cambiar llegada dirección mapa consulta video videollamada', messages: 'bandeja correo escribir pregunta contacto enfermera',
       'care-team': 'médico médicos doctor doctora doctores enfermera especialista contacto teléfono', results: 'laboratorio análisis exámenes sangre pruebas informes', medications: 'medicinas pastillas recetas remedios resurtido resurtidos renovar',
       billing: 'cuenta cuentas factura pagar pago saldo deuda costo dinero seguro recibo', record: 'afecciones alergias vacunas signos vitales historial expediente', choices: 'compartir privacidad cuidador familia acceso farmacia recordatorios opciones',
-      settings: 'idioma inglés texto tamaño letra grande contraste oscuro movimiento tiempo accesibilidad', security: 'contraseña registro actividad quién abrió hipaa', glossary: 'definiciones significado palabras términos abreviaturas', about: 'demostración tecnología código',
+      settings: 'idioma inglés texto tamaño letra grande contraste oscuro claro tema modo movimiento tiempo accesibilidad', security: 'contraseña registro actividad quién abrió hipaa', glossary: 'definiciones significado palabras términos abreviaturas', about: 'demostración tecnología código',
     },
     tasks: {
       book: ['Pedir una cita', 'visita consulta nueva ver médico'], write: ['Escribir un mensaje', 'enviar nuevo pregunta correo médico enfermera'], askBill: ['Preguntar sobre una cuenta', 'oficina de facturación factura seguro cobro error'],
@@ -473,8 +473,9 @@ const es: Dict = {
     savedAs: v => `Guardado: ${v}.`, heroPlain: w => (w.self ? 'Su expediente' : `El expediente de ${w.name}`), seeTeam: 'Ver el equipo de atención',
   },
   settings: {
-    title: 'Configuración', lead: 'Idioma, pantalla y sesión. Se guardan para esta cuenta en este dispositivo.',
+    title: 'Configuración', lead: 'Idioma, pantalla y sesión. Se guardan en este dispositivo.',
     language: 'Idioma', languageHint: 'Cambia las palabras, las fechas y los números del portal. Los mensajes del equipo de atención se muestran en el idioma en que se escribieron.',
+    theme: 'Tema', themes: { auto: 'Automático', light: 'Claro', dark: 'Oscuro' }, themeHint: 'Automático sigue la configuración de su dispositivo. Su elección se guarda en este navegador, también para la página de inicio de sesión.',
     display: 'Pantalla', textSize: 'Tamaño del texto', textSizeHint: 'Agranda todo el texto, hasta el doble del tamaño normal.',
     contrast: 'Alto contraste', contrastHint: 'Colores más fuertes, líneas más oscuras y enlaces subrayados.',
     motion: 'Reducir movimiento', motionHint: 'Quita las animaciones y el movimiento. Viene activado si su dispositivo pide menos movimiento.',

@@ -327,10 +327,11 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 @media(max-width:600px){.sw-panel{right:auto;left:0}}
 
 /* ---------- Language picker ---------- */
-.lang-pick{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
-.lang-pick select{width:auto;min-height:40px;padding:6px 10px;font-size:0.875rem}
+.lang-pick,.theme-pick{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.topbar :is(.lang-pick,.theme-pick),.signin-top label{margin:0}
+.lang-pick select,.theme-pick select{width:auto;min-height:40px;padding:6px 10px;font-size:0.875rem}
 .lang-pick.wide select{width:100%;min-height:44px;font-size:1rem}
-.signin-top{display:flex;justify-content:flex-end;margin-bottom:12px}
+.signin-top{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:flex-end;margin-bottom:12px}
 
 /* ---------- Collapsible sidebar (wide screens) ---------- */
 .side-top{display:flex;align-items:center;justify-content:space-between;gap:8px}

@@ -34,3 +34,4 @@ html:has(.admin){scroll-padding-bottom:88px}
   .admin-nav{grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));border-inline-end:0;border-bottom:1px solid var(--line);padding:10px}
   .switches li{flex-wrap:wrap}.admin-bar{position:static}
 }
+.admin-top .theme-pick{color:var(--on-deep);margin:0}.admin-signin>.theme-pick{display:flex;justify-content:flex-end}

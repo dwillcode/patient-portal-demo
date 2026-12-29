@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { check } from '../config/schema'
+import { ThemePicker } from '../components/ThemePicker'
 import { Reveal } from '../components/Reveal'
 import { useIdleTimeout } from '../security/idle'
 import { codesMatch, MAX_ATTEMPTS, newCode } from '../security/mfa'
@@ -17,6 +18,7 @@ const pages = [
   { id: 'history', label: 'History', View: History },
   { id: 'always-on', label: 'Always on', View: AlwaysOn },
 ] as const
+const themePicker = <ThemePicker label="Theme" names={{ auto: 'Auto', light: 'Light', dark: 'Dark' }} />
 const readPage = () => pages.find(p => p.id === location.hash.slice(1)) ?? pages[0]
 
 function DemoNote() {
@@ -48,6 +50,7 @@ function SignIn({ onDone, notice }: { onDone: (s: Staff) => void; notice: string
   }
   return (
     <main className="admin-signin">
+      {themePicker}
       <DemoNote />
       {notice && <p className="notice" role="status">{notice}</p>}
       {!code ? (
@@ -113,6 +116,7 @@ function Shell({ user, onSignOut }: { user: Staff; onSignOut: (timedOut: boolean
       <header className="admin-top" inert={idle.warning || undefined}>
         <p className="admin-brand"><strong>{published.practice.name}</strong><span>Portal settings</span></p>
         <p className="admin-user">Signed in as <strong>{user.name}</strong> <span className="badge">{user.role}</span></p>
+        {themePicker}
         <button className="btn sm" onClick={() => onSignOut(false)}>Sign out</button>
       </header>
       <div className="admin-body" inert={idle.warning || undefined}>
