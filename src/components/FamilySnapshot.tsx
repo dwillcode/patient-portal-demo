@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { canOpen, records } from '../data/households'
 import { followUpFor, isOpen } from '../fhir/followup'
 import { audit } from '../security/audit'
-import { resultsFor, usePortal } from '../store'
+import { usePortal } from '../store'
 import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { fmtDate, fmtDay, money } from '../lib'
@@ -43,7 +43,7 @@ export function FamilyToggle({ mode, onChange }: { mode: FamilyMode; onChange: (
  * every record on it.
  */
 export function FamilySnapshot() {
-  const { persona, allAppointments, allPayments, allThreads, chooseRecord } = usePortal()
+  const { persona, allAppointments, allPayments, allThreads, chooseRecord, resultsOf } = usePortal()
   const { t, td } = useT()
   const f = t.family
   const c = t.cta
@@ -66,7 +66,7 @@ export function FamilySnapshot() {
           const next = appts.filter(x => x.status === 'Upcoming').sort((x, y) => x.start.localeCompare(y.start))[0]
           const unreadList = (allThreads[a.recordId] ?? []).filter(x => x.unread)
           const unread = unreadList.length
-          const res = resultsFor(a.recordId)
+          const res = resultsOf(a.recordId)
           const newest = res.reports[0]
           const newCount = newest ? res.reports.filter(r => r.date === newest.date).length : 0
           const openFu = res.reports.flatMap(r => r.results).filter(r => isOpen(followUpFor(r.id, r.flag, appts))).length
@@ -75,6 +75,7 @@ export function FamilySnapshot() {
           const bills = dueBills(settle(d.statements, allPayments[a.recordId]))
           const due = sum(bills)
           const rec = a.recordId
+          const closed = a.level === 'limited' ? f.privateShort : t.choices.notSharedShort
           const go = (route: string, item?: string) => link(route, item, rec)
           const self = a.relation === 'self'
           return (
@@ -88,22 +89,22 @@ export function FamilySnapshot() {
                 </div>
               </div>
               <ul className="family-facts">
-                <FamilyRow person={pt.name} label={f.nextVisit} value={next ? `${fmtDay(next.start)} · ${td(next.type)}` : f.noVisit}
+                <FamilyRow person={pt.name} label={f.nextVisit} value={!see('appointments') ? closed : next ? `${fmtDay(next.start)} · ${td(next.type)}` : f.noVisit}
                   href={see('appointments') ? (next ? go('appointments', next.id) : go('appointments', features.booking ? 'new' : undefined)) : undefined}
                   cta={next ? c.viewVisit : features.booking ? c.bookVisit : c.viewVisits} />
-                <FamilyRow person={pt.name} label={f.messages} value={see('messages') ? f.unread(unread) : f.privateShort}
+                <FamilyRow person={pt.name} label={f.messages} value={see('messages') ? f.unread(unread) : closed}
                   href={see('messages') ? (unread === 1 ? go('messages', unreadList[0].id) : unread ? go('messages') : go('messages', 'new')) : undefined}
                   cta={unread === 1 ? c.readMessage : unread ? c.viewMessages : c.sendMessage} />
-                <FamilyRow person={pt.name} label={f.results} value={see('results') ? f.resultsLine(newCount, openFu) : f.privateShort}
+                <FamilyRow person={pt.name} label={f.results} value={see('results') ? f.resultsLine(newCount, openFu) : closed}
                   href={see('results') ? (newest && newCount === 1 ? go('results', newest.id) : go('results')) : undefined}
                   cta={newest && newCount === 1 ? c.viewResult : c.viewResults} />
-                <FamilyRow person={pt.name} label={f.meds} value={see('medications') ? f.renewals(renewals) : f.privateShort}
+                <FamilyRow person={pt.name} label={f.meds} value={see('medications') ? f.renewals(renewals) : closed}
                   href={see('medications') ? (renewals === 1 ? go('medications', renewList[0].id) : go('medications')) : undefined}
                   cta={renewals === 1 ? c.requestRenewal : c.viewMeds} />
-                {features.billing && <FamilyRow person={pt.name} label={f.balance} value={money(due)}
+                {features.billing && <FamilyRow person={pt.name} label={f.balance} value={see('billing') ? money(due) : closed}
                   href={see('billing') ? (bills.length === 1 ? go('billing', bills[0].id) : go('billing')) : undefined}
                   cta={bills.length === 1 ? c.viewBill : c.viewBilling} />}
-                {a.level === 'full' && <FamilyRow person={pt.name} label={f.reminders} value={f.remindersLine(d.summary.careGaps.length)}
+                {a.level === 'full' && <FamilyRow person={pt.name} label={f.reminders} value={see('record') ? f.remindersLine(d.summary.careGaps.length) : closed}
                   href={see('record') ? go('record') : undefined} cta={c.viewReminders} />}
               </ul>
               {a.level === 'limited' && <p className="small"><NameIn text={f.private(pt.preferred)} recordId={a.recordId} /></p>}

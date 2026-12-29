@@ -1,9 +1,10 @@
 /**
- * SYNTHETIC DATA ONLY. Three demo accounts and the patient records each one
+ * SYNTHETIC DATA ONLY. Four demo accounts and the patient records each one
  * can open. Every person, number and note here is made up.
  *
  * - Single patient: Jordan Rivera, own record only.
  * - Caregiver: Marcus Bell, own record plus proxy access to Evelyn Bell.
+ * - Sharing: Evelyn Bell, own record, and what Marcus can see of it.
  * - Parent: Alicia Moreno, own record plus Sofia (9), Mateo (6) and Lucas (15).
  *   Lucas is a teen, so the parent's access is limited by policy.
  */
@@ -13,7 +14,7 @@ import type { Appointment, ClinicalSummary, Medication, PatientInfo, Statement, 
 import { bundleOf, lab, makeObs, okafor, resultsBundle } from './fhir-bundle'
 import { LOINC } from '../fhir/types'
 
-export type Section = 'home' | 'appointments' | 'messages' | 'care-team' | 'results' | 'medications' | 'billing' | 'record' | 'settings' | 'security' | 'glossary' | 'about'
+export type Section = 'home' | 'appointments' | 'messages' | 'care-team' | 'results' | 'medications' | 'billing' | 'record' | 'choices' | 'settings' | 'security' | 'glossary' | 'about'
 
 export interface RecordData {
   patient: PatientInfo
@@ -26,11 +27,16 @@ export interface RecordData {
   /** The one thing the home screen leads with for this person. */
   /** The Home hero. Each point is one bullet; `about` names the record it concerns, whose photo sits beside it. */
   /** `visitId`: the title is about that visit's date, so it's replaced if the visit moves or is cancelled. */
-  highlight: { title: string; visitId?: string; points: HeroPoint[]; href: string; cta: string }
+  highlight: Highlight
+  /** The same, worded for the patient, when a caregiver can open the record too. */
+  own?: Highlight
 }
 
+/** `report` names the result the title is about, so it isn't shown to someone who can't see that result. */
+export interface Highlight { title: string; visitId?: string; report?: string; points: HeroPoint[]; href: string; cta: string }
+
 /** `noBooking` replaces the text while online booking is off; empty drops the point. */
-export interface HeroPoint { text: string; about?: string; noBooking?: string; /** Dropped if this visit moves or is cancelled. */ visitId?: string }
+export interface HeroPoint { text: string; about?: string; noBooking?: string; /** Dropped if this visit moves or is cancelled. */ visitId?: string; /** Dropped if this account can't see this result on the record it's about. */ report?: string }
 
 export interface Access {
   recordId: string
@@ -43,10 +49,12 @@ export interface Access {
   expires?: string
   /** Why access is limited, shown on every limited screen. */
   limitNote?: string
+  /** Parts the patient chose not to share with this person. See choices.ts. */
+  hidden?: Section[]
 }
 
 export interface Persona {
-  id: 'single' | 'caregiver' | 'parent'
+  id: 'single' | 'caregiver' | 'parent' | 'sharing'
   title: string
   summary: string
   user: { id: string; name: string; username: string; phone: string }
@@ -54,10 +62,10 @@ export interface Persona {
 }
 
 /** Sections a limited (teen) proxy can open. The rest stay between the teen and the care team. */
-export const LIMITED_SECTIONS: Section[] = ['home', 'appointments', 'care-team', 'billing', 'record', 'settings', 'security', 'glossary', 'about']
+export const LIMITED_SECTIONS: Section[] = ['home', 'appointments', 'care-team', 'billing', 'record', 'choices', 'settings', 'security', 'glossary', 'about']
 
 export function canOpen(a: Access, s: Section): boolean {
-  return a.level === 'full' || LIMITED_SECTIONS.includes(s)
+  return (a.level === 'full' || LIMITED_SECTIONS.includes(s)) && !a.hidden?.includes(s)
 }
 
 const clinicAddr = 'Oakridge Family Medicine, suite 210'
@@ -77,7 +85,7 @@ const marcus: RecordData = {
   summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-20' }], vitals: [{ label: 'Blood pressure', value: '122/78', unit: 'mmHg', date: '2026-02-11' }] },
   statements: [{ id: 'mbs1', date: '2026-02-11', service: 'Annual physical', charged: 240, insurancePaid: 198, adjustments: 42, youOwe: 0, status: 'Paid' }],
   bundle: bundleOf([]),
-  highlight: { title: 'Your annual physical is on February 9', visitId: 'mb1', points: [{ text: 'Nothing needs you on your own record.', about: 'marcus' }, { text: "Evelyn's record has new results.", about: 'evelyn' }], href: '#appointments/mb1', cta: 'See appointments' },
+  highlight: { title: 'Your annual physical is on February 9', visitId: 'mb1', points: [{ text: 'Nothing needs you on your own record.', about: 'marcus' }, { text: "Evelyn's record has new results.", about: 'evelyn', report: 'ev-dr-cbc-tsh' }], href: '#appointments/mb1', cta: 'See appointments' },
 }
 
 const evRef = { reference: 'Patient/evelyn', display: 'Evelyn Bell' }
@@ -100,7 +108,7 @@ const evelyn: RecordData = {
     {
       id: 'et1', providerId: 'nurse', subject: 'Taking levothyroxine with breakfast', unread: true,
       messages: [
-        { id: 'em1', from: 'patient', at: '2026-12-15T08:40', body: 'Mom has been taking her thyroid pill with breakfast. Is that okay, or should it be earlier?' },
+        { id: 'em1', from: 'patient', by: 'Marcus Bell', at: '2026-12-15T08:40', body: 'Mom has been taking her thyroid pill with breakfast. Is that okay, or should it be earlier?' },
         { id: 'em2', from: 'nurse', at: '2026-12-15T14:05', body: 'It works best on an empty stomach, about 30 to 60 minutes before breakfast. Dr. Okafor will talk it over with you both on January 12.' },
       ],
     },
@@ -130,11 +138,12 @@ const evelyn: RecordData = {
       code: { coding: [{ system: LOINC, code: '24362-6', display: 'Kidney function panel' }], text: 'Kidney function panel' },
       subject: evRef, effectiveDateTime: '2026-12-08T09:20:00-05:00', issued: '2026-12-08T15:00:00-05:00',
       performer: [lab], resultsInterpreter: [okafor], result: ['ev-creat-2026-12', 'ev-egfr-2026-12', 'ev-k-2026-12'].map(ref),
-      conclusion: 'Kidney function is a little lower than last year, which is common at this age. We will recheck in three months and keep her blood pressure medicine the same.',
+      conclusion: 'Kidney function is a little lower than last year, which is common at this age. We will recheck in three months and keep the same blood pressure medicine.',
     },
     ...evObs,
   ]),
-  highlight: { title: 'Evelyn has new results that Dr. Okafor hasn\'t reviewed yet', points: [{ text: 'Her blood count and thyroid results came back on December 14.', about: 'evelyn' }, { text: 'Each one has a plain-language note, and you can book a follow-up from there.', noBooking: 'Each one has a plain-language note.' }], href: '#results/ev-dr-cbc-tsh', cta: 'See results' },
+  own: { title: 'You have new results that Dr. Okafor hasn\'t reviewed yet', report: 'ev-dr-cbc-tsh', points: [{ text: 'Your blood count and thyroid results came back on December 14.' }, { text: 'You choose what your son Marcus can see. Look under Your choices.' }], href: '#results/ev-dr-cbc-tsh', cta: 'See results' },
+  highlight: { title: 'Evelyn has new results that Dr. Okafor hasn\'t reviewed yet', report: 'ev-dr-cbc-tsh', points: [{ text: 'Her blood count and thyroid results came back on December 14.', about: 'evelyn' }, { text: 'Each one has a plain-language note, and you can book a follow-up from there.', noBooking: 'Each one has a plain-language note.' }], href: '#results/ev-dr-cbc-tsh', cta: 'See results' },
 }
 
 // ---------- Alicia Moreno (parent) and her children ----------
@@ -270,6 +279,11 @@ export const personas: Persona[] = [
       { recordId: 'lucas', relation: 'parent', label: 'Son, 15', level: 'limited', grantedBy: 'Parent or guardian', grantedOn: '2011-04-28', expires: '2029-04-28', limitNote: teenNote },
       { recordId: 'sofia-c', relation: 'parent', label: 'Niece, 4, legal guardian', level: 'full', grantedBy: 'Guardianship papers on file', grantedOn: '2025-11-14', expires: '2040-02-10' },
     ],
+  },
+  {
+    id: 'sharing', title: 'Patient who shares access', summary: 'Evelyn chooses which parts of her record her son Marcus can see.',
+    user: { id: 'usr-evelyn', name: 'Evelyn Bell', username: 'ebell.demo', phone: evelyn.patient.phone },
+    access: [{ recordId: 'evelyn', relation: 'self', label: 'You', level: 'full' }],
   },
 ]
 

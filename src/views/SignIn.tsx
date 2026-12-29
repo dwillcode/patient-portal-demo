@@ -2,6 +2,7 @@ import { Reveal } from '../components/Reveal'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useConfig } from '../config/live'
 import { SiteNotices } from '../components/SiteNotices'
+import { effective, useChoices } from '../choices'
 import { personaById, personas, records } from '../data/households'
 import { audit } from '../security/audit'
 import { codesMatch, MAX_ATTEMPTS, newCode } from '../security/mfa'
@@ -14,6 +15,7 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
   const { practice: clinic, features } = useConfig()
   // Spanish was turned off: anyone mid-visit keeps it, a new sign-in starts in English.
   useEffect(() => { if (!features.spanish && lang === 'es') setLang('en') }, [features.spanish, lang, setLang])
+  const choices = useChoices()
   const [personaId, setPersonaId] = useState<string>(personas[0].id)
   const user = personaById(personaId).user
   const [step, setStep] = useState<'start' | 'code'>('start')
@@ -86,7 +88,7 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
             <p className="lead">{t.signIn.lead}</p>
             <fieldset className="personas">
               <legend>{t.signIn.choose}</legend>
-              {personas.map(p => (
+              {personas.map(a => effective(a, choices)).map(p => (
                 <label key={p.id} className="persona">
                   <input type="radio" name="persona" value={p.id} checked={personaId === p.id} onChange={() => setPersonaId(p.id)} />
                   <span>

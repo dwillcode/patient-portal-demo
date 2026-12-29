@@ -8,7 +8,7 @@ import { trendFor, rangeText, type LabResult } from '../fhir/results'
 import { explain, explainEasy, testName } from '../fhir/explain'
 import { followUpFor, isOpen, trackerStep, type FollowUp } from '../fhir/followup'
 import { useMotionOK, usePortal } from '../store'
-import { routeItem, useFocusItem } from '../nav'
+import { link, routeItem, useFocusItem } from '../nav'
 import { Badge, Card, PageHead, ReadAloud } from '../components/ui'
 import { useConfig } from '../config/live'
 import { useT } from '../i18n'
@@ -178,7 +178,7 @@ function ResultItem({ r }: { r: LabResult }) {
 }
 
 export function Results() {
-  const { appointments, log, results, who, prefs, setPref } = usePortal()
+  const { appointments, log, results, who, prefs, setPref, waiting, showEarly } = usePortal()
   const { t, td } = useT()
   const x = t.results
   const { reports, observations } = results
@@ -216,7 +216,21 @@ export function Results() {
         )}
       />
 
-      {reports.length === 0 && (
+      {waiting.length > 0 && (
+        <Card title={t.choices.waitingH(waiting.length)}>
+          <p>{t.choices.waitingBody}</p>
+          <div className="row">
+            <button type="button" className="btn ghost" onClick={() => {
+              const id = waiting[0].id
+              waiting.forEach(r => { showEarly(r.id); log('VIEW', `DiagnosticReport/${r.id}`) })
+              setOpen(id)
+              setTimeout(() => document.querySelector<HTMLElement>(`[data-item="${id}"]`)?.focus(), 0)
+            }}>{t.choices.showNow}</button>
+            <a href={link('choices', 'results')}>{t.choices.change}</a>
+          </div>
+        </Card>
+      )}
+      {reports.length === 0 && !waiting.length && (
         <Card title={x.none}><p><NameIn text={x.noneBody(who)} /></p></Card>
       )}
 

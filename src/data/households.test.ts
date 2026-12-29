@@ -3,8 +3,8 @@ import { canOpen, LIMITED_SECTIONS, personas, records } from './households'
 import { readBundle } from '../fhir/results'
 
 describe('demo households', () => {
-  it('has the three account types asked for', () => {
-    expect(personas.map(p => p.id)).toEqual(['single', 'caregiver', 'parent'])
+  it('has the four account types asked for', () => {
+    expect(personas.map(p => p.id)).toEqual(['single', 'caregiver', 'parent', 'sharing'])
     const [single, caregiver, parent] = personas
     expect(single.access).toHaveLength(1)
     expect(caregiver.access.filter(a => a.relation === 'caregiver')).toHaveLength(1)

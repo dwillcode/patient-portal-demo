@@ -1,0 +1,74 @@
+/**
+ * What people chose on the Your choices page: when results show, what a
+ * caregiver can open, the pharmacy and reminders. Kept outside the signed-in
+ * session on purpose, so what Evelyn chooses still applies when Marcus signs
+ * in. In memory only: reloading the page puts everything back. A real portal
+ * keeps and enforces all of this on the server.
+ */
+import { useSyncExternalStore } from 'react'
+import { canOpen, personas, type Access, type Persona, type Section } from './data/households'
+
+/** The parts someone can choose to share or not. The other pages hold nothing private. */
+export const SHAREABLE = ['appointments', 'messages', 'results', 'medications', 'record', 'billing'] as const satisfies readonly Section[]
+export type Shareable = (typeof SHAREABLE)[number]
+export type Timing = 'now' | 'reviewed'
+export type RemindBy = 'text' | 'email' | 'none'
+interface Sharing { hidden: Shareable[]; stopped: boolean }
+
+export interface Pharmacy { id: string; name: string; address: string }
+export const PHARMACIES: Pharmacy[] = [
+  { id: 'corner', name: 'Sample Corner Pharmacy', address: '20 Placeholder Rd, Springfield' },
+  { id: 'market', name: 'Example Market Pharmacy', address: '415 Demo Ave, Springfield' },
+  { id: 'mail', name: 'Demo Mail Pharmacy', address: '' },
+]
+
+interface Choices {
+  timing: Record<string, Timing>
+  remind: Record<string, RemindBy>
+  pharmacy: Record<string, string>
+  /** By record and then by the account that was given access. */
+  sharing: Record<string, Sharing>
+}
+const START: Choices = { timing: {}, remind: {}, pharmacy: {}, sharing: {} }
+let now = START
+const listeners = new Set<() => void>()
+const set = (next: Choices) => { now = next; listeners.forEach(l => l()) }
+export const resetChoices = () => set(START)
+export const useChoices = () => useSyncExternalStore(l => { listeners.add(l); return () => { listeners.delete(l) } }, () => now)
+
+const key = (recordId: string, userId: string) => `${recordId}/${userId}`
+const OPEN: Sharing = { hidden: [], stopped: false }
+
+export const timingOf = (c: Choices, userId: string): Timing => c.timing[userId] ?? 'now'
+export const remindOf = (c: Choices, userId: string): RemindBy => c.remind[userId] ?? 'text'
+export const pharmacyOf = (c: Choices, recordId: string): Pharmacy => PHARMACIES.find(p => p.id === c.pharmacy[recordId]) ?? PHARMACIES[0]
+export const sharingOf = (c: Choices, recordId: string, userId: string): Sharing => c.sharing[key(recordId, userId)] ?? OPEN
+
+export const setTiming = (userId: string, v: Timing) => set({ ...now, timing: { ...now.timing, [userId]: v } })
+export const setRemind = (userId: string, v: RemindBy) => set({ ...now, remind: { ...now.remind, [userId]: v } })
+export const setPharmacy = (recordId: string, id: string) => set({ ...now, pharmacy: { ...now.pharmacy, [recordId]: id } })
+export const setSharing = (recordId: string, userId: string, v: Partial<Sharing>) =>
+  set({ ...now, sharing: { ...now.sharing, [key(recordId, userId)]: { ...sharingOf(now, recordId, userId), ...v } } })
+
+/** An account with the choices of the people it helps applied: what isn't shared is closed, and stopped access is gone. */
+export function effective(p: Persona, c: Choices): Persona {
+  return {
+    ...p,
+    access: p.access.flatMap((a): Access[] => {
+      if (a.relation !== 'caregiver') return [a]
+      const s = sharingOf(c, a.recordId, p.user.id)
+      return s.stopped ? [] : s.hidden.length ? [{ ...a, hidden: s.hidden }] : [a]
+    }),
+  }
+}
+
+/** The people someone gave access to their own record. */
+export const grantsOn = (recordId: string) =>
+  personas.flatMap(p => p.access.filter(a => a.recordId === recordId && a.relation === 'caregiver').map(access => ({ user: p.user, access })))
+
+/**
+ * Visit summaries, check-in and visit preparation mix visits, messages,
+ * results, medicines and conditions on one page. So they open only for someone
+ * who can see all of those; one closed part closes them too.
+ */
+export const wholeCare = (a: Access) => a.level === 'full' && SHAREABLE.every(s => s === 'billing' || canOpen(a, s))

@@ -12,7 +12,7 @@ import { DEMO_NOW, fmtDay, fmtTime } from '../lib'
 import { cleanText } from '../security/sanitize'
 import { audit } from '../security/audit'
 import { saveFile } from '../visits'
-import { fhirFile, partsFor, shareCode, SHARE_HOURS, type Part, type Share } from '../portable'
+import { fhirFile, PARTS, partsFor, shareCode, SHARE_HOURS, type Part, type Share } from '../portable'
 
 /** The way in, from the Health summary page. */
 export function TakeCard() {
@@ -32,7 +32,7 @@ export function TakeCard() {
 
 /** Checkboxes for the parts this account can see. A name and birth date always go along. */
 function PartPicker({ value, onChange, error }: { value: Part[]; onChange: (p: Part[]) => void; error: string }) {
-  const { access, data } = usePortal()
+  const { access, data, waiting } = usePortal()
   const { t } = useT()
   const x = t.take, all = partsFor(access)
   return (
@@ -46,6 +46,8 @@ function PartPicker({ value, onChange, error }: { value: Part[]; onChange: (p: P
         ))}
       </div>
       {access.level === 'limited' && <p className="muted small"><NameIn text={x.limited(data.patient.preferred)} /></p>}
+      {access.hidden && all.length < PARTS.length && <p className="muted small"><NameIn text={t.choices.leftOut(data.patient.preferred)} /></p>}
+      {waiting.length > 0 && all.includes('results') && <p className="muted small">{t.choices.waitingOut(waiting.length)}</p>}
       {error && <p id="parts-error" className="error" role="alert">{error}</p>}
     </fieldset>
   )

@@ -10,6 +10,11 @@ export const dataEs: Record<string, string> = {
   // Accounts
   'Single patient': 'Paciente individual',
   'Jordan manages their own care: diabetes follow-ups, results and refills.': 'Jordan maneja su propia atención: seguimiento de la diabetes, resultados y resurtidos.',
+  'Patient who shares access': 'Paciente que comparte su acceso',
+  'Evelyn chooses which parts of her record her son Marcus can see.': 'Evelyn decide qué partes de su expediente puede ver su hijo Marcus.',
+  "You have new results that Dr. Okafor hasn't reviewed yet": 'Tiene resultados nuevos que la Dra. Okafor aún no ha revisado',
+  'Your blood count and thyroid results came back on December 14.': 'Sus resultados de hemograma y tiroides llegaron el 14 de diciembre.',
+  'You choose what your son Marcus can see. Look under Your choices.': 'Usted decide lo que puede ver su hijo Marcus. Busque en Sus preferencias.',
   'Caregiver with proxy access': 'Cuidador con acceso de representante',
   'Marcus helps his mother Evelyn with appointments, results and medicines.': 'Marcus ayuda a su madre, Evelyn, con las citas, los resultados y los medicamentos.',
   'Parent of three': 'Madre de tres',
@@ -90,7 +95,7 @@ export const dataEs: Record<string, string> = {
   'Lipid panel': 'Perfil de lípidos', 'Basic metabolic panel': 'Panel metabólico básico',
   'Creatinine': 'Creatinina', 'eGFR': 'TFGe', 'Potassium': 'Potasio', 'Hemoglobin': 'Hemoglobina', 'TSH': 'TSH', 'Total cholesterol': 'Colesterol total',
   'LDL cholesterol': 'Colesterol LDL', 'HDL cholesterol': 'Colesterol HDL', 'Triglycerides': 'Triglicéridos', 'Glucose, fasting': 'Glucosa en ayunas', 'Sodium': 'Sodio',
-  'Kidney function is a little lower than last year, which is common at this age. We will recheck in three months and keep her blood pressure medicine the same.':
+  'Kidney function is a little lower than last year, which is common at this age. We will recheck in three months and keep the same blood pressure medicine.':
     'La función renal está un poco más baja que el año pasado, algo común a esta edad. La volveremos a revisar en tres meses y mantendremos igual su medicamento para la presión.',
   'Normal for her age. No iron supplement needed.': 'Normal para su edad. No necesita suplemento de hierro.',
   'Improving steadily, and under the goal of 7% we set together. Keep the evening walks going.': 'Mejora de forma constante y está por debajo de la meta de 7 % que fijamos juntos. Siga con las caminatas por la tarde.',

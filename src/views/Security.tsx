@@ -1,6 +1,7 @@
 import { Reveal } from '../components/Reveal'
 import { Terms } from '../components/Terms'
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { personas } from '../data/households'
 import { audit, AuditLog, type AuditEntry } from '../security/audit'
 import { encryptString, rawDraft, vaultOpen } from '../security/vault'
 import { usePortal } from '../store'
@@ -19,10 +20,13 @@ const headers = [
 ]
 
 export function Security() {
-  const { timeoutMin } = usePortal()
+  const { timeoutMin, persona } = usePortal()
   const { t } = useT()
   const x = t.security
   const entries = useSyncExternalStore(cb => audit.subscribe(cb), () => audit.list())
+  // What this person did, and what anyone did on their own record. Other people's activity isn't theirs to see.
+  const own = `Patient/${persona.access[0].recordId}`
+  const mine = entries.filter(e => e.actor === persona.user.id || e.resource === own || e.resource.startsWith(`${own}/`))
   const [check, setCheck] = useState<{ kind: 'ok' | 'bad'; text: string } | null>(null)
   const [sample, setSample] = useState(x.sample)
   const [cipher, setCipher] = useState('')
@@ -81,10 +85,11 @@ export function Security() {
           <table>
             <thead><tr>{x.cols.map(c => <th key={c}>{c}</th>)}</tr></thead>
             <tbody>
-              {[...entries].reverse().map(e => (
+              {[...mine].reverse().map(e => (
                 <tr key={e.seq}>
                   <td>{e.seq}</td>
                   <td className="nowrap">{new Date(e.ts).toLocaleTimeString(localeTag(), { hour: 'numeric', minute: '2-digit', second: '2-digit' })}</td>
+                  <td className="nowrap">{e.actor === persona.user.id ? x.you : personas.find(p => p.user.id === e.actor)?.user.name ?? e.actor}</td>
                   <td>{x.events[e.action] ?? e.action}</td>
                   <td className="mono">{e.resource}</td>
                   <td className="mono hash" title={e.hash}>{e.hash.slice(0, 10)}…</td>

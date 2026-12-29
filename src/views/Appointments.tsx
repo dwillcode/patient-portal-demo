@@ -1,3 +1,4 @@
+import { wholeCare } from '../choices'
 import { PlaceInfo } from '../components/Place'
 import { ProviderName, ProviderPhoto } from '../components/Provider'
 import { placeFor } from '../data/places'
@@ -53,13 +54,13 @@ export function Appointments() {
   const summary = pastVisit && summaries[pastVisit.id]
   const arriving = appointments.find(a => a.id === inId && canCheckIn(a))
   const visit = appointments.find(a => a.id === id && a.status === 'Upcoming' && canPrepare(a.id))
-  if (pastVisit && summary && summary !== 'hidden' && access.level === 'full') return <VisitSummary visit={pastVisit} summary={summary} />
-  if (arriving && access.level === 'full') return <CheckIn visit={arriving} />
-  return visit && access.level === 'full' ? <VisitPrep visit={visit} /> : <Visits />
+  if (pastVisit && summary && summary !== 'hidden' && wholeCare(access)) return <VisitSummary visit={pastVisit} summary={summary} />
+  if (arriving && wholeCare(access)) return <CheckIn visit={arriving} />
+  return visit && wholeCare(access) ? <VisitPrep visit={visit} /> : <Visits />
 }
 
 function Visits() {
-  const { appointments, setAppointments, log, toast, results, who, access, data, checkIns, allAppointments } = usePortal()
+  const { appointments, setAppointments, log, toast, results, who, access, data, checkIns, allAppointments, canSee } = usePortal()
   const { t, td } = useT()
   const x = t.appts, v = t.visit
   const { features, practice } = useConfig()
@@ -109,13 +110,13 @@ function Visits() {
                     <strong data-item={a.id} tabIndex={-1}><Terms text={td(a.type)} /></strong>
                     <span className="appt-doc"><ProviderName id={a.providerId} /> <Badge tone={a.mode === 'Video visit' ? 'info' : 'neutral'}>{x.mode[a.mode]}</Badge>{arrived?.done && <Badge tone="good">{v.checkedIn}</Badge>}</span>
                     {!place && <span className="muted">{td(a.location)}</span>}
-                    {a.resultIds?.length ? <span className="muted small"><Terms text={x.followUpFor(resultNames(a.resultIds))} /></span> : null}
+                    {a.resultIds?.length && canSee('results') ? <span className="muted small"><Terms text={x.followUpFor(resultNames(a.resultIds))} /></span> : null}
                     {acc.length > 0 && <span className="acc"><strong>{t.accommodations.requested}</strong> <Terms text={acc.join(' · ')} /></span>}
                     {a.note && <span className="tip"><NameIn text={td(a.note)} /></span>}
-                    {features.checkIn && !due && !arrived?.done && access.level === 'full' && <span className="muted small">{v.opens(fmtDay(checkInOpens(a).toISOString()))}</span>}
-                    {due && access.level !== 'full' && <span className="muted small"><NameIn text={v.atDesk(data.patient.preferred)} /></span>}
-                    {due && access.level === 'full' && !arrived?.done && <a className="btn primary sm checkin-link" href={link('appointments', `checkin-${a.id}`)}>{arrived ? v.finish : v.checkIn}<span className="sr">: {td(a.type)}, {fmtDay(a.start)}</span></a>}
-                    {features.visitPrep && access.level === 'full' && canPrepare(a.id) && <a className="btn ghost sm prep-link" href={link('appointments', `prep-${a.id}`)}>{t.prep.cta}</a>}
+                    {features.checkIn && !due && !arrived?.done && wholeCare(access) && <span className="muted small">{v.opens(fmtDay(checkInOpens(a).toISOString()))}</span>}
+                    {due && !wholeCare(access) && <span className="muted small"><NameIn text={v.atDesk(data.patient.preferred)} /></span>}
+                    {due && wholeCare(access) && !arrived?.done && <a className="btn primary sm checkin-link" href={link('appointments', `checkin-${a.id}`)}>{arrived ? v.finish : v.checkIn}<span className="sr">: {td(a.type)}, {fmtDay(a.start)}</span></a>}
+                    {features.visitPrep && wholeCare(access) && canPrepare(a.id) && <a className="btn ghost sm prep-link" href={link('appointments', `prep-${a.id}`)}>{t.prep.cta}</a>}
                   </div>
                   <div className="act">
                     {confirmId === a.id ? (
@@ -159,7 +160,7 @@ function PastSummary({ visit }: { visit: Appointment }) {
   const { access, data } = usePortal()
   const { t, td } = useT()
   const x = t.summary, s = summaries[visit.id]
-  if (access.level !== 'full') return <><br /><span className="muted small"><NameIn text={x.hidden(data.patient.preferred)} /></span></>
+  if (!wholeCare(access)) return <><br /><span className="muted small"><NameIn text={access.hidden ? t.choices.needsAll(data.patient.preferred) : x.hidden(data.patient.preferred)} /></span></>
   if (!s || s === 'hidden') return <><br /><span className="muted small">{x.notYet}</span></>
   return <><br /><a className="summary-link" href={link('appointments', `summary-${visit.id}`)}>{x.see}<span className="sr">: {td(visit.type)}, {fmtDay(visit.start)}</span></a></>
 }

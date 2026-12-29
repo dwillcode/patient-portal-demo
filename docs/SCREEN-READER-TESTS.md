@@ -15,7 +15,7 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 ## Steps
 
 1. **Sign-in page.** Expect the page title "Sign in · Patient portal demo", one heading level 1, and the language picker announced as "Language, combo box, English". Choose Español: the page should switch to Spanish and the screen reader should read it with a Spanish voice (the page's `lang` changes to `es`).
-2. **Demo accounts.** Tab into the account list. Expect a group named "Choose a demo account" and three radio buttons, each read with the person's name, role and summary.
+2. **Demo accounts.** Tab into the account list. Expect a group named "Choose a demo account" and four radio buttons, each read with the person's name, role and summary.
 3. **Code step.** Press Continue. Focus should land in the "One-time code" field. Type a wrong code and submit: the error "That code didn't match. 4 tries left." should be announced without moving focus.
 4. **Skip link.** After sign-in, press Tab once. Expect "Skip to content, link". Activating it should move to the page heading.
 5. **Navigation.** Find the navigation landmark "Portal sections". The current page should be announced as current ("current page").
@@ -43,6 +43,9 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 27. **Share the record (Jordan, Health summary, "Share with a doctor").** Press "Make a share code" with nothing filled in: the missing name should be read out, with focus on its field. Make a code: "For" and the name should be read, then the code one character at a time. Stop sharing: focus should stay on that share.
 28. **Pay a bill (Jordan, Billing, "Pay online").** Choose "A little each month" and change the months: the new payments should be read out. Press "Review payment": "Check before you pay" should be read. Pay: the receipt's title should be read.
 29. **Estimate a cost (Jordan, Billing).** Choose a visit: your part, the full price and the reason should be read once, without moving focus.
+30. **Choose what Marcus sees (Evelyn, Your choices).** Each switch should read its name, on or off, and its hint. Turn off "Test results": "Marcus Bell can no longer see Test results" should be read once. Press "Stop all sharing": the question and "Keep sharing" should be read.
+31. **Wait for a review (Evelyn, Your choices, then Test results).** Choose "After a doctor has reviewed them", open Test results and press "Show it now": the opened report should be read.
+32. **Message topic (any account, New message).** The 911 notice should come before the first field. Choose a topic: who was chosen should be read, without moving focus.
 
 ## Known limits to confirm
 

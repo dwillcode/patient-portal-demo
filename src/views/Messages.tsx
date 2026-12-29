@@ -10,7 +10,8 @@ import { cx, fmtDateTime, nowStamp } from '../lib'
 import { checkAttachment, cleanText, MAX_MESSAGE_LENGTH, validateMessage } from '../security/sanitize'
 import { loadDraft, saveDraft } from '../security/vault'
 import { td, useT } from '../i18n'
-import { routeItem, useFocusItem } from '../nav'
+import { link, routeItem, useFocusItem } from '../nav'
+import { useConfig } from '../config/live'
 import type { FieldError } from '../security/sanitize'
 
 const providerName = (id: string) => td(providers.find(p => p.id === id)?.name ?? id)
@@ -19,7 +20,7 @@ const providerName = (id: string) => td(providers.find(p => p.id === id)?.name ?
 function useSender() {
   const { persona, self, data } = usePortal()
   const { t } = useT()
-  return (id: string) => (id === 'patient' ? (self ? persona.user.name : t.msgs.senderFor(persona.user.name, data.patient.preferred)) : providerName(id))
+  return (id: string, by?: string) => (id === 'patient' ? by && by !== persona.user.name ? t.msgs.senderFor(by, data.patient.preferred) : (self ? persona.user.name : t.msgs.senderFor(persona.user.name, data.patient.preferred)) : providerName(id))
 }
 
 export function Messages() {
@@ -74,7 +75,7 @@ export function Messages() {
               <ol className="convo">
                 {thread.messages.map(m => (
                   <li key={m.id} className={cx('bubble', m.from === 'patient' && 'mine')}>
-                    <span className="b-meta">{m.from === 'patient' ? <NameIn text={name(m.from)} /> : <ProviderName id={m.from} />} · {fmtDateTime(m.at)}</span>
+                    <span className="b-meta">{m.from === 'patient' ? <NameIn text={name(m.from, m.by)} /> : <ProviderName id={m.from} />} · {fmtDateTime(m.at)}</span>
                     {/* Rendered as text, never as HTML */}
                     <p>{m.body}</p>
                   </li>
@@ -133,6 +134,9 @@ function Reply({ threadId }: { threadId: string }) {
   )
 }
 
+const TOPICS = ['sick', 'refill', 'results', 'bill', 'form', 'other'] as const
+type Topic = (typeof TOPICS)[number]
+
 function Compose({ onSent }: { onSent: (id: string) => void }) {
   const { setThreads, log, toast } = usePortal()
   const { t } = useT()
@@ -140,7 +144,11 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
   // #messages/new-<provider> starts a message to that provider.
   const [to, setTo] = useState(() => { const id = routeItem().replace(/^new-?/, ''); return providers.some(p => p.id === id) ? id : '' })
   const [subject, setSubject] = useState('')
-  const { recordId } = usePortal()
+  const { recordId, data, canSee } = usePortal()
+  const { practice } = useConfig()
+  const [topic, setTopic] = useState<Topic | ''>('')
+  const suggest: Record<Topic, string> = { sick: 'nurse', refill: 'nurse', results: data.patient.pcpId, bill: 'billing', form: 'nurse', other: '' }
+  const chosen = topic && providers.find(p => p.id === suggest[topic])
   const [body, setBody] = useEncryptedDraft(`compose-${recordId}`)
   const [file, setFile] = useState<{ name: string; size: number } | null>(null)
   const [fileErr, setFileErr] = useState('')
@@ -176,8 +184,21 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
       <Reveal>{errors.length > 0 && (
         <div className="error-box" role="alert"><strong>{x.fix}</strong><ul>{errors.map(e => <li key={e.text}>{e.text}</li>)}</ul></div>
       )}</Reveal>
+      <p className="note"><strong>{x.first911}</strong> <Terms text={x.nobodyWatches} /></p>
+      <label>{x.topic}
+        <select name="topic" value={topic} onChange={e => { const k = e.target.value as Topic | ''; setTopic(k); if (k && suggest[k]) setTo(suggest[k]) }}>
+          <option value="">{x.chooseTopic}</option>
+          {TOPICS.map(k => <option key={k} value={k}>{x.topics[k]}</option>)}
+        </select>
+      </label>
+      <div aria-live="polite" className="suggest">
+        {topic === 'sick' && <p><Terms text={x.sickCall(practice.phone)} /></p>}
+        {chosen && <p><NameIn text={x.suggested(td(chosen.name))} /></p>}
+        {topic === 'other' && <p>{x.anyone}</p>}
+        {topic === 'refill' && canSee('medications') && <p><a href={link('medications')}>{x.orRefill}</a></p>}
+      </div>
       <label>{x.to}
-        <select value={to} onChange={e => setTo(e.target.value)} aria-invalid={bad('recipient')}>
+        <select name="to" value={to} onChange={e => setTo(e.target.value)} aria-invalid={bad('recipient')}>
           <option value="">{x.chooseRecipient}</option>
           {providers.map(p => <option key={p.id} value={p.id}>{td(p.name)} · {td(p.role)}</option>)}
         </select>
