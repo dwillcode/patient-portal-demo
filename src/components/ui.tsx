@@ -97,14 +97,15 @@ export function ClinicContact({ compact = false }: { compact?: boolean }) {
  * Reads text aloud with the browser's built-in speech (Web Speech API), in the
  * page's language. Hidden where the browser has no speech support.
  */
-export function ReadAloud({ text, name }: { text: string; name: string }) {
-  const { t, tag } = useT()
+export function ReadAloud({ text, name, voice }: { text: string; name: string; /** For text that isn't in the page's language. */ voice?: string }) {
+  const { t, tag: page } = useT()
+  const tag = voice ?? page
   const [speaking, setSpeaking] = useState(false)
   const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined
   useEffect(() => () => { if (speaking) synth?.cancel() }, [speaking, synth])
-  // A new language means a new voice: stop anything still being read.
-  const lastTag = useRef(tag)
-  useEffect(() => { if (lastTag.current === tag) return; lastTag.current = tag; synth?.cancel(); setSpeaking(false) }, [tag, synth])
+  // New words or a new language: stop what's still being read, since it no longer matches the page.
+  const last = useRef(tag + text)
+  useEffect(() => { if (last.current === tag + text) return; last.current = tag + text; synth?.cancel(); setSpeaking(false) }, [tag, text, synth])
   if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return null
   const toggle = () => {
     if (speaking) { synth.cancel(); setSpeaking(false); return }

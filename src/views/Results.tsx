@@ -1,5 +1,6 @@
 import { takenTimes } from '../visits'
 import { ReachPractice } from '../components/Reach'
+import { TrendTable } from '../components/TrendTable'
 import { Reveal } from '../components/Reveal'
 import { ProviderPhoto, providerByName } from '../components/Provider'
 import { Terms, TermScope } from '../components/Terms'
@@ -228,14 +229,14 @@ export function Results() {
   // #results/<report> or #results/<result> opens that report and puts focus on it.
   const [linked] = useState(() => {
     const id = routeItem()
-    if (!id) return { report: '', item: '' }
+    if (!id || id === 'a1c-table') return { report: '', item: id }
     const rep = reports.find(r => r.id === id) ?? reports.find(r => r.results.some(x => x.id === id))
     return rep ? { report: rep.id, item: id } : { report: '', item: '' }
   })
   const [open, setOpen] = useState(linked.report || (reports[0]?.id ?? ''))
   useEffect(() => { if (linked.report) log('VIEW', `DiagnosticReport/${linked.report}`) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (open) markSeen(open) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
-  useFocusItem(linked.item, !!linked.item)
+  useFocusItem(linked.item, !!linked.report)
   const tracked = reports.flatMap(rep => rep.results.map(r => ({ r, f: followUpFor(r.id, r.flag, appointments) })))
     .filter(y => y.f.kind !== 'not-needed')
   const openCount = tracked.filter(y => isOpen(y.f)).length
@@ -287,8 +288,9 @@ export function Results() {
       </Card>}
 
       {a1cTrend.length > 1 && (
-        <Card title={x.a1cOverTime} aside={<Badge tone="good">{x.improving}</Badge>}>
+        <Card title={x.a1cOverTime} aside={a1cTrend[a1cTrend.length - 1].value < a1cTrend[0].value && <Badge tone="good">{x.improving}</Badge>}>
           <Trend points={a1cTrend} goal={7} label={t.home.a1c} />
+          <TrendTable points={a1cTrend} goal={7} unit="%" label={x.a1cOverTime} start={linked.item === 'a1c-table'} />
         </Card>
       )}
 

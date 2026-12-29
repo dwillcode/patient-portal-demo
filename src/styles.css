@@ -539,6 +539,37 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 .print-title{font-size:1.75rem;font-weight:700}
 .print-only{display:none}
 
+/* ---------- The chart in words and as a table ---------- */
+.trend-say{margin:12px 0 10px}.trend-table{margin-top:14px;max-width:32rem}.trend-table caption{text-align:start;font-weight:600;padding-bottom:6px}.trend-table tbody th{font-weight:600;color:var(--ink);text-align:start}
+.chart-link{display:inline-flex;align-items:center;min-height:44px;color:#fff}
+
+/* ---------- Reading settings ---------- */
+:root:is([data-lines=more],[data-lines=most]) :is(p,li,dt,dd,td,th,label,legend,caption,figcaption,textarea,h1,h2,h3,h4,.btn){line-height:var(--lines)}
+:root[data-lines=more]{--lines:1.8}:root[data-lines=most]{--lines:2.2}
+.wide-letters :is(body,button,input,select,textarea,h1){letter-spacing:.12em;word-spacing:.16em}.wide-letters svg text{letter-spacing:0;word-spacing:0}
+.narrow .content{max-width:46rem}.narrow .reach-foot{max-width:42rem}
+.narrow :is(.grid2,.grid4,.family-grid,.hero){grid-template-columns:minmax(0,1fr)}
+/* With large text or a narrow page, a status or button sits beside its label, not at the far edge where a magnifier misses it. */
+:root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2'],.narrow) :is(.list li,.list li.reveal .prep-line,.facts div,.card-head,.panel-head,.med-top,.result-top,.page-head,.row.between,.t-from){justify-content:flex-start}
+:root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2'],.narrow) .facts dd{text-align:start}
+:root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2'],.narrow) :is(.todo-text,.family-who>div){flex:0 1 auto}:root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2'],.narrow) .todo-item .todo-cta{margin:0}
+:root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2'],.narrow) .family-badges{margin-inline-start:0;justify-content:flex-start}
+
+/* ---------- Contrast themes set on the device (Windows) ----------
+   The theme replaces our colours and drops background shades, so anything
+   shown only by a shade needs a line or a system colour here. */
+@media(forced-colors:active){
+  .badge,.note,.prep-note,.explain,.bubble,.toast,.modal,.hero,.tile,.card,.site-notice,.count{border:1px solid CanvasText}
+  .nav-item.on,.thread-btn.on,.sw-option[aria-current="true"],.persona input:checked+span,.tracker li.on{outline:3px solid Highlight;outline-offset:-3px}
+  :is(.slot,.seg-opt) input:checked+span{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+  .switch input{border-color:ButtonText}.switch input::after{forced-color-adjust:none;background:ButtonText}
+  .switch input:checked{forced-color-adjust:none;background:Highlight;border-color:Highlight}.switch input:checked::after{background:HighlightText}
+  .range{border:1px solid CanvasText}.range-ok{border:2px solid CanvasText}.range-pt{forced-color-adjust:none;background:Highlight;border-color:Canvas}
+  .trend .line,.hero .trend .line{stroke:CanvasText}.trend .dot,.hero .trend .dot,.trend .dot.last,.hero .trend .dot.last{fill:CanvasText}
+  .trend text,.hero .trend text,.trend .val,.hero .trend .val,.trend .goal text,.hero .trend .goal text{fill:CanvasText}.trend .val,.hero .trend .val{stroke:Canvas}.trend .goal line,.hero .trend .goal line{stroke:CanvasText}
+  :focus-visible{outline-color:Highlight}
+}
+
 /* Paper: black on white, only the page itself, and nothing you can press. */
 @media print{
   :root,:root[data-theme]{color-scheme:light!important;--bg:#fff;--panel:#fff;--ink:#000;--muted:#333}
@@ -548,4 +579,7 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
   .card{border:0;border-top:1px solid #999;border-radius:0;box-shadow:none;padding:12px 0}
   .card li,.doctor-note section{break-inside:avoid}h1,h2,h3{break-after:avoid}
   .term-btn,a{color:inherit!important;text-decoration:none!important;border:0!important}
+  /* Large print: 18 point or more, nothing smaller, and all of it to the left. */
+  :root.print-large{font-size:18pt}.print-large body{line-height:1.5}
+  .print-large .content :not(h1,h2,h3,.print-title){font-size:1rem!important;text-align:start!important}.print-large .facts div,.print-large .card-head{justify-content:flex-start}
 }

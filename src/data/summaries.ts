@@ -20,6 +20,8 @@ export interface Summary {
   steps: { text: string; to?: StepLink }[]
   /** Signs that mean the patient should call. */
   watch?: string
+  /** The same in a few short, simple sentences, for someone who turns on easy-read notes. */
+  easy: string[]
   note: [part: 'History' | 'Exam' | 'Assessment' | 'Plan', text: string][]
 }
 
@@ -36,6 +38,12 @@ export const summaries: Record<string, Summary | 'hidden'> = {
       { text: 'Repeat the A1c test in December.', to: { go: 'results', id: 'dr-a1c-2026-12' } },
       { text: 'Come back in January to talk about the metformin dose and have a urine test for kidney health.', to: { go: 'visit', id: 'a1', providerId: 'okafor' } },
       { text: 'Keep up the evening walks.' },
+    ],
+    easy: [
+      'Your blood pressure was close to the goal. Take lisinopril every morning.',
+      'Your blood sugar was good. Keep taking the same metformin.',
+      'You had two shots: flu and COVID-19.',
+      'Next: get an eye exam, and come back in January.',
     ],
     note: [
       ['History', 'Here for annual physical. Type 2 diabetes since 2023, hypertension and high cholesterol. Walks most evenings. No chest pain, low blood sugar or numbness in the feet.'],
@@ -55,6 +63,12 @@ export const summaries: Record<string, Summary | 'hidden'> = {
       { text: 'Walk for 20 to 30 minutes after dinner on most days.' },
       { text: 'Take both metformin tablets with dinner.', to: { go: 'medications' } },
       { text: 'Have a video check-in this winter.', to: { go: 'visit', id: 'a2', providerId: 'park' } },
+    ],
+    easy: [
+      'Your blood sugar is getting better.',
+      'You do not need a new medicine.',
+      'Take metformin with dinner.',
+      'Next: walk after dinner, and have a video visit this winter.',
     ],
     note: [
       ['History', 'Referred for type 2 diabetes, diagnosed 2023. Takes metformin as directed, with no stomach upset. No episodes of hypoglycemia.'],
@@ -77,6 +91,12 @@ export const summaries: Record<string, Summary | 'hidden'> = {
       { text: 'Have a bone density scan by March. Send us a message to set it up.', to: { go: 'message', providerId: 'okafor' } },
     ],
     watch: 'Call us about dizziness, a fall, or new swelling in the legs.',
+    easy: [
+      'Keep taking amlodipine every morning for blood pressure.',
+      'The kidneys work a little less well than last year. We will check them again.',
+      'Next: have two blood tests, and come back in January.',
+      'A bone scan is also needed by March.',
+    ],
     note: [
       ['History', 'Medicare annual wellness visit, here with son. Hypertension, hypothyroidism and osteoporosis. More tired than usual this fall. No falls in the past year.'],
       ['Exam', 'Blood pressure 138/84 mmHg, pulse 68, weight 142 lb. Heart regular, lungs clear. No swelling in the legs. Steady when walking.'],
@@ -90,6 +110,11 @@ export const summaries: Record<string, Summary | 'hidden'> = {
     steps: [
       { text: 'Get a flu shot in the fall.', to: { go: 'record' } },
       { text: 'Book the next yearly physical for August.', to: { go: 'book', providerId: 'okafor' } },
+    ],
+    easy: [
+      'You are healthy.',
+      'You do not need any medicine.',
+      'Next: get a flu shot, and come back in August.',
     ],
     note: [
       ['History', 'Here for annual physical. No concerns today. Sleeps about six hours a night. Does not smoke.'],
@@ -111,6 +136,12 @@ export const summaries: Record<string, Summary | 'hidden'> = {
       { text: 'Have an asthma check-in this winter.', to: { go: 'visit', id: 'sm1', providerId: 'shah' } },
     ],
     watch: 'Call us if the inhaler is needed more than two days a week. Call 911 if breathing is hard work or the inhaler does not help.',
+    easy: [
+      'Height and weight are good.',
+      'The asthma inhaler stays the same. Use it with the spacer.',
+      'Next: keep the inhaler and the allergy pen close, at school too.',
+      'Bring us the school asthma form, and come back this winter.',
+    ],
     note: [
       ['History', 'Well-child visit, age 9. Mild persistent asthma. Coughs when running in cold air. Peanut allergy, no reactions this year. Doing well in school.'],
       ['Exam', 'Height 52 inches, weight 61 lb. Lungs clear, no wheezing. Uses the spacer well.'],
@@ -129,6 +160,11 @@ export const summaries: Record<string, Summary | 'hidden'> = {
       { text: 'Book a yearly check-up by March. We will look at the ear again then.', to: { go: 'book', providerId: 'shah' } },
     ],
     watch: 'Call us about a fever, worse pain, fluid coming out of the ear, or trouble hearing after three months.',
+    easy: [
+      'There is fluid behind the right ear. It is not infected.',
+      'No medicine is needed for it. It usually goes away by itself.',
+      'Next: rest, drink plenty, and come back by March.',
+    ],
     note: [
       ['History', 'Age 6. Right ear pain for two days after a cold. No fever. Eating and drinking normally.'],
       ['Exam', 'Weight 44 lb. Right middle ear effusion, eardrum not red or bulging. Left ear normal. Lungs clear.'],
@@ -146,6 +182,12 @@ export const summaries: Record<string, Summary | 'hidden'> = {
       { text: 'Tell every doctor, dentist and pharmacist about the amoxicillin allergy.', to: { go: 'record' } },
       { text: 'Have a yearly check-up this winter.', to: { go: 'visit', id: 'sc2', providerId: 'shah' } },
       { text: 'Get the kindergarten shots before August 2027.' },
+    ],
+    easy: [
+      'Growth is good.',
+      'Amoxicillin caused a rash. Do not give this medicine.',
+      'Next: tell every doctor, dentist and pharmacist about the allergy.',
+      'Come back this winter. The school shots are due before August 2027.',
     ],
     note: [
       ['History', 'Age 3, new to the practice, here with legal guardian. Rash with amoxicillin last year. No other health problems.'],

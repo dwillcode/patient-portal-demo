@@ -39,7 +39,7 @@ const es: Dict = {
       home: 'principal comienzo resumen', appointments: 'visitas calendario horario pedir cancelar cambiar llegada dirección mapa consulta video videollamada', messages: 'bandeja correo escribir pregunta contacto enfermera',
       'care-team': 'médico médicos doctor doctora doctores enfermera especialista contacto teléfono', results: 'laboratorio análisis exámenes sangre pruebas informes', medications: 'medicinas pastillas recetas remedios resurtido resurtidos renovar',
       billing: 'cuenta cuentas factura pagar pago saldo deuda costo dinero seguro recibo', record: 'afecciones alergias vacunas signos vitales historial expediente', choices: 'compartir privacidad cuidador familia acceso farmacia recordatorios opciones',
-      settings: 'idioma inglés texto tamaño letra grande contraste oscuro claro tema modo movimiento tiempo accesibilidad', security: 'contraseña registro actividad quién abrió hipaa', helper: 'ia asistente chat preguntar ayuda como hago', glossary: 'definiciones significado palabras términos abreviaturas', about: 'demostración tecnología código',
+      settings: 'espacio líneas letras angosta lectura dislexia magnificador idioma inglés texto tamaño letra grande contraste oscuro claro tema modo movimiento tiempo accesibilidad', security: 'contraseña registro actividad quién abrió hipaa', helper: 'ia asistente chat preguntar ayuda como hago', glossary: 'definiciones significado palabras términos abreviaturas', about: 'demostración tecnología código',
     },
     tasks: {
       book: ['Pedir una cita', 'visita consulta nueva ver médico'], write: ['Escribir un mensaje', 'enviar nuevo pregunta correo médico enfermera'], askBill: ['Preguntar sobre una cuenta', 'oficina de facturación factura seguro cobro error'],
@@ -222,7 +222,7 @@ const es: Dict = {
     warnH: 'Cuando una copia sale del portal, ya no podemos protegerla.', warn: 'Cualquier persona que tenga el papel o el archivo puede leerlo. Guárdelo en un lugar privado y tenga cuidado en una computadora compartida.',
     print: 'Imprimir o guardar como PDF', printHint: 'Lo mejor para leer o para llevar a una cita. Para guardar un PDF, elíjalo en la ventana de impresión.',
     file: 'Descargar un archivo', fileHint: 'Lo mejor para otro sistema de salud o una aplicación de salud. Usa un formato estándar llamado FHIR y es difícil de leer a simple vista. El archivo está en inglés.',
-    saved: 'Archivo guardado como health-record.json.', printTitle: 'Expediente de salud', preview: 'Qué se incluye', inches: 'pulgadas', words: 'Palabras de las notas médicas',
+    saved: file => `Archivo guardado como ${file}.`, large: 'Letra grande', text: 'Descargar texto simple', textHint: 'Lo mejor para una línea braille o un lector de pantalla, o para cambiar usted el tamaño y la letra.', printTitle: 'Expediente de salud', preview: 'Qué se incluye', inches: 'pulgadas', words: 'Palabras de las notas médicas',
     flag: { high: 'Alto.', low: 'Bajo.', normal: 'Dentro de lo habitual.', unknown: '' },
     shareH: 'Compartir con un médico', shareLead: 'Cree un código para que alguien vea partes de este expediente por poco tiempo. Puede detenerlo cuando quiera.',
     simulated: 'Simulado.', simulatedShare: 'Nadie fuera de esta demostración puede usar el código, y nada sale de este navegador. Los códigos también terminan al cerrar la sesión.',
@@ -464,7 +464,7 @@ const es: Dict = {
       move: 'En la página Citas, cada próxima cita tiene botones para cambiarla o cancelarla.', checkin: 'El registro en línea se abre 30 días antes de la cita. La cita muestra un botón para hacerlo en la página Citas.',
       results: w => `Están en la página Resultados de pruebas, cada uno con una nota en lenguaje sencillo. Para preguntar qué significa uno para ${w.self ? 'usted' : w.name}, comuníquese con el consultorio.`, refill: 'En la página Medicamentos, use el botón del medicamento que necesita. Si no quedan resurtidos, la solicitud va al médico.',
       owe: amount => `El saldo por pagar es de ${amount}. La página Facturación muestra a qué corresponde.`, oweNothing: 'No hay nada por pagar ahora.', pay: 'Puede pagar todo de una vez o en partes cada mes. En esta demostración no se hace ningún pago real.',
-      copy: 'Puede imprimir el expediente o descargarlo, y elegir qué partes incluir.', who: 'Sus preferencias muestra a todas las personas que pueden abrir su expediente. Puede cambiar lo que ven o dejar de compartirlo.', write: 'Elija a quién escribir y sobre qué. Si es algo urgente, mejor llame.', interpreter: 'Guárdelo una vez en Sus preferencias y se pedirá para todas las próximas citas. También puede pedir subtítulos, letra grande o que no le llamen.', text: 'En Configuración puede poner el texto hasta al doble de tamaño, y también alto contraste, colores oscuros y botones más grandes.',
+      copy: 'Puede imprimir el expediente o descargarlo, y elegir qué partes incluir.', who: 'Sus preferencias muestra a todas las personas que pueden abrir su expediente. Puede cambiar lo que ven o dejar de compartirlo.', write: 'Elija a quién escribir y sobre qué. Si es algo urgente, mejor llame.', interpreter: 'Guárdelo una vez en Sus preferencias y se pedirá para todas las próximas citas. También puede pedir subtítulos, letra grande o que no le llamen.', text: 'En Configuración puede poner el texto hasta al doble de tamaño, y también espacio entre líneas, alto contraste, colores oscuros y botones más grandes.',
     },
   },
   needs: {
@@ -519,7 +519,10 @@ const es: Dict = {
     contrast: 'Alto contraste', contrastHint: 'Colores más fuertes, líneas más oscuras y enlaces subrayados.',
     motion: 'Reducir movimiento', motionHint: 'Quita las animaciones y el movimiento. Viene activado si su dispositivo pide menos movimiento.',
     targets: 'Botones y enlaces más grandes', targetsHint: 'Hace los botones, los enlaces y los campos más grandes y fáciles de tocar.',
-    easyRead: 'Notas de resultados de lectura fácil', easyReadHint: 'Muestra una nota más corta y sencilla con cada resultado.',
+    easyRead: 'Notas de lectura fácil', easyReadHint: 'Muestra una nota más corta y sencilla con cada resultado y resumen de cita.',
+    lines: 'Espacio entre líneas', linesOpts: { normal: 'Normal', more: 'Más', most: 'Máximo' }, linesHint: 'Más espacio puede ayudar a no perder el lugar.',
+    letters: 'Separar letras y palabras', lettersHint: 'Agrega un poco de espacio entre las letras y entre las palabras.',
+    narrow: 'Página angosta', narrowHint: 'Mantiene las líneas cortas y todo más cerca para un magnificador de pantalla.',
     session: 'Sesión', timeout: 'Cerrar sesión si no hay actividad',
     timeoutHint: 'Elija más tiempo si lo necesita. Siempre recibirá un aviso 30 segundos antes, con un botón para seguir conectado.',
     minutes: n => `${n} minuto${n > 1 ? 's' : ''}`, saved: 'Configuración guardada.', reset: 'Volver a los valores predeterminados',
@@ -564,7 +567,12 @@ const es: Dict = {
     other: 'Algo más que debamos saber', otherHint: '(opcional, 140 caracteres)',
     requested: 'Solicitado:', captionsShort: 'Subtítulos en vivo', largePrint: 'Formularios y folletos en letra grande', largePrintShort: 'Letra grande', textOnlyShort: 'Solo texto o mensaje',
   },
-  speech: { read: 'Leer en voz alta', stop: 'Dejar de leer', readAria: test => `Leer en voz alta la nota de ${test}`, stopAria: test => `Dejar de leer la nota de ${test}` },
+  trend: {
+    way: (dir, from, since, to, now) => dir === 'same' ? `El número era ${from} en ${since} y es ${to} en ${now}.` : `El número ${dir === 'down' ? 'bajó' : 'subió'} de ${from} en ${since} a ${to} en ${now}.`,
+    latest: (under, goal) => under ? `El más reciente está por debajo de la meta de ${goal}.` : `El más reciente todavía no está por debajo de la meta de ${goal}.`,
+    show: 'Mostrar como tabla', hide: 'Ocultar la tabla', see: 'Ver la gráfica como tabla', cols: ['Mes', 'Resultado', 'Meta'], goal: (under, goal) => under ? `Menos de ${goal}` : `No menos de ${goal}`,
+  },
+  speech: { read: 'Leer en voz alta', stop: 'Dejar de leer', readAria: what => `Leer en voz alta: ${what}`, stopAria: what => `Dejar de leer: ${what}` },
   easy: {
     toggle: 'Notas de lectura fácil', heading: 'Lectura fácil',
     status: (w, flag) => {
