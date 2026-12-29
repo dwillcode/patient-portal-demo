@@ -7,7 +7,7 @@ import { setNeeds, setSharing, setWritten } from './choices'
 import { appointments } from './data/patient'
 import { interpreterKey, needsFor, sameNeeds, tidyNeeds } from './needs'
 import { audit } from './security/audit'
-import { $, chooseLanguage, click, go, mount, openRecord, setValue, signIn, until, wait } from './test-helpers'
+import { $, chooseLanguage, click, go, mount, openRecord, setValue, signIn, until, wait, logDone } from './test-helpers'
 
 const [a1, a2] = appointments
 const q = (s: string) => $().querySelector<HTMLElement>(s)
@@ -48,6 +48,7 @@ describe('saved communication needs', () => {
     await go('appointments/checkin-a1')
     expect(q('.checkin')!.textContent).toContain('Large print')
     await until(() => audit.list().some(e => e.action === 'NEEDS_CHANGED'))
+    await logDone()
     expect(JSON.stringify(audit.list())).not.toMatch(/SECRET-NOTE|asl/)
   })
   it('can be changed for one visit without changing the saved needs', async () => {

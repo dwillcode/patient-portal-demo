@@ -58,6 +58,9 @@ export class AuditLog {
     return this.queue
   }
 
+  /** Done when everything recorded so far has been written. */
+  settled(): Promise<void> { return this.queue }
+
   list(): readonly AuditEntry[] { return this.entries }
 
   subscribe(fn: () => void): () => void {

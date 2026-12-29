@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { act } from 'react'
 import axe from 'axe-core'
-import { $, byText, chooseLanguage, click, go, mount, openRecord, signIn, until, wait } from './test-helpers'
+import { $, byText, chooseLanguage, click, go, mount, openRecord, signIn, until, wait, logDone } from './test-helpers'
 import { checkSources, practiceOnly, urgent } from './assistant/guard'
 import { examples, mistake, simulatedAssistant } from './assistant/simulated'
 import type { Source } from './assistant/assistant'
@@ -134,6 +134,7 @@ describe('get ready for your visit', () => {
     await tell('my knee aches on stairs')
     expect(byText('.prep-line', 'my knee aches on stairs')).toBeTruthy()
     await until(() => audit.list().some(e => e.action === 'URGENT_NOTICE_SHOWN'))
+    await logDone()
     const log = JSON.stringify(audit.list())
     expect(log).toContain('VISIT_LIST_STARTED')
     expect(log).not.toMatch(/breakfast|knee|hurt/)

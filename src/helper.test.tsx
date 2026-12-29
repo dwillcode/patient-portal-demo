@@ -10,7 +10,7 @@ import { DEFAULT_CONFIG } from './config/schema'
 import en from './i18n/en'
 import es from './i18n/es'
 import { audit } from './security/audit'
-import { $, chooseLanguage, click, go, mount, openRecord, setValue, signIn, until } from './test-helpers'
+import { $, chooseLanguage, click, go, mount, openRecord, setValue, signIn, until, logDone } from './test-helpers'
 
 const box = () => $().querySelector<HTMLInputElement>('input[name=ask]')!
 const ask = async (q: string) => { await setValue(box(), q); await act(async () => { box().form!.requestSubmit() }) }
@@ -64,6 +64,7 @@ describe('the helper page', () => {
     expect($().querySelectorAll('.answer')).toHaveLength(2)
     expect(notices()).toBe(true)
     await until(() => audit.list().filter(e => e.action === 'HELPER_ASKED').length === 2)
+    await logDone()
     expect(JSON.stringify(audit.list())).not.toContain('zebra')
     expect(net.mock.calls.length).toBe(before)
   })

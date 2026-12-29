@@ -5,7 +5,7 @@ import axe from 'axe-core'
 import { routes } from './App'
 import { setNeeds, setWritten } from './choices'
 import { audit } from './security/audit'
-import { $, byText, chooseLanguage, click, go, mount, signIn, until } from './test-helpers'
+import { $, byText, chooseLanguage, click, go, mount, signIn, until, logDone } from './test-helpers'
 
 const q = (s: string) => $().querySelector<HTMLElement>(s)
 const main = () => q('#main')!.textContent!
@@ -73,6 +73,7 @@ describe('reporting an accessibility problem', () => {
     expect(document.activeElement!.textContent).toBe('Thank you. Your report is ready.')
     expect(q('.report')!.textContent).toContain('"Test results"'); expect(q('.report')!.textContent).toContain('Nothing is sent to a clinic.')
     await until(() => audit.list().some(e => e.action === 'ACCESS_PROBLEM_REPORTED'))
+    await logDone()
     expect(audit.list().find(e => e.action === 'ACCESS_PROBLEM_REPORTED')!.resource).toBe('Patient/jordan/page/results')
     expect(JSON.stringify(audit.list())).not.toContain('SECRET')
     expect(net).not.toHaveBeenCalled(); net.mockRestore()

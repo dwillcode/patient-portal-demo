@@ -2,7 +2,7 @@
 /** What each setting does in the patient portal. */
 import { describe, expect, it } from 'vitest'
 import { act } from 'react'
-import { $, byText, chooseLanguage, click, go, mount, openRecord, signIn } from '../test-helpers'
+import { $, byText, chooseLanguage, click, go, mount, openRecord, signIn, until } from '../test-helpers'
 import { routes } from '../App'
 import { DEFAULT_CONFIG, today } from './schema'
 import { PUBLISHED_KEY } from './live'
@@ -91,7 +91,7 @@ describe('settings in the portal', () => {
     await chooseLanguage('es')
     await publish(make(allOff))
     expect(document.documentElement.lang).toBe('es')
-    await click($().querySelector('.topbar .btn.ghost'))
+    await click($().querySelector('.topbar .btn.ghost')); await until(() => !!$().querySelector('.signin'))
     expect(document.documentElement.lang).toBe('en')
     expect(byText('h1', 'Sign in')).toBeTruthy()
   })

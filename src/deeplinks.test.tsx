@@ -131,7 +131,7 @@ describe('family view rows', () => {
 
 describe('choosing a record after following a ?for= link', () => {
   const switches = () => audit.list().filter(e => e.action === 'RECORD_SWITCHED').map(e => e.resource)
-  const settle = () => act(async () => { await wait(50) })
+  const settle = () => act(async () => { await wait(50); await audit.settled() })
   const book = (record: string) => $().querySelector(`.family-card[data-record="${record}"] [data-quick=book]`)
 
   it('keeps the choice, renames the address, logs one switch, and Back returns to the family view', async () => {

@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterAll, expect } from 'vitest'
 import { clearToastTimers } from './store'
 import App from './App'
+import { audit } from './security/audit'
 import { resetChoices } from './choices'
 import type { Persona } from './data/households'
 import { setLangForTests } from './i18n'
@@ -18,6 +19,8 @@ export async function until(check: () => boolean, ms = 4000) {
   const end = Date.now() + ms
   while (!check() && Date.now() < end) await act(async () => { await wait(25) })
 }
+/** Waits until the access log has written everything so far. Use it before checking what is, or isn't, in the log. */
+export const logDone = () => act(async () => { await audit.settled() })
 let root: Root | null = null
 let host: HTMLElement
 
@@ -25,6 +28,7 @@ let host: HTMLElement
 export async function mount({ keepStorage = false } = {}) {
   clearToastTimers()
   if (root) await act(async () => root!.unmount())
+  await audit.settled()
   resetChoices()
   if (!keepStorage) { sessionStorage.clear(); localStorage.clear() }
   setLangForTests((sessionStorage.getItem('ppd.lang') as 'en' | 'es' | null) ?? 'en')
@@ -68,6 +72,8 @@ export async function setValue(el: HTMLInputElement | HTMLSelectElement, v: stri
 
 /** Picks a demo account, passes the one-time code, and lands on Home. */
 export async function signIn(personaId: Persona['id']) {
+  // After signing out, the sign-in page appears once the log has its last entry.
+  await until(() => !!host.querySelector('.signin'))
   await click(host.querySelector(`input[name="persona"][value="${personaId}"]`))
   await click(host.querySelector('.signin-panel button.btn.primary.wide'))
   const code = host.querySelector('.code-demo strong')!.textContent!

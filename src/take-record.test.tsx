@@ -2,7 +2,7 @@
 /** Taking a record out of the portal: printing, the FHIR file and simulated share codes. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import axe from 'axe-core'
-import { $, byText, chooseLanguage, click, go, mount, openRecord, setValue, signIn, until } from './test-helpers'
+import { $, byText, chooseLanguage, click, go, mount, openRecord, setValue, signIn, until, logDone } from './test-helpers'
 import { audit } from './security/audit'
 import { personaById, records } from './data/households'
 import { allowed, fhirFile, PARTS, partsFor, shareCode } from './portable'
@@ -109,6 +109,7 @@ describe('simulated share codes', () => {
     expect(q('.shares')!.textContent).toContain('Sharing stopped')
     expect(q('.shares button')).toBeNull(); expect(q('.share-code')).toBeNull()
     await logged('SHARE_STOPPED')
+    await logDone()
     const log = JSON.stringify(audit.list())
     expect(log).not.toContain(code); expect(log).not.toContain('Eye clinic')
   })
