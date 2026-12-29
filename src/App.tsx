@@ -327,7 +327,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
         <ReachFooter />
       </div>
       <BackToTop hidden={idle.warning} />
-      <GuidePanel warning={idle.warning} onListening={idle.extend} />
+      <GuidePanel warning={idle.warning} onListening={idle.extend} account={persona.id} />
 
       <Reveal pop>{idle.warning && (
         <div className="modal-back" role="presentation">

@@ -291,7 +291,7 @@ export function Results() {
       </Card>}
 
       {a1cTrend.length > 1 && (
-        <Card title={x.a1cOverTime} aside={a1cTrend[a1cTrend.length - 1].value < a1cTrend[0].value && <Badge tone="good">{x.improving}</Badge>}>
+        <Card stop="chart" title={x.a1cOverTime} aside={a1cTrend[a1cTrend.length - 1].value < a1cTrend[0].value && <Badge tone="good">{x.improving}</Badge>}>
           <Trend points={a1cTrend} goal={7} label={t.home.a1c} />
           <TrendTable points={a1cTrend} goal={7} unit="%" label={x.a1cOverTime} start={linked.item === 'a1c-table'} />
         </Card>

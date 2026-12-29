@@ -1,4 +1,4 @@
-import { GuideSwitch } from '../guide/Guide'
+import { GuideSwitch, SignInGuide, WithStop } from '../guide/Guide'
 import { Reveal } from '../components/Reveal'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useConfig } from '../config/live'
@@ -86,7 +86,7 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
 
         {step === 'start' ? (
           <>
-            <h1>{t.signIn.title}</h1>
+            <WithStop id="accounts"><h1>{t.signIn.title}</h1></WithStop>
             <p className="lead">{t.signIn.lead}</p>
             <fieldset className="personas">
               <legend>{t.signIn.choose}</legend>
@@ -106,6 +106,7 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
             <button className="btn primary wide" onClick={start}>{t.signIn.continueAs(user.name)}</button>
             <p className="fine">{t.signIn.next}</p>
             <GuideSwitch signIn />
+            <SignInGuide />
           </>
         ) : (
           <form onSubmit={verify} noValidate>

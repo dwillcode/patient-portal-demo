@@ -479,13 +479,16 @@ const en = {
   },
   /** The guided tour, for people looking at how this was built. The stops' own words are in guide/stops.ts. */
   guide: {
-    title: 'Guided tour', take: 'Take the guided tour', off: 'Turn the guide off', about: 'Six short stops on how this portal was built and why. About five minutes, to read or to hear.',
-    afterSignIn: "The guide is on. It opens after you sign in, and no sound plays unless you press Play. For this tour, choose Jordan Rivera's account.", isOn: 'The guide is on. Pink numbers mark the stops.',
-    stop: (n: number, title: string) => `Tour stop ${n}: ${title}`, where: (n: number, of: number, page: string) => `Stop ${n} of ${of} · ${page}`, words: 'What this stop says',
+    title: 'Guided tour', take: 'Take the guided tour', off: 'Turn the guide off', about: 'Short stops on how this portal was built and why, to read or to hear. Each tour takes about five minutes.',
+    which: 'Which tour?', start: 'Start this tour', more: 'More tours', back: 'Back to the tour', signInPage: 'Sign in',
+    tours: { highlights: 'Highlights', access: 'Accessibility', security: 'Security and privacy' },
+    toursAbout: { highlights: 'Six stops on the main decisions.', access: 'Six stops on making the portal work for everyone.', security: 'Five stops on who can see what, and how the portal keeps track.' },
+    afterSignIn: (name: string) => `The guide is on. For the next stop, sign in with ${name}'s account. The tour opens then, and no sound plays unless you press Play.`, isOn: 'The guide is on. Pink numbers mark the stops, and a plus marks one from another tour.',
+    stop: (n: number, title: string) => `Tour stop ${n}: ${title}`, extra: (title: string) => `Extra stop: ${title}`, where: (n: number, of: number, page: string, tour: string) => `${tour}, stop ${n} of ${of} · ${page}`, extraWhere: (page: string) => `Extra stop · ${page}`, words: 'What this stop says',
     smaller: 'Make small', bigger: 'Make bigger', close: 'Close', play: 'Play', pause: 'Pause', resume: 'Keep playing', previous: 'Previous', next: 'Next', finish: 'Finish', speed: 'Speed', noVoice: "This browser can't read aloud. All the words are here.",
     parts: { problem: 'The problem.', decision: 'The decision.', checked: 'How it was checked.', real: 'What a real portal needs.' },
     proof: 'See the proof', proofs: { code: 'The code', test: 'The test', doc: 'The document' }, newTab: '(opens in a new tab)',
-    missing: "This stop isn't on the page for the record you have open. Sign in with Jordan Rivera's account to see it. You can still read about it here.",
+    missing: (name: string) => `This stop isn't on the page you have open. To see it, sign out and sign in with ${name}'s account.`, readOn: 'The tour keeps your place, or you can read about it here.', turnedOff: 'This part is turned off right now. You can still read about it here.',
   },
   needs: {
     title: 'Communication needs', contactQ: 'How should the clinic contact you?', any: 'Phone, text or secure message', written: 'Text or secure message only, no phone calls',

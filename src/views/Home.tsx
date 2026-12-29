@@ -109,7 +109,7 @@ export function Home() {
         )}
       </header></TermScope>
 
-      {family && <FamilyToggle mode={mode} onChange={setMode} />}
+      {family && <WithStop id="family"><FamilyToggle mode={mode} onChange={setMode} /></WithStop>}
       {family && mode === 'all' ? <FamilySnapshot /> : <>
       <Card title={<NameIn text={t.todo.title(who)} />} aside={todo.count > 0 ? <Badge tone="info">{t.todo.count(todo.count)}</Badge> : undefined}>
         <TodoList {...todo} person={multi ? data.patient.name : undefined} />

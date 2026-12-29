@@ -1,3 +1,4 @@
+import { WithStop } from '../guide/Guide'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { urgent, type Urgent } from '../assistant/guard'
 import { Avatar } from '../components/Avatar'
@@ -68,7 +69,7 @@ export function VideoVisit({ visit }: { visit: Appointment }) {
       <PageHead title={x.title} lead={<NameIn text={`${td(visit.type)}, ${fmtDay(visit.start)}, ${fmtTime(visit.start)}`} />} />
       <p className="note"><strong>{x.simulated}</strong> <Terms text={x.simulatedBody} /></p>
       <TermScope><section className="card">
-        <h2 ref={head} tabIndex={-1}>{x.steps[step]}</h2>
+        <WithStop id="captions"><h2 ref={head} tabIndex={-1}>{x.steps[step]}</h2></WithStop>
         {step === 'check' && <>
           <p><ProviderName id={visit.providerId} /></p>
           <p>{x.checkLead}</p>

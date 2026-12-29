@@ -84,7 +84,7 @@ export function DownloadRecord() {
     <div className="summary">
       <a className="back no-print" href={link('record')}>{x.back}</a>
       <p className="print-only">{practice.name} · {practice.phone}</p>
-      <div className="no-print"><PageHead title={x.downloadH} lead={x.downloadLead} /></div>
+      <div className="no-print"><PageHead stop="take" title={x.downloadH} lead={x.downloadLead} /></div>
       <p className="print-only print-title">{x.printTitle}</p>
       <TermScope><div className="card form no-print">
         <PartPicker value={parts} onChange={p => { setParts(p); setError('') }} error={error} />

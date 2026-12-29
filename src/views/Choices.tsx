@@ -1,3 +1,5 @@
+import { WithStop } from '../guide/Guide'
+import type { StopId } from '../guide/stops'
 import { OnThisPage } from '../components/Jump'
 import { useRef, useState, type ReactNode } from 'react'
 import { PageHead } from '../components/ui'
@@ -14,8 +16,8 @@ import { maskEmail, maskTail } from '../security/mask'
 import { usePortal } from '../store'
 
 /** A card a link can point at: #choices/<id> puts focus on its heading. */
-function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return <TermScope><section className="card choice-card"><div className="card-head"><h2 data-item={id} tabIndex={-1}><Terms text={title} /></h2></div>{children}</section></TermScope>
+function Part({ id, title, children, stop }: { stop?: StopId; id: string; title: string; children: ReactNode }) {
+  return <TermScope><section className="card choice-card"><div className="card-head"><WithStop id={stop}><h2 data-item={id} tabIndex={-1}><Terms text={title} /></h2></WithStop></div>{children}</section></TermScope>
 }
 const focusPart = (id: string) => setTimeout(() => document.querySelector<HTMLElement>(`[data-item="${id}"]`)?.focus(), 0)
 
@@ -61,7 +63,7 @@ function SharingPart() {
   }
   const grants = grantsOn(data.patient.id)
   return (
-    <Part id="sharing" title={x.who}>
+    <Part id="sharing" title={x.who} stop="sharing">
       {grants.length ? grants.map(g => <Grant key={g.user.id} {...g} />) : <p>{x.nobody(practice.phone)}</p>}
     </Part>
   )
@@ -132,7 +134,7 @@ function NeedsPart() {
   const saved = () => { log('NEEDS_CHANGED', 'communication-needs'); toast(x.saved) }
   const typed = useRef(false)
   return (
-    <Part id="needs" title={x.title}>
+    <Part id="needs" title={x.title} stop="needs">
       <fieldset className="setting">
         <legend>{x.contactQ}</legend>
         <Radio name="written" value="any" checked={!written} label={x.any} onChange={() => { setWritten(uid, false); saved() }} />

@@ -59,7 +59,7 @@ export function PayBill() {
   return (
     <div className="summary">
       <a className="back" href={link('billing')}>{x.back}</a>
-      <PageHead title={x.title} lead={<NameIn text={x.lead(data.patient.name)} />} />
+      <PageHead stop="billing" title={x.title} lead={<NameIn text={x.lead(data.patient.name)} />} />
       <p className="note"><strong>{x.simulated}</strong> {x.simulatedNote}</p>
       {!bills.length ? <Card><p>{t.billing.nothingDue}</p></Card> : (
         <form className="card form pay" onSubmit={(e: FormEvent) => { e.preventDefault(); if (checking) pay(); else step(true) }}>

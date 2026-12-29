@@ -12,11 +12,11 @@ import { Terms, TermScope } from './Terms'
 /** Plain text gets its glossary terms marked, unless `plain` is set. */
 const withTerms = (x: ReactNode, plain?: boolean) => (typeof x === 'string' && !plain ? <Terms text={x} /> : x)
 
-export function PageHead({ title, lead, action, plain }: { title: string; lead?: ReactNode; action?: ReactNode; plain?: boolean }) {
+export function PageHead({ title, lead, action, plain, stop }: { stop?: StopId; title: string; lead?: ReactNode; action?: ReactNode; plain?: boolean }) {
   return (
     <header className="page-head">
       <div>
-        <h1 tabIndex={-1} id="page-title">{title}</h1>
+        <WithStop id={stop}><h1 tabIndex={-1} id="page-title">{title}</h1></WithStop>
         {lead && <p className="lead"><TermScope>{withTerms(lead, plain)}</TermScope></p>}
       </div>
       {action}

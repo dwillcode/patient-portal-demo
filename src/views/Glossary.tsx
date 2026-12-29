@@ -13,7 +13,7 @@ export function Glossary() {
   const x = t.glossary
   return (
     <>
-      <PageHead title={x.title} lead={x.lead} plain />
+      <PageHead stop="way" title={x.title} lead={x.lead} plain />
       <OnThisPage />
       {GROUPS.map(g => (
         <Card key={g} title={x.groups[g]} plain>
