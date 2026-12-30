@@ -16,7 +16,7 @@ const thePlLower = (w: Who, noun: string, fem = false) => (w.self ? `sus ${noun}
 const doctorOf = (w: Who) => (w.self ? 'su médico' : `el médico de ${w.name}`)
 
 const es: Dict = {
-  meta: { appName: 'Demostración de portal del paciente', portal: 'Portal del paciente', demo: 'Demo', title: (page, name) => `${page} · ${name} · Demostración de portal del paciente`, signInTitle: 'Iniciar sesión', codeTitle: 'Escriba su código' },
+  meta: { appName: 'Demostración de portal del paciente', portal: 'Portal del paciente', title: (page, name) => `${page} · ${name} · Demostración de portal del paciente`, signInTitle: 'Iniciar sesión', codeTitle: 'Escriba su código' },
   lang: { label: 'Idioma', changed: 'El idioma cambió a español.' },
   routes: { home: 'Inicio', appointments: 'Citas', messages: 'Mensajes', 'care-team': 'Equipo de atención', results: 'Resultados de pruebas', medications: 'Medicamentos', billing: 'Facturación', record: 'Resumen de salud', choices: 'Sus preferencias', settings: 'Configuración', security: 'Seguridad y privacidad', helper: 'Ayudante del portal', asl: 'Videos en ASL', glossary: 'Glosario', about: 'Cómo se construyó' },
   shell: {

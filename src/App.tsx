@@ -304,7 +304,6 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
       <div className="main-col" inert={idle.warning || undefined}>
         <header className="topbar">
           <div className="bar-prefs">
-            <span className="demo-pill">{t.meta.demo}</span>
             <span className="who-top">
               <Avatar recordId={persona.access[0].recordId} size={32} decorative />
               <span>{t.shell.signedInAs} <strong><PersonLink recordId={persona.access[0].recordId} /></strong></span>

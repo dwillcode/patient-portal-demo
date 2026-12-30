@@ -8,6 +8,10 @@ A working front end for a secure patient portal, built with AI-driven developmen
 
 **Also:** English and Spanish (with room for more languages), a family view on Home for caregivers and parents, display settings (text up to 200%, line and letter spacing, a narrow page, high contrast, reduced motion, larger buttons), a longer inactivity timeout if needed, read-aloud and easy-read result notes, interpreter and caption requests at booking, and text and relay options beside every clinic phone number. Add `?lang=es` to the address to open the demo in Spanish.
 
+## Features page
+
+[`/features/`](https://dwillcode.github.io/patient-portal-demo/features/) explains, for clinics that may hire the engineer, which problems the portal solves and what kinds of work it shows. It's plain HTML and CSS in `features/`, in English only. Its test counts come from the run that published the site (`checks.ts`), so they can't go stale. To see them locally, run `CHECKS=1 npm test` and then `npm run build`.
+
 ## Run it
 
 ```bash
