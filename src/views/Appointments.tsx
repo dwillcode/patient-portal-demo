@@ -4,8 +4,10 @@ import { ProviderName, ProviderPhoto } from '../components/Provider'
 import { placeFor } from '../data/places'
 import { Terms } from '../components/Terms'
 import { Reveal } from '../components/Reveal'
+import { ErrorLinks, FieldError } from '../components/ErrorLinks'
 import { NameIn } from '../components/PersonLink'
-import { useState, type FormEvent } from 'react'
+import { useFormFocus } from '../formFocus'
+import { useId, useState, type FormEvent } from 'react'
 import { link, routeItem, useFocusItem } from '../nav'
 import { openSlots, providers, type Accommodations, type Appointment } from '../data/patient'
 import { usePortal } from '../store'
@@ -70,9 +72,16 @@ function Visits() {
   const upcoming = appointments.filter(a => a.status === 'Upcoming').sort((a, b) => a.start.localeCompare(b.start))
   const past = appointments.filter(a => a.status !== 'Upcoming').sort((a, b) => b.start.localeCompare(a.start))
   const doc = (id: string) => providers.find(p => p.id === id)?.name ?? ''
-  // #appointments/<id> puts focus on that visit; #appointments/new opens the booking form.
+  // #appointments/<id> puts focus on that visit; #appointments/new opens the booking form, which takes focus itself.
   const [linked] = useState(() => { const id = routeItem(); return appointments.some(a => a.id === id) ? id : '' })
-  useFocusItem(linked || (startNew ? routeItem() : ''), !!linked || startNew)
+  useFocusItem(linked, !!linked)
+
+  // The form goes away, so focus moves to the new visit, or back to the button that opened it.
+  const closeBooking = (id?: string) => {
+    setBooking(false)
+    if (id) focusVisit(id)
+    else window.setTimeout(() => document.querySelector<HTMLElement>('[data-book]')?.focus(), 0)
+  }
 
   const cancel = (a: Appointment) => {
     setAppointments(list => list.map(y => (y.id === a.id ? { ...y, status: 'Cancelled' } : y)))
@@ -86,10 +95,10 @@ function Visits() {
       <PageHead
         title={x.title}
         lead={<NameIn text={features.booking ? x.lead(who) : x.leadNoBooking(who)} />}
-        action={features.booking && !booking && <button className="btn primary" onClick={() => setBooking(true)}>{x.book}</button>}
+        action={features.booking && !booking && <button className="btn primary" data-book onClick={() => setBooking(true)}>{x.book}</button>}
       />
       {!features.booking && <div className="note no-booking"><p>{x.bookingOff} {t.needs.toBook}</p><ReachPractice providerId={data.patient.pcpId} about={x.book} /></div>}
-      <Reveal>{booking && <BookForm provider={bookWith} onDone={() => setBooking(false)} taken={takenTimes(allAppointments)} />}</Reveal>
+      <Reveal>{booking && <BookForm provider={bookWith} onDone={closeBooking} taken={takenTimes(allAppointments)} />}</Reveal>
 
       <Card title={x.comingUp}>
         {upcoming.length ? (
@@ -162,10 +171,11 @@ function PastSummary({ visit }: { visit: Appointment }) {
   return <><br /><a className="summary-link" href={link('appointments', `summary-${visit.id}`)}>{x.see}<span className="sr">: {td(visit.type)}, {fmtDay(visit.start)}</span></a></>
 }
 
-export function BookForm({ onDone, taken, preset, provider }: { onDone: () => void; taken: string[]; preset?: BookPreset; provider?: string }) {
+export function BookForm({ onDone, taken, preset, provider }: { onDone: (bookedId?: string) => void; taken: string[]; preset?: BookPreset; provider?: string }) {
   const { setAppointments, log, toast, data, savedNeeds } = usePortal()
   const { t, td } = useT()
   const x = t.appts, ac = t.accommodations
+  const form = useFormFocus(), head = useId()
   const first = preset?.providerId ?? provider ?? data.patient.pcpId
   const [providerId, setProviderId] = useState(first)
   const [type, setType] = useState(preset?.type ?? visitTypes[first][0])
@@ -173,12 +183,13 @@ export function BookForm({ onDone, taken, preset, provider }: { onDone: () => vo
   const [mode, setMode] = useState<Appointment['mode']>('In person')
   const [reason, setReason] = useState(preset?.reason ?? '')
   const [acc, setAcc] = useState<Accommodations>(savedNeeds)
-  const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const noTime = attempt > 0 && !slot
   const slots = (openSlots[providerId] ?? []).filter(s => !taken.includes(s))
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!slot) { setError(x.pickTime); return }
+    if (!slot) { setAttempt(n => n + 1); return }
     const id = `a${Date.now()}`
     const accommodations = tidyNeeds({ ...acc, other: cleanText(acc.other ?? '', 140) }, mode)
     setAppointments(list => [...list, {
@@ -191,12 +202,12 @@ export function BookForm({ onDone, taken, preset, provider }: { onDone: () => vo
     }])
     log('APPOINTMENT_BOOKED', `appointment/${id}`)
     toast(x.booked(td(type), fmtDay(slot), fmtTime(slot)))
-    onDone()
+    onDone(id)
   }
 
   return (
-    <form className="card form" onSubmit={submit} noValidate>
-      <div className="card-head"><h2 data-item={preset ? undefined : /^new-/.test(routeItem()) ? routeItem() : 'new'} tabIndex={-1}>{preset?.title ?? x.book}</h2><span className="muted small"><NameIn text={x.forName(data.patient.name)} /></span></div>
+    <form ref={form} className="card form" aria-labelledby={`${head} ${head}-for`} onSubmit={submit} noValidate>
+      <div className="card-head"><h2 id={head} data-item={preset ? undefined : /^new-/.test(routeItem()) ? routeItem() : 'new'} tabIndex={-1}>{preset?.title ?? x.book}</h2><span id={`${head}-for`} className="muted small"><NameIn text={x.forName(data.patient.name)} /></span></div>
       <div className="fields">
         <label>{x.whoSee}
           <select value={providerId} onChange={e => { setProviderId(e.target.value); const next = visitTypes[e.target.value]; setType(v => (next.includes(v) ? v : next[0])); setSlot('') }}>
@@ -209,9 +220,10 @@ export function BookForm({ onDone, taken, preset, provider }: { onDone: () => vo
           </select>
         </label>
       </div>
-      <fieldset>
+      <fieldset aria-describedby={noTime ? 'slot-error' : undefined}>
         <legend>{x.times}</legend>
-        <SlotPicker slots={slots} value={slot} onChange={s => { setSlot(s); setError('') }} />
+        <FieldError field="slot" text={noTime ? x.pickTime : undefined} />
+        <SlotPicker slots={slots} value={slot} onChange={setSlot} />
       </fieldset>
       <fieldset>
         <legend>{x.how}</legend>
@@ -229,10 +241,10 @@ export function BookForm({ onDone, taken, preset, provider }: { onDone: () => vo
       <label>{x.reason} <span className="muted">{x.reasonHint}</span>
         <textarea rows={2} maxLength={280} value={reason} onChange={e => setReason(e.target.value)} />
       </label>
-      <Reveal>{error && <p className="error" role="alert">{error}</p>}</Reveal>
+      <ErrorLinks title={t.msgs.fix} errors={noTime ? [['slot', x.pickTime]] : []} attempt={attempt} />
       <div className="row">
         <button className="btn primary">{x.bookBtn}</button>
-        <button type="button" className="btn ghost" onClick={onDone}>{x.cancel}</button>
+        <button type="button" className="btn ghost" onClick={() => onDone()}>{x.cancel}</button>
       </div>
     </form>
   )

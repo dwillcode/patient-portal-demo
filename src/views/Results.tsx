@@ -130,7 +130,7 @@ function FollowUpRow({ r, f }: { r: LabResult; f: FollowUp }) {
   const row = useRef<HTMLLIElement>(null)
   const unbooked = f.kind === 'suggested' || f.kind === 'cancelled'
   const focus = (sel: string) => setTimeout(() => row.current?.querySelector<HTMLElement>(sel)?.focus(), 0)
-  const toggle = () => { setBooking(!booking); if (!booking) focus('form h2') }
+  const toggle = () => { setBooking(!booking) }
   // Closing the form returns to the line it came from, which now says whether a visit is booked.
   const done = () => { setBooking(false); focus('.fu-name') }
   return (
@@ -217,7 +217,7 @@ function ResultItem({ r }: { r: LabResult }) {
         </div>
       )}
       <FollowUpStatus r={r} f={f} onBook={() => setBooking(true)} />
-      <Reveal>{booking && <BookForm preset={preset} taken={takenTimes(allAppointments)} onDone={() => setBooking(false)} />}</Reveal>
+      <Reveal>{booking && <BookForm preset={preset} taken={takenTimes(allAppointments)} onDone={() => { setBooking(false); window.setTimeout(() => document.querySelector<HTMLElement>(`[data-item="${r.id}"]`)?.focus(), 0) }} />}</Reveal>
     </li>
   )
 }

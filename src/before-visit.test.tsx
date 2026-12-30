@@ -77,7 +77,7 @@ describe('checking in', () => {
     expect(q('.error-box')!.textContent).toContain('Is the contact information right?')
     await pick('contact', 'change'); await next()
     expect(q('.error-box')!.textContent).toContain('Contact information: what changed?')
-    await click(byText('.error-box button', 'what changed')); expect(document.activeElement).toBe(q('input[name=contactNote]'))
+    await click(byText('.error-box a', 'what changed')); expect(document.activeElement).toBe(q('input[name=contactNote]'))
     await setValue(q('input[name=contactNote]') as HTMLInputElement, 'New phone SECRET-1'); await pick('plan', 'ok'); await next()
     expect(q('h2')!.textContent).toContain('Step 2 of 5')
     expect(document.activeElement).toBe(q('.checkin h2'))

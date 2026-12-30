@@ -95,10 +95,10 @@ describe('Care Team page', () => {
     const [msg, book] = [...card.querySelectorAll('.row a')].map(a => a.getAttribute('href')!.slice(1))
     await go(msg)
     expect($().querySelector<HTMLSelectElement>('form.card select[name=to]')!.value).toBe('park')
-    expect(document.activeElement?.textContent).toBe('New message')
+    expect(document.activeElement?.getAttribute('name')).toBe('topic')
     await go(book)
     expect($().querySelector<HTMLSelectElement>('form.card select')!.value).toBe('park')
-    expect(document.activeElement?.textContent).toBe('Book a visit')
+    expect(document.activeElement).toBe($().querySelector('form.form select'))
   })
 
   it('offers a call instead of a message on a limited record', async () => {

@@ -178,7 +178,7 @@ describe('pharmacy, reminders and topics', () => {
     const on = () => ($().querySelector('input[name=pharmacy]:checked') as HTMLInputElement).value
     await mount(); await signIn('sharing'); await go('choices/pharmacy')
     await click(byText('button', 'Add a pharmacy'))
-    expect(document.activeElement!.textContent).toBe('Add a pharmacy')
+    expect(document.activeElement).toBe(f('name'))
     await setValue(f('phone'), '12'); await click(byText('button', 'Save and use this pharmacy'))
     expect($().querySelectorAll('.pharmacy-form [role=alert]').length).toBe(3)
     expect(document.activeElement).toBe(f('name'))

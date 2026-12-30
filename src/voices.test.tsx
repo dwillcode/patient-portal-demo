@@ -85,7 +85,7 @@ describe('reporting an accessibility problem', () => {
   })
   it('opens from the menu search, and never offers a call', async () => {
     await mount(); await signIn('single'); await act(async () => setWritten('usr-jordan', true)); await go('settings/report')
-    expect(document.activeElement!.textContent).toBe('Report an accessibility problem')
+    expect(document.activeElement).toBe(q('select[name=report-page]'))
     expect(q('.report form')!.textContent).toContain("We won't call.")
   })
   it('offers a way in from the sign-in page', async () => {

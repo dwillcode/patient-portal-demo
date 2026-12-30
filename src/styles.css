@@ -509,7 +509,7 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 /* Before a visit: moving it, an earlier time, checking in. */
 .appt .act{display:flex;flex-direction:column;align-items:stretch;gap:8px}.appt-wide,.appt .earlier{grid-column:1/-1}.earlier:empty{display:none}
 .move{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:16px}
-.checkin{display:grid;gap:16px}.checkin>p{margin:0}.checkin h3{margin:8px 0 0}.checkin form,.checkin form>.fade-in{display:grid;gap:16px}.checkin form h2,.checkin form p,.checkin form .facts{margin:0}.checkin section>h2{margin:0 0 8px}.earlier .prep-note p.small{margin-top:10px}.choice legend{font-weight:600}.choice[aria-invalid] .seg-opt span{border-color:var(--bad)}.checkin .error-box .link-btn{color:inherit;text-align:start;text-decoration:underline;min-height:24px}.checkin .facts dd{overflow-wrap:anywhere}
+.checkin{display:grid;gap:16px}.checkin>p{margin:0}.checkin h3{margin:8px 0 0}.checkin form,.checkin form>.fade-in{display:grid;gap:16px}.checkin form h2,.checkin form p,.checkin form .facts{margin:0}.checkin section>h2{margin:0 0 8px}.earlier .prep-note p.small{margin-top:10px}.choice legend{font-weight:600}.choice[aria-invalid] .seg-opt span{border-color:var(--bad)}.checkin .facts dd{overflow-wrap:anywhere}
 .checkin-link{justify-self:start}
 @media(max-width:900px){.appt .act{flex-direction:row;flex-wrap:wrap}}
 
@@ -666,3 +666,6 @@ html{scroll-padding-bottom:calc(120px + var(--guide,0px))}.main-col{padding-bott
 .confirmed{list-style:none;margin:4px 0 0;padding:0;font-weight:400;font-size:.9375rem;color:var(--muted)}
 /* Add to calendar: a button that opens its choices below it. In a row of buttons, the open one takes a line of its own. */
 .add-cal.open{flex:1 1 100%}.cal-panel{max-width:34rem;margin-top:10px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}.cal-panel p{margin:0}.cal-panel ul{list-style:none;margin:10px 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.checkin .add-cal{margin:0 0 16px}.add-cal .btn,.appt .btn{padding-block:7px;line-height:1.3}.add-cal .btn{white-space:normal;height:auto;text-align:start}.cal-panel .btn{background:var(--card,transparent)}
+/* Errors: links in a list, the same words beside the field, and an outline on the field someone was sent to. */
+.error-box a{display:inline-block;color:inherit;font-weight:600;padding-block:6px;text-decoration:underline}.field-error,.checkin form .field-error{margin:0 0 8px}label+.field-error,.checkin form label+.field-error{margin:-8px 0 8px}.checkin form .sub+.field-error{margin-top:6px}
+:is(.slot,.seg-opt) input[data-arrived]+span,:is(input:not([type=radio]),select,textarea)[data-arrived],.checkline input[data-arrived]{outline:3px solid var(--accent);outline-offset:2px}
