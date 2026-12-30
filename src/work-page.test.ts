@@ -28,6 +28,7 @@ it('has working links, and pictures with descriptions', () => {
     if (h.startsWith('#')) expect(document.querySelector(h), h).not.toBeNull()
     else if (h.startsWith('https://github.com/dwillcode/patient-portal-demo/blob/main/')) expect(existsSync(h.split('/main/')[1]), h).toBe(true)
     else if (/^\.\.\/audit\/\w+\/$/.test(h)) expect(files()).toHaveProperty([`${h.slice(9)}index.html`])
+    else if (h.startsWith('tel:')) expect(a.textContent!.replace(/\D/g, '')).toBe(h.replace('tel:+1', ''))
     else if (!h.startsWith('https://')) expect(h).toMatch(/^\.\.\/(admin\/|audit\/|\?try=\w+#[\w/?=-]+)?$/)
   }
   for (const i of document.querySelectorAll('img')) { expect(existsSync(`public${i.getAttribute('src')}`)).toBe(true); expect(i.alt.length).toBeGreaterThan(20) }
