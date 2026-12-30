@@ -24,7 +24,7 @@ describe('accessibility in Spanish', () => {
       await mount()
       await chooseLanguage('es')
       expect(document.documentElement.lang).toBe('es')
-      expect($().querySelector('h1')?.textContent).toBe('Pruebe un portal del paciente como una de cuatro personas ficticias')
+      expect($().querySelector('h1')?.textContent).toBe('Pruebe un portal del paciente como una de cinco personas ficticias')
       await check(`${p.id} sign-in (es)`)
       await signIn(p.id)
       for (const a of p.access) {

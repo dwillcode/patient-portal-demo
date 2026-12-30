@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { canOpen, LIMITED_SECTIONS, personas, records } from './households'
+import { canOpen, LIMITED_SECTIONS, personaById, personas, records } from './households'
 import { readBundle } from '../fhir/results'
 
 describe('demo households', () => {
-  it('has the four account types asked for', () => {
-    expect(personas.map(p => p.id)).toEqual(['single', 'caregiver', 'parent', 'sharing'])
-    const [single, caregiver, parent] = personas
+  it('has the account types asked for', () => {
+    expect(personas.map(p => p.id)).toEqual(['single', 'caregiver', 'sharing', 'parent', 'teen'])
+    const [single, caregiver, , parent] = personas
     expect(single.access).toHaveLength(1)
     expect(caregiver.access.filter(a => a.relation === 'caregiver')).toHaveLength(1)
     expect(parent.access.filter(a => a.relation === 'parent').length).toBeGreaterThanOrEqual(2)
@@ -37,11 +37,11 @@ describe('demo households', () => {
   })
 
   it('limits a teen record to visits, bills, immunizations and account pages', () => {
-    const lucas = personas[2].access.find(a => a.recordId === 'lucas')!
+    const lucas = personaById('parent').access.find(a => a.recordId === 'lucas')!
     expect(lucas.level).toBe('limited')
     for (const s of ['messages', 'results', 'medications'] as const) expect(canOpen(lucas, s)).toBe(false)
     for (const s of LIMITED_SECTIONS) expect(canOpen(lucas, s)).toBe(true)
-    const sofia = personas[2].access.find(a => a.recordId === 'sofia')!
+    const sofia = personaById('parent').access.find(a => a.recordId === 'sofia')!
     expect(canOpen(sofia, 'messages')).toBe(true)
   })
 })

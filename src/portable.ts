@@ -13,10 +13,10 @@ import { LOINC, UCUM } from './fhir/types'
 export const PARTS = ['about', 'allergies', 'conditions', 'medications', 'immunizations', 'vitals', 'results', 'visits'] as const
 export type Part = (typeof PARTS)[number]
 
-/** What a parent can see of a teen's record: the same as on the Health summary page. */
+/** What a parent can always see of a teen's record: the same as on the Health summary page. */
 const LIMITED: Part[] = ['about', 'immunizations']
 export const partsFor = (access: Access): Part[] => 
-  access.level === 'full' ? PARTS.filter(p => (p === 'results' || p === 'medications' ? canOpen(access, p) : p === 'visits' ? wholeCare(access) : true)) : LIMITED
+  PARTS.filter(p => (p === 'results' || p === 'medications' ? canOpen(access, p) : p === 'visits' ? wholeCare(access) : access.level === 'full' || LIMITED.includes(p)))
 /** Drops anything the account can't see, whatever was asked for. */
 export const allowed = (access: Access, wanted: Part[]): Part[] => partsFor(access).filter(p => wanted.includes(p))
 
@@ -25,7 +25,7 @@ export function pastVisits(appointments: Appointment[]): { visit: Appointment; s
   return appointments
     .filter(a => a.status === 'Completed')
     .sort((a, b) => b.start.localeCompare(a.start))
-    .flatMap(visit => { const s = summaries[visit.id]; return s && s !== 'hidden' ? [{ visit, summary: s }] : [] })
+    .flatMap(visit => { const s = summaries[visit.id]; return s ? [{ visit, summary: s }] : [] })
 }
 
 const TERM = 'http://terminology.hl7.org/CodeSystem'

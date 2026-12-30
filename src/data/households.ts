@@ -1,5 +1,5 @@
 /**
- * SYNTHETIC DATA ONLY. Four demo accounts and the patient records each one
+ * SYNTHETIC DATA ONLY. Five demo accounts and the patient records each one
  * can open. Every person, number and note here is made up.
  *
  * - Single patient: Jordan Rivera, own record only.
@@ -7,6 +7,7 @@
  * - Sharing: Evelyn Bell, own record, and what Marcus can see of it.
  * - Parent: Alicia Moreno, own record plus Sofia (9), Mateo (6) and Lucas (15).
  *   Lucas is a teen, so the parent's access is limited by policy.
+ * - Teen: Lucas Moreno, own record, and which private parts Alicia can see of it.
  */
 import type { Bundle } from '../fhir/types'
 import * as jordan from './patient'
@@ -51,21 +52,23 @@ export interface Access {
   limitNote?: string
   /** Parts the patient chose not to share with this person. See choices.ts. */
   hidden?: Section[]
+  /** Private parts a teen chose to share with this parent. See choices.ts. */
+  shared?: Section[]
 }
 
 export interface Persona {
-  id: 'single' | 'caregiver' | 'parent' | 'sharing'
+  id: 'single' | 'caregiver' | 'sharing' | 'parent' | 'teen'
   title: string
   summary: string
   user: { id: string; name: string; username: string; phone: string }
   access: Access[]
 }
 
-/** Sections a limited (teen) proxy can open. The rest stay between the teen and the care team. */
+/** Sections a limited (teen) proxy can always open. The rest stay between the teen and the care team, unless the teen shares them. */
 export const LIMITED_SECTIONS: Section[] = ['home', 'appointments', 'care-team', 'billing', 'record', 'choices', 'settings', 'security', 'helper', 'asl', 'glossary', 'about']
 
 export function canOpen(a: Access, s: Section): boolean {
-  return (a.level === 'full' || LIMITED_SECTIONS.includes(s)) && !a.hidden?.includes(s)
+  return (a.level === 'full' || LIMITED_SECTIONS.includes(s) || !!a.shared?.includes(s)) && !a.hidden?.includes(s)
 }
 
 const clinicAddr = 'Oakridge Family Medicine, suite 210'
@@ -215,18 +218,40 @@ const mateo: RecordData = {
   highlight: { title: "Mateo's flu shot is up to date", points: [{ text: 'His next well-child visit is due by March.', about: 'mateo' }, { text: 'You can book it now.', noBooking: '' }], href: '#appointments/new', cta: 'Book a visit' },
 }
 
+const lcRef = { reference: 'Patient/lucas', display: 'Lucas Moreno' }
 const lucas: RecordData = {
-  patient: { id: 'lucas', name: 'Lucas Moreno', preferred: 'Lucas', dob: '2011-04-28', mrn: 'OFM-6620-0389', phone: alicia.patient.phone, email: alicia.patient.email, address: kidAddr, ...plan('66190-0389'), pcp: 'Dr. Nina Shah', pcpId: 'shah' },
+  patient: { id: 'lucas', name: 'Lucas Moreno', preferred: 'Lucas', dob: '2011-04-28', mrn: 'OFM-6620-0389', phone: '(555) 010-0389', email: 'lucas.moreno@example.com', address: kidAddr, ...plan('66190-0389'), pcp: 'Dr. Nina Shah', pcpId: 'shah' },
   appointments: [
     { id: 'lm1', providerId: 'shah', type: 'Sports physical', start: '2027-01-13T10:40', minutes: 30, mode: 'In person', status: 'Upcoming', location: peds, note: 'Bring the school athletic form.' },
     { id: 'lm0', providerId: 'shah', type: 'Sick visit', start: '2026-05-01T15:40', minutes: 15, mode: 'In person', status: 'Completed', location: peds },
   ],
-  threads: [],
-  medications: [],
-  summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-12' }, { name: 'HPV, dose 2', date: '2025-11-03' }, { name: 'MenACWY', date: '2023-05-08' }, { name: 'Tdap', date: '2023-05-08' }] },
+  // Private: Alicia sees these only if Lucas shares them.
+  threads: [
+    {
+      id: 'lt1', providerId: 'shah', subject: 'Talking to you alone at my physical', unread: true,
+      messages: [
+        { id: 'lm1m', from: 'patient', at: '2026-12-15T16:20', body: "I get really nervous before games and I'm not sleeping well. Can I talk to you about it at my physical, without my mom in the room?" },
+        { id: 'lm2m', from: 'shah', at: '2026-12-16T10:05', body: 'Yes. Part of every teen visit is just you and me, so you won\'t have to ask in front of anyone. If it gets harder before January 13, write to me here and we will find an earlier time. If you ever feel unsafe, call or text 988, day or night.' },
+      ],
+    },
+  ],
+  medications: [
+    { id: 'lrx1', name: 'Adapalene gel', dose: '0.3%', directions: 'Put a thin layer on clean, dry skin at bedtime', prescriber: 'Dr. Nina Shah', refillsLeft: 2, lastFilled: '2026-11-10', forCondition: 'Acne' },
+  ],
+  summary: { ...blank, conditions: ['Acne'], immunizations: [{ name: 'Influenza', date: '2026-10-12' }, { name: 'HPV, dose 2', date: '2025-11-03' }, { name: 'MenACWY', date: '2023-05-08' }, { name: 'Tdap', date: '2023-05-08' }], vitals: [{ label: 'Blood pressure', value: '112/68', unit: 'mmHg', date: '2026-05-01' }, { label: 'Pulse', value: '64', unit: 'bpm', date: '2026-05-01' }] },
   statements: [{ id: 'lms1', date: '2026-05-01', service: 'Sick visit', charged: 145, insurancePaid: 145, adjustments: 0, youOwe: 0, status: 'Paid' }],
-  bundle: bundleOf([]),
+  bundle: bundleOf([
+    {
+      resourceType: 'DiagnosticReport', id: 'lc-dr-hgb', status: 'final',
+      code: { coding: [{ system: LOINC, code: '718-7', display: 'Hemoglobin check' }], text: 'Hemoglobin check' },
+      subject: lcRef, effectiveDateTime: '2026-05-01T16:10:00-05:00', issued: '2026-05-01T18:00:00-05:00',
+      performer: [lab], resultsInterpreter: [{ reference: 'Practitioner/shah', display: 'Dr. Nina Shah' }], result: [ref('lc-hgb-2026-05')],
+      conclusion: 'Normal. Being tired was from the virus, not from low iron.',
+    },
+    makeObs(lcRef)('lc-hgb-2026-05', '718-7', 'Hemoglobin', '2026-05-01', 14.2, 'g/dL', { low: 13.0, high: 16.0 }, 'N'),
+  ]),
   highlight: { title: "Lucas's sports physical is on January 13", visitId: 'lm1', points: [{ text: 'Bring the school athletic form.', about: 'lucas' }, { text: "Some parts of a teen's record stay private between the teen and the care team." }], href: '#appointments/lm1', cta: 'See appointments' },
+  own: { title: 'Your sports physical is on January 13', visitId: 'lm1', points: [{ text: 'Bring the school athletic form.' }, { text: 'Dr. Shah answered your private message.', go: { words: 'private message', href: '#messages/lt1' } }, { text: 'You choose if your mother Alicia can see your messages, results and medicines. Look under Your choices.', go: { words: 'Your choices', href: '#choices/sharing' } }], href: '#appointments/lm1', cta: 'See appointments' },
 }
 
 // Alicia is also legal guardian of her niece, who shares Sofia's name.
@@ -253,8 +278,9 @@ const jordanData: RecordData = {
 
 export const records: Record<string, RecordData> = { jordan: jordanData, marcus, evelyn, alicia, sofia, mateo, lucas, 'sofia-c': sofiaC }
 
-const teenNote = 'Lucas is 15. Under the clinic\'s teen privacy policy, parents can see visits, bills and immunizations, while messages, results and medications stay between Lucas and the care team.'
+const teenNote = 'Lucas is 15. Under the clinic\'s teen privacy policy, parents can see visits, bills and immunizations. Messages, results and medications stay between Lucas and the care team, unless Lucas shares them.'
 
+/** In the order the sign-in page shows them, with each family together. */
 export const personas: Persona[] = [
   {
     id: 'single', title: 'Single patient', summary: 'Jordan manages their own care: diabetes follow-ups, results and refills.',
@@ -270,6 +296,11 @@ export const personas: Persona[] = [
     ],
   },
   {
+    id: 'sharing', title: 'Patient who shares access', summary: 'Evelyn chooses which parts of her record her son Marcus can see.',
+    user: { id: 'usr-evelyn', name: 'Evelyn Bell', username: 'ebell.demo', phone: evelyn.patient.phone },
+    access: [{ recordId: 'evelyn', relation: 'self', label: 'You', level: 'full' }],
+  },
+  {
     id: 'parent', title: 'Parent of three', summary: 'Alicia manages care for Sofia (9), Mateo (6) and Lucas (15), whose record is partly private, and for her niece, also named Sofia (4).',
     user: { id: 'usr-alicia', name: 'Alicia Moreno', username: 'amoreno.demo', phone: alicia.patient.phone },
     access: [
@@ -281,9 +312,9 @@ export const personas: Persona[] = [
     ],
   },
   {
-    id: 'sharing', title: 'Patient who shares access', summary: 'Evelyn chooses which parts of her record her son Marcus can see.',
-    user: { id: 'usr-evelyn', name: 'Evelyn Bell', username: 'ebell.demo', phone: evelyn.patient.phone },
-    access: [{ recordId: 'evelyn', relation: 'self', label: 'You', level: 'full' }],
+    id: 'teen', title: 'Teen with private records', summary: 'Lucas (15) decides if his mother Alicia can see his messages, results and medicines.',
+    user: { id: 'usr-lucas', name: 'Lucas Moreno', username: 'lmoreno.demo', phone: lucas.patient.phone },
+    access: [{ recordId: 'lucas', relation: 'self', label: 'You', level: 'full' }],
   },
 ]
 

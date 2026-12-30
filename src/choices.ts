@@ -14,6 +14,8 @@ export const SHAREABLE = ['appointments', 'messages', 'results', 'medications', 
 export type Shareable = (typeof SHAREABLE)[number]
 export type Timing = 'now' | 'reviewed'
 export type RemindBy = 'text' | 'email' | 'both' | 'none'
+/** The parts that stay private between a teen and the care team until the teen shares them. The clinic's policy keeps the rest open to a parent. */
+export const TEEN_PARTS = ['messages', 'results', 'medications'] as const satisfies readonly Shareable[]
 interface Sharing { hidden: Shareable[]; stopped: boolean }
 
 export interface Pharmacy { id: string; name: string; address: string; phone?: string }
@@ -45,13 +47,15 @@ export const useChoices = () => useSyncExternalStore(l => { listeners.add(l); re
 
 const key = (recordId: string, userId: string) => `${recordId}/${userId}`
 const OPEN: Sharing = { hidden: [], stopped: false }
+const TEEN: Sharing = { hidden: [...TEEN_PARTS], stopped: false }
+const isTeens = (recordId: string, userId: string) => personas.some(p => p.user.id === userId && p.access.some(a => a.recordId === recordId && a.level === 'limited'))
 
 export const timingOf = (c: Choices, userId: string): Timing => c.timing[userId] ?? 'now'
 export const remindOf = (c: Choices, userId: string): RemindBy => c.remind[userId] ?? 'text'
 const NO_OWN: Pharmacy[] = []
 export const ownPharmacies = (c: Choices, recordId: string): Pharmacy[] => c.ownPharmacies[recordId] ?? NO_OWN
 export const pharmacyOf = (c: Choices, recordId: string): Pharmacy => [...PHARMACIES, ...ownPharmacies(c, recordId)].find(p => p.id === c.pharmacy[recordId]) ?? PHARMACIES[0]
-export const sharingOf = (c: Choices, recordId: string, userId: string): Sharing => c.sharing[key(recordId, userId)] ?? OPEN
+export const sharingOf = (c: Choices, recordId: string, userId: string): Sharing => c.sharing[key(recordId, userId)] ?? (isTeens(recordId, userId) ? TEEN : OPEN)
 
 const NO_NEEDS: Accommodations = {}
 export const needsOf = (c: Choices, recordId: string): Accommodations => c.needs[recordId] ?? NO_NEEDS
@@ -86,6 +90,10 @@ export function effective(p: Persona, c: Choices): Persona {
   return {
     ...p,
     access: p.access.flatMap((a): Access[] => {
+      if (a.level === 'limited') {
+        const { hidden } = sharingOf(c, a.recordId, p.user.id), shared = TEEN_PARTS.filter(s => !hidden.includes(s))
+        return [shared.length ? { ...a, shared } : a]
+      }
       if (a.relation !== 'caregiver') return [a]
       const s = sharingOf(c, a.recordId, p.user.id)
       return s.stopped ? [] : s.hidden.length ? [{ ...a, hidden: s.hidden }] : [a]
@@ -93,13 +101,13 @@ export function effective(p: Persona, c: Choices): Persona {
   }
 }
 
-/** The people someone gave access to their own record. */
+/** The people whose access to a record its patient can change: anyone they invited, and a teen's parent. */
 export const grantsOn = (recordId: string) =>
-  personas.flatMap(p => p.access.filter(a => a.recordId === recordId && a.relation === 'caregiver').map(access => ({ user: p.user, access })))
+  personas.flatMap(p => p.access.filter(a => a.recordId === recordId && (a.relation === 'caregiver' || a.level === 'limited')).map(access => ({ user: p.user, access })))
 
 /**
  * Visit summaries, check-in and visit preparation mix visits, messages,
  * results, medicines and conditions on one page. So they open only for someone
- * who can see all of those; one closed part closes them too.
+ * who can see all of those; one closed part closes them too. A teen's parent never can.
  */
 export const wholeCare = (a: Access) => a.level === 'full' && SHAREABLE.every(s => s === 'billing' || canOpen(a, s))

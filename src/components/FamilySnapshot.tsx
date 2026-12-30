@@ -1,3 +1,4 @@
+import { TEEN_PARTS } from '../choices'
 import { useEffect, useState } from 'react'
 import { canOpen, records } from '../data/households'
 import { audit } from '../security/audit'
@@ -74,7 +75,7 @@ export function FamilySnapshot() {
                 </span>
               </div>
               <TodoList items={items} count={count} person={pt.name} />
-              {a.level === 'limited' && <p className="small"><NameIn text={f.private(pt.preferred)} recordId={a.recordId} /></p>}
+              {a.level === 'limited' && <p className="small"><NameIn text={a.shared ? `${t.choices.sharedParts(pt.preferred, a.shared.map(s => t.routes[s]))} ${f.privateRest(pt.preferred, TEEN_PARTS.filter(s => !canOpen(a, s)).map(s => t.routes[s]))}` : f.private(pt.preferred)} recordId={a.recordId} /></p>}
               {hidden.length > 0 && <p className="muted small">{f.notShared(hidden.map(s => t.routes[s]).join(', '))}</p>}
               <div className="row">
                 <QuickActions recordId={a.recordId} />

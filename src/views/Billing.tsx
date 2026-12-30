@@ -1,3 +1,4 @@
+import { grantsOn } from '../choices'
 import { ReachPractice } from '../components/Reach'
 import { Terms } from '../components/Terms'
 import { Badge, Card, Masked, PageHead } from '../components/ui'
@@ -28,6 +29,8 @@ function Bills() {
   const x = t.billing
   const { practice, features } = useConfig()
   const { patient } = data
+  /** For a teen: whoever the bills go to. */
+  const parent = access.relation === 'self' ? grantsOn(patient.id).find(g => g.access.relation === 'parent') : undefined
   const plans = payments.filter(p => p.plan)
   const dueOn = statements.find(s => s.status === 'Due')
   const due = sum(dueBills(statements))
@@ -37,6 +40,7 @@ function Bills() {
     <>
       <PageHead title={x.title} lead={<NameIn text={x.lead(who, practice.name)} />} />
       {access.relation === 'parent' && <p className="note">{x.parent(<PersonLink recordId={patient.id}>{patient.preferred}</PersonLink>, <PersonLink recordId={persona.access[0].recordId} />)}</p>}
+      {parent && <p className="note">{x.teen(parent.user.name)}</p>}
       {access.relation === 'caregiver' && <p className="note">{x.caregiver(<PersonLink recordId={patient.id} />, <PersonLink recordId={patient.id}>{patient.preferred}</PersonLink>)}</p>}
       <div className="grid2">
         <Card className={due > 0 ? 'balance due' : 'balance'}>

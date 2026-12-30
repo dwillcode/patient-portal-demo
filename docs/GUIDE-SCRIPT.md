@@ -81,7 +81,7 @@ The words are in `src/guide/stops.ts`, in English and Spanish. This page lists t
 - **Evidence:** Same-name children and the teen record: `src/personas.test.tsx`. Consent forms: `docs/CASE-STUDY.md`.
 - **Your words needed:** Have you seen a mix-up between two patients with the same name, or built something to prevent one?
 
-## 16. Four kinds of access
+## 16. Five kinds of access
 
 - **Evidence:** Every screen of every account: `src/a11y-personas.test.tsx`. Server checks: `docs/THREAT-MODEL.md`.
 - **Your words needed:** Why did you want the demo to show families, and not one patient?

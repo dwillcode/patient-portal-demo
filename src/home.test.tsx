@@ -105,10 +105,10 @@ describe('message buttons', () => {
 describe('the first screen and the numbered list', () => {
   it('says what the demo is, offers each person once, and comes back to the same one', async () => {
     await mount()
-    expect($().querySelector('h1')!.textContent).toBe('Try a patient portal as one of four made-up people')
+    expect($().querySelector('h1')!.textContent).toBe('Try a patient portal as one of five made-up people')
     expect($().querySelectorAll('.how li').length).toBe(3)
     const names = [...$().querySelectorAll('[data-persona]')].map(b => b.textContent)
-    expect(names).toEqual(['Jordan Rivera', 'Marcus Bell', 'Alicia Moreno', 'Evelyn Bell'].map(n => `Continue as ${n}`))
+    expect(names).toEqual(['Jordan Rivera', 'Marcus Bell', 'Evelyn Bell', 'Alicia Moreno', 'Lucas Moreno'].map(n => `Continue as ${n}`))
     await click($().querySelector('[data-persona=parent]'))
     expect($().querySelector('.code-card')!.textContent).toContain('Signing in as Alicia Moreno')
     await click(byText('button', 'Pick someone else'))

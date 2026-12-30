@@ -47,6 +47,7 @@ function AccessCard() {
         {access.expires && <div><dt>{x.ends}</dt><dd>{fmtDate(access.expires)}{access.relation === 'caregiver' ? x.unlessRenewed : ''}</dd></div>}
       </dl>
       {access.limitNote && <p className="small"><NameIn text={td(access.limitNote)} /></p>}
+      {access.shared && <p className="small"><NameIn text={t.choices.sharedParts(data.patient.preferred, access.shared.map(s => t.routes[s]))} /></p>}
       {access.hidden && <p className="small"><NameIn text={t.choices.notShared(data.patient.preferred, access.hidden.map(s => t.routes[s]))} /></p>}
       <p className="muted small">{x.logged}</p>
     </Card>

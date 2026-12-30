@@ -81,7 +81,7 @@ describe('copies to take away', () => {
 
 describe('visit summaries', () => {
   it('has a short version for each, in both languages', async () => {
-    for (const [id, s] of Object.entries(summaries)) if (s !== 'hidden') {
+    for (const [id, s] of Object.entries(summaries)) {
       expect(s.easy.length, id).toBeGreaterThan(2)
       for (const e of s.easy) { expect(e.split(/[.] /).every(x => x.split(' ').length <= 16), e).toBe(true); expect(dataEs[e], e).toBeTruthy() }
     }

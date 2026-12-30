@@ -669,3 +669,5 @@ html{scroll-padding-bottom:calc(120px + var(--guide,0px))}.main-col{padding-bott
 /* Errors: links in a list, the same words beside the field, and an outline on the field someone was sent to. */
 .error-box a{display:inline-block;color:inherit;font-weight:600;padding-block:6px;text-decoration:underline}.field-error,.checkin form .field-error{margin:0 0 8px}label+.field-error,.checkin form label+.field-error{margin:-8px 0 8px}.checkin form .sub+.field-error{margin-top:6px}
 :is(.slot,.seg-opt) input[data-arrived]+span,:is(input:not([type=radio]),select,textarea)[data-arrived],.checkline input[data-arrived]{outline:3px solid var(--accent);outline-offset:2px}
+/* Sign-in: the person on their own takes a full row, so each family's two cards sit side by side. */
+.people>li:first-child{grid-column:1/-1}
