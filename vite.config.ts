@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { checksPlugin, RUN, saving } from './checks'
+import { auditPlugin } from './audit/pages'
 
 /**
  * Hosts like GitHub Pages can't send response headers, so for those builds
@@ -26,8 +27,8 @@ const cspMeta = (): Plugin => ({
 // base './' so the build runs from any static host or sub-path.
 export default defineConfig({
   base: './',
-  plugins: [react(), cspMeta(), checksPlugin()],
-  // Three pages: the patient portal, the admin app and the features page, which has no app code. bundles.test.ts checks neither app carries the other's code.
-  build: { sourcemap: false, target: 'es2022', rollupOptions: { input: { portal: 'index.html', admin: 'admin/index.html', features: 'features/index.html' } } },
+  plugins: [react(), cspMeta(), checksPlugin(), auditPlugin(process.env.CSP_META === '1' ? CSP : undefined)],
+  // The patient portal, the admin app, the features page and the audit page. The last two have no app code. bundles.test.ts checks neither app carries the other's code.
+  build: { sourcemap: false, target: 'es2022', rollupOptions: { input: { portal: 'index.html', admin: 'admin/index.html', features: 'features/index.html', audit: 'audit/index.html' } } },
   test: { environment: 'node', ...(saving && { reporters: ['default', 'json'], outputFile: { json: RUN }, setupFiles: ['./src/count-scans.ts'] }) },
 } as any)
