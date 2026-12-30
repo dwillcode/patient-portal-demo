@@ -4,7 +4,7 @@
 
 A working front end for a secure patient portal, built with AI-driven development by an engineer with years of patient-engagement software experience. Every person, clinic and number in it is synthetic.
 
-**What a visitor can do:** pick one of four demo accounts (a single patient, a caregiver for a parent, the parent who shares that access, or a parent of three children), sign in with a second-factor code, see upcoming visits, book or cancel one, read and send secure messages (with encrypted drafts and attachment checks), review lab results with a plain-language note on each one, book a follow-up straight from a result and track it until the visit is done, request refills, view statements, and open a Security page that shows the session's own tamper-evident access log.
+**What a visitor can do:** pick one of five demo accounts (a single patient, a caregiver for a parent, the parent who shares that access, a parent of three children, or her teenage son), sign in with a second-factor code, see upcoming visits, book or cancel one, read and send secure messages (with encrypted drafts and attachment checks), review lab results with a plain-language note on each one, book a follow-up straight from a result and track it until the visit is done, request refills, view statements, and open a Security page that shows the session's own tamper-evident access log.
 
 **Also:** English and Spanish (with room for more languages), a family view on Home for caregivers and parents, display settings (text up to 200%, line and letter spacing, a narrow page, high contrast, reduced motion, larger buttons), a longer inactivity timeout if needed, read-aloud and easy-read result notes, interpreter and caption requests at booking, and text and relay options beside every clinic phone number. Add `?lang=es` to the address to open the demo in Spanish.
 
@@ -39,7 +39,7 @@ npm run build    # static build in dist/, deployable to any static host
 | `src/prefs.ts` | Display and session settings, saved per account on the device |
 | `docs/AI-WORKFLOW.md` | How the build used AI, and where the engineer's decisions sit |
 
-## Four demo accounts
+## Five demo accounts
 
 | Account | Who | Records it can open |
 |---|---|---|
@@ -47,8 +47,9 @@ npm run build    # static build in dist/, deployable to any static host
 | Caregiver with proxy access | Marcus Bell | His own, and his mother Evelyn's (full access granted by Evelyn, with an end date) |
 | Patient who shares access | Evelyn Bell | Her own. She chooses what Marcus can see of it |
 | Parent of three | Alicia Moreno | Her own, Sofia's (9) and Mateo's (6) in full, Lucas's (15) with limited access, and her niece's, who is also named Sofia Moreno (4), as legal guardian |
+| Teen with private records | Lucas Moreno (15) | His own. He chooses whether Alicia can see his messages, results and medications |
 
-Each record has a profile photo, the kind a clinic takes at the new-patient visit; in the demo each one is an AI-generated picture of a person who doesn't exist, and all eight come from one image that's easy to swap (see Changing the profile photos below). A record switcher in the top bar opens any record the account can see and lists each person with their photo, name, date of birth and relationship, so the two Sofia Morenos can't be confused. A banner under it always repeats the photo, name and date of birth of the open record, and says on what authority it's open. Every switch, and every page viewed afterwards, is written to the access log under the account holder's name with the patient's record named, for example `Patient/evelyn/results`. Lucas's record follows a typical teen privacy policy: a parent sees visits, bills and immunizations, while messages, results and medications stay between Lucas and the care team and show a plain explanation instead. Messages sent on someone else's record are signed "Marcus Bell for Evelyn". Results, follow-up booking and plain-language notes work on every record and name whose result it is ("Evelyn's result is 5.8 mIU/L…").
+Each record has a profile photo, the kind a clinic takes at the new-patient visit; in the demo each one is an AI-generated picture of a person who doesn't exist, and all eight come from one image that's easy to swap (see Changing the profile photos below). A record switcher in the top bar opens any record the account can see and lists each person with their photo, name, date of birth and relationship, so the two Sofia Morenos can't be confused. A banner under it always repeats the photo, name and date of birth of the open record, and says on what authority it's open. Every switch, and every page viewed afterwards, is written to the access log under the account holder's name with the patient's record named, for example `Patient/evelyn/results`. Lucas's record follows a typical teen privacy policy: a parent sees visits, bills and immunizations, while messages, results and medications stay between Lucas and the care team and show a plain explanation instead, unless Lucas signs in and shares them under Your choices. Messages sent on someone else's record are signed "Marcus Bell for Evelyn". Results, follow-up booking and plain-language notes work on every record and name whose result it is ("Evelyn's result is 5.8 mIU/L…").
 
 ## Family view
 
@@ -95,7 +96,7 @@ Each past visit in Appointments has a summary: the reason, what was decided, num
 
 - **Printing:** black on white with no menus or buttons, with or without the note. Definitions print as a list, because nothing can be tapped on paper.
 - **Spanish:** the summary is translated. The note stays in English and is marked as English, so screen readers pronounce it correctly; its definitions are in Spanish.
-- **Teens:** a parent sees that a visit happened, but its summary isn't in the site's code at all.
+- **Teens:** a parent sees that a visit happened, but can't open its summary, whatever the teen shares. The teen can. There's no server in this demo, so the made-up text is in the site's files; a real server would never send it to a parent.
 - **Admin app:** there's no switch to hide notes, because patients have a right to them.
 
 The text is in `src/data/summaries.ts`.
@@ -110,7 +111,7 @@ From Health summary, a patient can choose which parts to take, then:
 - **Download a file:** a FHIR R4 file (`health-record.json`) that another health system could read. Every entry is marked as test data. It's in English in both languages.
 - **Share with a doctor (simulated):** a code that lasts 1 hour, 1 day or 7 days and can be stopped early. "See what they see" shows the other person's view. Nothing leaves the browser.
 
-Each is in the access log, without the code or who it was for. `src/portable.ts` decides which parts can leave, so all three follow the same rule: for a teen, a parent gets only contact information and immunizations. The practice can turn share codes off in the admin app, but not printing or downloading, because patients have a right to a copy.
+Each is in the access log, without the code or who it was for. `src/portable.ts` decides which parts can leave, so all three follow the same rule: for a teen, a parent gets only contact information and immunizations, plus results or medications if the teen shares them. The practice can turn share codes off in the admin app, but not printing or downloading, because patients have a right to a copy.
 
 ## Clearer bills
 
@@ -140,7 +141,7 @@ For people looking at the work, not patients. "Take the guided tour" on the sign
 
 ## Your choices
 
-- **Who can see your record:** Evelyn can turn off visits, messages, results, medicines, health summary or bills for Marcus, or stop all sharing. Sign out and back in as Marcus to see the difference.
+- **Who can see your record:** Evelyn can turn off visits, messages, results, medicines, health summary or bills for Marcus, or stop all sharing. Sign out and back in as Marcus to see the difference. Lucas has the same page with three switches, for messages, results and medications, all off to start with. The clinic's teen privacy policy keeps visits, bills and immunizations open to Alicia, so those have no switch.
 - **When results show:** right away (the default), or after a doctor has reviewed them. A waiting result is always mentioned and can be opened early.
 - **Preferred pharmacy**, used for refills: pick a made-up one, or add your own and edit or remove it later. Check-in links here too. Nothing is checked with a real pharmacy.
 - **Reminders (simulated):** by text, by email, both or none, with a preview of each. They never name a condition, test or medicine.

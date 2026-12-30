@@ -25,7 +25,7 @@ export interface Summary {
   note: [part: 'History' | 'Exam' | 'Assessment' | 'Plan', text: string][]
 }
 
-export const summaries: Record<string, Summary | 'hidden'> = {
+export const summaries: Record<string, Summary> = {
   a3: {
     why: 'A yearly physical and a check on type 2 diabetes.',
     decided: [
@@ -196,5 +196,30 @@ export const summaries: Record<string, Summary | 'hidden'> = {
       ['Plan', 'Allergy added to the chart. Earlier vaccine records reviewed. Kindergarten vaccines before August 2027.'],
     ],
   },
-  lm0: 'hidden',
+  // Private: opens only for Lucas, never for a parent. See wholeCare in choices.ts.
+  lm0: {
+    why: 'A sore throat, and feeling tired for a week.',
+    decided: [
+      'The strep test was negative. This is a virus, so antibiotics would not help.',
+      'A blood test for low iron was normal.',
+      'You have acne on your face. We started a gel to use at bedtime.',
+    ],
+    steps: [
+      { text: 'Rest, and drink plenty of water until your throat feels better.' },
+      { text: 'Use the gel every night. It can take 8 to 12 weeks to work.', to: { go: 'medications' } },
+      { text: 'Come back for a sports physical before the season.', to: { go: 'visit', id: 'lm1', providerId: 'shah' } },
+    ],
+    watch: 'You have trouble breathing or swallowing, or a fever for more than 3 days.',
+    easy: [
+      'Your sore throat is from a virus. It will go away by itself.',
+      'Your blood test was normal.',
+      'Next: use the skin gel every night, and come back for a sports physical.',
+    ],
+    note: [
+      ['History', 'Sore throat and fatigue for 7 days. No cough or rash. Time alone with the patient at this visit, as at every teen visit. Asked about treatment for acne.'],
+      ['Exam', 'Blood pressure 112/68, pulse 64. Throat red, no exudate. No swollen glands. Mild acne on the forehead and cheeks.'],
+      ['Assessment', 'Viral pharyngitis, rapid strep negative. Hemoglobin 14.2, normal. Mild acne.'],
+      ['Plan', 'Supportive care. Adapalene 0.3% gel nightly. Sports physical before the season.'],
+    ],
+  },
 }

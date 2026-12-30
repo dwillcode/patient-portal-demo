@@ -5,7 +5,7 @@ import axe from 'axe-core'
 import { $, byText, chooseLanguage, click, go, mount, openRecord, signIn, until, logDone } from './test-helpers'
 import { audit } from './security/audit'
 import { records } from './data/households'
-import { summaries, type Summary } from './data/summaries'
+import { summaries } from './data/summaries'
 import { dataEs } from './i18n/data-es'
 import { readBundle } from './fhir/results'
 import { DEFAULT_CONFIG } from './config/schema'
@@ -13,7 +13,7 @@ import { PUBLISHED_KEY } from './config/live'
 
 const q = (s: string) => $().querySelector<HTMLElement>(s)
 const row = (id: string) => q(`[data-item="${id}"]`)!.closest('li')!
-const written = Object.entries(summaries).filter((e): e is [string, Summary] => e[1] !== 'hidden')
+const written = Object.entries(summaries)
 const axeOk = async () => expect((await axe.run($(), { rules: { 'color-contrast': { enabled: false } } })).violations.map(v => `${v.id}: ${v.nodes[0].html}`)).toEqual([])
 afterEach(() => vi.restoreAllMocks())
 
@@ -21,9 +21,6 @@ describe('summary data', () => {
   it('covers every completed visit, and nothing else', () => {
     const done = Object.values(records).flatMap(r => r.appointments.filter(a => a.status === 'Completed').map(a => a.id))
     expect(Object.keys(summaries).sort()).toEqual(done.sort())
-  })
-  it("never puts a teen's private visit in the page's code", () => {
-    for (const a of records.lucas.appointments) if (a.status === 'Completed') expect(summaries[a.id]).toBe('hidden')
   })
   it('is translated, except the note', () => {
     const shown = written.flatMap(([, s]) => [s.why, ...s.decided, ...s.steps.map(x => x.text), ...(s.watch ? [s.watch] : [])])

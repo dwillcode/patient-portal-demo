@@ -9,7 +9,7 @@ import { Radio } from '../components/Radio'
 import { NeedsFields } from '../components/Needs'
 import { Reveal } from '../components/Reveal'
 import { Terms, TermScope } from '../components/Terms'
-import { grantsOn, needsOf, setNeeds, setWritten, writtenOf, remindOf, setRemind, setSharing, setTiming, SHAREABLE, sharingOf, timingOf, useChoices, type RemindBy, type Shareable, type Timing } from '../choices'
+import { grantsOn, needsOf, setNeeds, setWritten, writtenOf, remindOf, setRemind, setSharing, setTiming, SHAREABLE, sharingOf, TEEN_PARTS, timingOf, useChoices, type RemindBy, type Shareable, type Timing } from '../choices'
 import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { fmtDate, fmtDay, fmtTime } from '../lib'
@@ -49,14 +49,15 @@ function SharingPart() {
   if (!self) {
     return (
       <Part id="sharing" title={x.yourAccess}>
-        <p><NameIn text={access.relation === 'caregiver' ? x.theyChoose(data.patient.preferred) : x.policy} /></p>
+        <p><NameIn text={access.relation === 'caregiver' ? x.theyChoose(data.patient.preferred) : access.level === 'limited' ? x.policyTeen(data.patient.preferred) : x.policy} /></p>
+        {access.shared && <p><NameIn text={x.sharedParts(data.patient.preferred, access.shared.map(s => t.routes[s]))} /></p>}
         {access.hidden && <p><NameIn text={x.notShared(data.patient.preferred, access.hidden.map(s => t.routes[s]))} /></p>}
       </Part>
     )
   }
   const grants = grantsOn(data.patient.id)
   return (
-    <Part id="sharing" title={x.who} stop="sharing">
+    <Part id="sharing" title={x.who} stop={grants.some(g => g.access.level === 'limited') ? undefined : 'sharing'}>
       {grants.length ? grants.map(g => <Grant key={g.user.id} {...g} />) : <p>{x.nobody(practice.phone)}</p>}
     </Part>
   )
@@ -69,7 +70,8 @@ function Grant({ user, access }: ReturnType<typeof grantsOn>[number]) {
   const { features } = useConfig()
   const [asking, setAsking] = useState(false)
   const { hidden, stopped } = sharingOf(useChoices(), recordId, user.id)
-  const parts = SHAREABLE.filter(s => s !== 'billing' || features.billing)
+  const teen = access.level === 'limited'
+  const parts = teen ? TEEN_PARTS : SHAREABLE.filter(s => s !== 'billing' || features.billing)
 
   const turn = (s: Shareable, on: boolean) => {
     setSharing(recordId, user.id, { hidden: SHAREABLE.filter(k => (k === s ? !on : hidden.includes(k))) })
@@ -94,8 +96,9 @@ function Grant({ user, access }: ReturnType<typeof grantsOn>[number]) {
       ) : (
         <>
           <p className="muted small">{x.since(fmtDate(access.grantedOn!), fmtDate(access.expires!))}</p>
+          {teen && <p>{x.teenAlways(user.name)}</p>}
           <fieldset className="setting">
-            <legend>{x.canSee(user.name)}</legend>
+            <legend>{teen ? x.teenChoose(user.name) : x.canSee(user.name)}</legend>
             {parts.map(s => (
               <div key={s} className="setting">
                 <label className="switch"><input type="checkbox" role="switch" name={`share-${s}`} checked={!hidden.includes(s)} aria-describedby={`share-${s}-hint`} onChange={e => turn(s, e.target.checked)} /><span>{t.routes[s]}</span></label>
@@ -103,8 +106,8 @@ function Grant({ user, access }: ReturnType<typeof grantsOn>[number]) {
               </div>
             ))}
           </fieldset>
-          <p className="note small"><Terms text={x.mixed(user.name)} /></p>
-          {asking ? (
+          <p className="note small"><Terms text={teen ? x.teenNever(user.name) : x.mixed(user.name)} /></p>
+          {teen ? <p className="note small"><Terms text={x.teenSafety} /></p> : asking ? (
             <div className="confirm" role="group" aria-label={x.stopQ(user.name)}>
               <span>{x.stopQ(user.name)}</span>
               <button type="button" className="btn danger sm" onClick={() => stop(true)}>{x.stopYes}</button>

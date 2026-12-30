@@ -50,7 +50,7 @@ export function Appointments() {
   const summary = pastVisit && summaries[pastVisit.id]
   const arriving = appointments.find(a => a.id === inId && canCheckIn(a))
   const visit = appointments.find(a => a.id === id && a.status === 'Upcoming' && canPrepare(a.id))
-  if (pastVisit && summary && summary !== 'hidden' && wholeCare(access)) return <VisitSummary visit={pastVisit} summary={summary} />
+  if (pastVisit && summary && wholeCare(access)) return <VisitSummary visit={pastVisit} summary={summary} />
   if (video && wholeCare(access)) return <VideoVisit visit={video} />
   if (arriving && wholeCare(access)) return <CheckIn visit={arriving} />
   return visit && wholeCare(access) ? <VisitPrep visit={visit} /> : <Visits />
@@ -167,7 +167,7 @@ function PastSummary({ visit }: { visit: Appointment }) {
   const { t, td } = useT()
   const x = t.summary, s = summaries[visit.id]
   if (!wholeCare(access)) return <><br /><span className="muted small"><NameIn text={access.hidden ? t.choices.needsAll(data.patient.preferred) : x.hidden(data.patient.preferred)} /></span></>
-  if (!s || s === 'hidden') return <><br /><span className="muted small">{x.notYet}</span></>
+  if (!s) return <><br /><span className="muted small">{x.notYet}</span></>
   return <><br /><a className="summary-link" href={link('appointments', `summary-${visit.id}`)}>{x.see}<span className="sr">: {td(visit.type)}, {fmtDay(visit.start)}</span></a></>
 }
 

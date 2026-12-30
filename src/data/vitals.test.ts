@@ -7,7 +7,7 @@ it('lists the vitals each doctor measured, on the day of the visit', () => {
   let checked = 0
   for (const r of Object.values(records)) for (const a of r.appointments) {
     const s = summaries[a.id]
-    if (!s || s === 'hidden') continue
+    if (!s) continue
     const exam = s.note.find(([part]) => part === 'Exam')?.[1] ?? ''
     for (const [label, find] of [['Blood pressure', /blood pressure (\d+\/\d+)/i], ['Pulse', /pulse (\d+)/i], ['Weight', /weight (\d+) lb/i], ['Height', /height (\d+) inches/i]] as const) {
       const value = exam.match(find)?.[1]
