@@ -22,6 +22,8 @@ export function RecordParts({ parts }: { parts: Part[] }) {
   const x = t.take, r = t.record, s = t.summary, p = data.patient
   const visits = pastVisits(appointments)
   const list = (items: ReactNode[]) => (items.length ? <ul className="plain-list tight">{items.map((i, n) => <li key={n}>{i}</li>)}</ul> : <p className="muted">{r.noneOnFile}</p>)
+  /** One line as it is, or several as a list. */
+  const lines = (all: string[]) => (all.length > 1 ? <ul>{all.map(i => <li key={i}><NameIn text={td(i)} /></li>)}</ul> : <NameIn text={td(all[0] ?? '')} />)
   const body: Record<Part, () => ReactNode> = {
     about: () => (
       <dl className="facts">
@@ -41,12 +43,16 @@ export function RecordParts({ parts }: { parts: Part[] }) {
       {visits.map(({ visit, summary }) => (
         <div key={visit.id} className="part-visit">
           <h4><Terms text={td(visit.type)} />, {fmtDate(visit.start.slice(0, 10))}</h4>
-          <p><NameIn text={t.appts.withDoc(providers.find(d => d.id === visit.providerId)!.name)} /></p>
-          <p><strong>{s.why}:</strong> <NameIn text={td(summary.why)} /></p>
-          <p><strong>{s.decided}:</strong> <NameIn text={summary.decided.map(td).join(' ')} /></p>
-          <p><strong>{s.steps}:</strong> <NameIn text={summary.steps.map(i => td(i.text)).join(' ')} /></p>
-          <p><strong>{s.note}:</strong></p>
-          <div lang="en" className="doctor-note">{summary.note.map(([part, text]) => <p key={part}><strong>{part}:</strong> <Terms text={text} /></p>)}</div>
+          <p className="muted"><NameIn text={t.appts.withDoc(providers.find(d => d.id === visit.providerId)!.name)} /></p>
+          <dl className="pairs">
+            <div><dt>{s.why}</dt><dd><NameIn text={td(summary.why)} /></dd></div>
+            <div><dt>{s.decided}</dt><dd>{lines(summary.decided)}</dd></div>
+            <div><dt>{s.steps}</dt><dd>{lines(summary.steps.map(i => i.text))}</dd></div>
+          </dl>
+          <div className="part-note">
+            <h5>{s.note}</h5>
+            <dl lang="en" className="doctor-note pairs">{summary.note.map(([part, text]) => <div key={part}><dt>{part}</dt><dd><Terms text={text} /></dd></div>)}</dl>
+          </div>
         </div>
       ))}
       <WordList texts={visits.flatMap(v => v.summary.note.map(n => n[1]))} title={x.words} />
@@ -54,8 +60,8 @@ export function RecordParts({ parts }: { parts: Part[] }) {
   }
   return (
     <div className="record-parts">
-      <p><strong><PersonLink recordId={p.id} /></strong>, {t.dob(fmtDate(p.dob))}</p>
-      {allowed(access, parts).map(k => <section key={k}><h3>{x.parts[k]}</h3>{body[k]()}</section>)}
+      <p className="part-who"><strong><PersonLink recordId={p.id} /></strong>, {t.dob(fmtDate(p.dob))}</p>
+      {allowed(access, parts).map(k => <section key={k}><h3>{x.parts[k]}</h3><div className="part-body">{body[k]()}</div></section>)}
     </div>
   )
 }
