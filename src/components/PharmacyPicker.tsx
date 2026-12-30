@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { addPharmacy, editPharmacy, ownPharmacies, PHARMACIES, pharmacyOf, removePharmacy, setPharmacy, useChoices, type Pharmacy } from '../choices'
+import { useFormFocus } from '../formFocus'
 import { useT } from '../i18n'
 import { cleanText } from '../security/sanitize'
 import { usePortal } from '../store'
@@ -62,8 +63,7 @@ function PharmacyForm({ at, onSave, onCancel }: { at?: Pharmacy; onSave: (v: Omi
   const f = t.pharmacyForm
   const [v, setV] = useState({ name: at?.name ?? '', address: at?.address ?? '', phone: at?.phone ?? '' })
   const [bad, setBad] = useState<{ name?: string; address?: string; phone?: string }>({})
-  const head = useRef<HTMLHeadingElement>(null), form = useRef<HTMLFormElement>(null)
-  useEffect(() => { head.current?.focus() }, [])
+  const form = useFormFocus(), head = useId()
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const clean = { name: v.name.trim(), address: v.address.trim(), phone: v.phone.trim() }
@@ -87,8 +87,8 @@ function PharmacyForm({ at, onSave, onCancel }: { at?: Pharmacy; onSave: (v: Omi
     </div>
   )
   return (
-    <form ref={form} className="pharmacy-form" onSubmit={submit} noValidate>
-      <h3 ref={head} tabIndex={-1}>{at ? f.editTitle(at.name) : f.add}</h3>
+    <form ref={form} className="pharmacy-form" aria-labelledby={head} onSubmit={submit} noValidate>
+      <h3 id={head}>{at ? f.editTitle(at.name) : f.add}</h3>
       {field('name', f.name, 80)}
       {field('address', f.address, 120)}
       {field('phone', f.phone, 20, 'tel')}

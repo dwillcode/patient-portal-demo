@@ -2,11 +2,13 @@ import { WithStop } from '../guide/Guide'
 import { ProviderName, ProviderPhoto, providerById } from '../components/Provider'
 import { Terms } from '../components/Terms'
 import { Reveal } from '../components/Reveal'
+import { ErrorLinks, FieldError as FieldNote } from '../components/ErrorLinks'
 import { NameIn } from '../components/PersonLink'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { providers } from '../data/patient'
 import { usePortal } from '../store'
 import { Badge, Card, PageHead } from '../components/ui'
+import { useFormFocus } from '../formFocus'
 import { cx, fmtDateTime, nowStamp } from '../lib'
 import { checkAttachment, cleanText, MAX_MESSAGE_LENGTH, validateMessage } from '../security/sanitize'
 import { loadDraft, saveDraft } from '../security/vault'
@@ -40,7 +42,13 @@ export function Messages() {
     setThreads(ts => ts.map(th => (th.id === linked ? { ...th, unread: false } : th)))
     log('VIEW', `message-thread/${linked}`)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  useFocusItem(linked || (startNew ? routeItem() : ''), !!linked || startNew)
+  useFocusItem(linked, !!linked)
+
+  // The form takes focus when it opens. If it's already open, the button returns to it.
+  const compose = () => {
+    if (composing) { document.querySelector<HTMLElement>('select[name=topic]')?.focus(); return }
+    setComposing(true); setOpenId('')
+  }
 
   const open = (id: string) => {
     setComposing(false)
@@ -54,7 +62,7 @@ export function Messages() {
       <PageHead
         title={x.title}
         lead={<>{self ? x.leadSelf : <NameIn text={x.leadOther(data.patient.preferred)} />}{lang !== 'en' && x.originalLanguage ? <> {x.originalLanguage}</> : null}</>}
-        action={<button className="btn primary" onClick={() => { setComposing(true); setOpenId('') }}>{x.new}</button>}
+        action={<button className="btn primary" onClick={compose}>{x.new}</button>}
       />
       <div className="inbox">
         <Card className="threads" title={x.inbox}>
@@ -71,7 +79,7 @@ export function Messages() {
           </ul>
         </Card>
         <div className="reader">
-          {composing ? <Compose onSent={id => { setComposing(false); setOpenId(id) }} /> : thread ? (
+          {composing ? <Compose onSent={id => { setComposing(false); setOpenId(id); setTimeout(() => document.querySelector<HTMLElement>(`[data-item="${id}"]`)?.focus(), 0) }} /> : thread ? (
             <Card title={thread.subject} item={thread.id}>
               <ol className="convo">
                 {thread.messages.map(m => (
@@ -142,6 +150,7 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
   const { setThreads, log, toast } = usePortal()
   const { t } = useT()
   const x = t.msgs
+  const form = useFormFocus()
   // #messages/new-<provider> starts a message to that provider.
   const [to, setTo] = useState(() => { const id = routeItem().replace(/^new-?/, ''); return providers.some(p => p.id === id) ? id : '' })
   const [subject, setSubject] = useState('')
@@ -153,8 +162,13 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
   const [body, setBody] = useEncryptedDraft(`compose-${recordId}`)
   const [file, setFile] = useState<{ name: string; size: number } | null>(null)
   const [fileErr, setFileErr] = useState('')
-  const [errors, setErrors] = useState<FieldError[]>([])
-  const bad = (field: FieldError['field']) => errors.some(e => e.field === field) || undefined
+  const [flagged, setFlagged] = useState<string[]>([])
+  const [attempt, setAttempt] = useState(0)
+  // What was wrong at the last try, less what's been fixed since.
+  const errors = flagged.length ? validateMessage({ to, subject, body }).filter(e => flagged.includes(e.field)) : []
+  const nameOf = (field: FieldError['field']) => (field === 'recipient' ? 'to' : field)
+  const wrong = (field: FieldError['field']) => errors.find(e => e.field === field)?.text
+  const mark = (field: FieldError['field']) => (wrong(field) ? { 'aria-invalid': true, 'aria-describedby': `${nameOf(field)}-error` } : {})
 
   const pick = (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]
@@ -168,8 +182,8 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
   const send = (e: FormEvent) => {
     e.preventDefault()
     const errs = validateMessage({ to, subject, body })
-    setErrors(errs)
-    if (errs.length) return
+    setFlagged(errs.map(e => e.field))
+    if (errs.length) { setAttempt(n => n + 1); return }
     const id = `t${Date.now()}`
     const text = cleanText(body).trim() + (file ? `\n\n${x.attached(file.name)}` : '') + (savedNeeds.textOnly ? `\n\n${t.needs.signed}` : '')
     setThreads(ts => [{ id, providerId: to, subject: cleanText(subject, 120).trim(), unread: false, messages: [{ id: `m${Date.now()}`, from: 'patient', at: nowStamp(), body: text }] }, ...ts])
@@ -180,14 +194,12 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
   }
 
   return (
-    <form className="card form" onSubmit={send} noValidate>
-      <div className="card-head"><WithStop id="messages"><h2 data-item={/^new-/.test(routeItem()) ? routeItem() : 'new'} tabIndex={-1}>{x.new}</h2></WithStop></div>
-      <Reveal>{errors.length > 0 && (
-        <div className="error-box" role="alert"><strong>{x.fix}</strong><ul>{errors.map(e => <li key={e.text}>{e.text}</li>)}</ul></div>
-      )}</Reveal>
-      <p className="note"><strong>{x.first911}</strong> <Terms text={x.nobodyWatches} /></p>
+    <form ref={form} className="card form" aria-labelledby="compose-h" onSubmit={send} noValidate>
+      <div className="card-head"><WithStop id="messages"><h2 id="compose-h" data-item={/^new-/.test(routeItem()) ? routeItem() : 'new'} tabIndex={-1}>{x.new}</h2></WithStop></div>
+      <ErrorLinks title={x.fix} errors={errors.map(e => [nameOf(e.field), e.text])} attempt={attempt} />
+      <p id="compose-911" className="note"><strong>{x.first911}</strong> <Terms text={x.nobodyWatches} /></p>
       <label>{x.topic}
-        <select name="topic" value={topic} onChange={e => { const k = e.target.value as Topic | ''; setTopic(k); if (k && suggest[k]) setTo(suggest[k]) }}>
+        <select name="topic" aria-describedby="compose-911" value={topic} onChange={e => { const k = e.target.value as Topic | ''; setTopic(k); if (k && suggest[k]) setTo(suggest[k]) }}>
           <option value="">{x.chooseTopic}</option>
           {TOPICS.map(k => <option key={k} value={k}>{x.topics[k]}</option>)}
         </select>
@@ -199,16 +211,19 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
         {topic === 'refill' && canSee('medications') && <p><a href={link('medications')}>{x.orRefill}</a></p>}
       </div>
       <label>{x.to}
-        <select name="to" value={to} onChange={e => setTo(e.target.value)} aria-invalid={bad('recipient')}>
+        <select name="to" value={to} onChange={e => setTo(e.target.value)} {...mark('recipient')}>
           <option value="">{x.chooseRecipient}</option>
           {providers.map(p => <option key={p.id} value={p.id}>{td(p.name)} · {td(p.role)}</option>)}
         </select>
       </label>
-      <label>{x.subject}<input value={subject} maxLength={120} onChange={e => setSubject(e.target.value)} aria-invalid={bad('subject')} /></label>
+      <FieldNote field="to" text={wrong('recipient')} />
+      <label>{x.subject}<input name="subject" value={subject} maxLength={120} onChange={e => setSubject(e.target.value)} {...mark('subject')} /></label>
+      <FieldNote field="subject" text={wrong('subject')} />
       <label>{x.message}
-        <textarea rows={6} maxLength={MAX_MESSAGE_LENGTH} value={body} onChange={e => setBody(e.target.value)} aria-invalid={bad('message')} />
+        <textarea name="message" rows={6} maxLength={MAX_MESSAGE_LENGTH} value={body} onChange={e => setBody(e.target.value)} {...mark('message')} />
         <span className="muted small">{x.counter(body.length, MAX_MESSAGE_LENGTH)}</span>
       </label>
+      <FieldNote field="message" text={wrong('message')} />
       <div className="attach">
         <label className="btn ghost sm file-btn">{x.attach}<input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={pick} /></label>
         <span className="muted small">{file ? x.fileInfo(file.name, Math.ceil(file.size / 1024)) : <Terms text={x.fileHint} />}</span>

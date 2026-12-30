@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { type Appointment } from '../data/patient'
 import { useConfig } from '../config/live'
+import { useFormFocus } from '../formFocus'
 import { useT } from '../i18n'
 import { fmtDay, fmtTime } from '../lib'
 import { usePortal } from '../store'
 import { earlierTime, otherTimes, takenTimes } from '../visits'
+import { ErrorLinks, FieldError } from './ErrorLinks'
 import { NameIn } from './PersonLink'
 import { Reveal } from './Reveal'
 import { providerById } from './Provider'
@@ -43,16 +45,18 @@ export function MoveVisit({ visit, onDone }: { visit: Appointment; onDone: () =>
   const { t } = useT()
   const x = t.visit
   const move = useMove(visit)
+  const form = useFormFocus()
   const [slot, setSlot] = useState('')
-  const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const noTime = attempt > 0 && !slot, name = `move-${visit.id}`
   const slots = otherTimes(visit, takenTimes(allAppointments))
   const back = () => { onDone(); focusVisit(visit.id) }
   return (
-    <form className="move" noValidate onSubmit={e => { e.preventDefault(); if (!slots.includes(slot)) { setError(t.appts.pickTime); return } move(slot, 'APPOINTMENT_MOVED'); onDone() }}>
+    <form ref={form} className="move" noValidate onSubmit={e => { e.preventDefault(); if (!slots.includes(slot)) { setAttempt(n => n + 1); return } move(slot, 'APPOINTMENT_MOVED'); onDone() }}>
       {slots.length ? <>
-        <fieldset><legend>{x.moveH}</legend><SlotPicker name={`move-${visit.id}`} slots={slots} value={slot} onChange={s => { setSlot(s); setError('') }} /></fieldset>
+        <fieldset aria-describedby={noTime ? `${name}-error` : undefined}><legend>{x.moveH}</legend><FieldError field={name} text={noTime ? t.appts.pickTime : undefined} /><SlotPicker name={name} slots={slots} value={slot} onChange={setSlot} /></fieldset>
         <p className="muted small">{x.moveNote(fmtDay(visit.start), fmtTime(visit.start))}</p>
-        <Reveal>{error && <p className="error" role="alert">{error}</p>}</Reveal>
+        <ErrorLinks title={t.msgs.fix} errors={noTime ? [[name, t.appts.pickTime]] : []} attempt={attempt} />
       </> : <p>{x.noTimes(practice.phone)}</p>}
       <div className="row">
         {slots.length > 0 && <button className="btn primary sm">{x.moveBtn}</button>}

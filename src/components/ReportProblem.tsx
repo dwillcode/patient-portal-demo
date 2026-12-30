@@ -3,7 +3,7 @@ import { urgent, type Urgent } from '../assistant/guard'
 import { writtenOf, useChoices } from '../choices'
 import type { Section } from '../data/households'
 import { useT } from '../i18n'
-import { useFocusItem } from '../nav'
+import { useFormFocus } from '../formFocus'
 import { cleanText } from '../security/clean'
 import { usePortal } from '../store'
 import { Reveal } from './Reveal'
@@ -37,7 +37,7 @@ export function ReportProblem({ route, item }: { route: Section; item: string })
   // The menu's search opens it here.
   const asked = route === 'settings' && item === 'report'
   useEffect(() => { if (asked) { setOpen(true); setSent(null) } }, [asked])
-  useFocusItem(asked ? 'report' : '', open && !sent)
+  const form = useFormFocus(open && !sent)
   useEffect(() => { if (sent) done.current?.focus() }, [sent])
 
   const pages = (Object.keys(t.routes) as Section[]).filter(p => p === page || canSee(p))
@@ -65,8 +65,8 @@ export function ReportProblem({ route, item }: { route: Section; item: string })
           <button type="button" className="btn ghost sm" onClick={() => { setOpen(false); setSent(null); setPage(route) }}>{x.close}</button>
         </div>
       ) : (
-        <form className="report-box" onSubmit={send} noValidate>
-          <h3 data-item="report" tabIndex={-1}>{x.title}</h3>
+        <form ref={form} className="report-box" aria-labelledby="report-h" onSubmit={send} noValidate>
+          <h3 id="report-h">{x.title}</h3>
           <p className="muted small"><strong>{x.simulated}</strong> {x.simulatedBody}</p>
           <label>{x.page}
             <select name="report-page" value={page} aria-describedby="report-page-hint" onChange={e => setPage(e.target.value as Section)}>

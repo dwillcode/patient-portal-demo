@@ -23,7 +23,7 @@ describe('booking from the follow-up list', () => {
     const row = () => rows().find(r => r.dataset.followup === id)!
     const button = () => row().querySelector<HTMLElement>('button.btn.primary')
     await click(button()); await pause()
-    expect(document.activeElement!.textContent).toBe(button()!.textContent)
+    expect(document.activeElement).toBe(row().querySelector('form select')); expect(row().querySelector('form h2')!.textContent).toBe(button()!.textContent)
     expect(button()!.getAttribute('aria-expanded')).toBe('true')
     const form = row().querySelector('form')!
     await click(form.querySelector('input[name=slot]'))

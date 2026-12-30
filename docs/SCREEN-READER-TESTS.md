@@ -74,10 +74,12 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 50. **Interpreter on screen (Jordan, after 42, Appointments, video visit).** Join the call. The text "On screen" should name the doctor and the interpreter, and say who is largest. Change "Who is largest on screen": the new answer should be read once. Repeat with an interpreter that isn't confirmed: the note should say nobody has joined.
 51. **Report an accessibility problem (any page, at the end).** The button should say if it's expanded. Press Send report with nothing written: focus should return to the box and the error should be read. Write something and send it: focus should land on "Thank you", and the text should name the right page.
 52. **ASL videos (Help menu).** Each topic should be a heading, followed by "Video not made yet" and its words.
-53. **Add a pharmacy (Your choices, Preferred pharmacy).** "Add a pharmacy" should move focus to the form's heading. Save it empty: focus should land on the name and the error should be read. Save a good one: focus should land on it in the list, announced as selected. Its Edit and Remove buttons should say which pharmacy they're for.
+53. **Add a pharmacy (Your choices, Preferred pharmacy).** "Add a pharmacy" should move focus to the name field and read the form's name. Save it empty: focus should stay on the name and the error should be read. Save a good one: focus should land on it in the list, announced as selected. Its Edit and Remove buttons should say which pharmacy they're for.
 54. **Confirm details at check-in.** The phone, address, email, plan and member ID should be read before each "Is it right?" question, and again on the last step. "No" should come before "Yes" in the questions step.
 55. **Numbered to-dos (Marcus, Home).** Evelyn's list should read as seven items with their numbers. Marcus's own next visit should read as a separate line without a number.
 56. **Add to calendar (Appointments, Home, after check-in).** The button should name the visit and say if it's expanded. The Google Calendar link should say that it opens in a new tab.
+57. **Forms that open.** Press Book a visit, Reschedule, New message and Report an accessibility problem. Focus should land on the first field, and the form's name should be read with it. New message should also read the 911 note. Cancel a booking: focus should return to Book a visit.
+58. **Error lists.** In check-in, a new message, and booking without a time, press the send button early. The list should be read. Press an entry: its question should be read with its error.
 
 ## Known limits to confirm
 
