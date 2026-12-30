@@ -10,6 +10,7 @@ import { DEMO_NOW, fmtDate, fmtDay, fmtTime, money } from '../lib'
 import { link } from '../nav'
 import { usePortal } from '../store'
 import { canCheckIn } from '../visits'
+import { AddToCalendar } from './AddToCalendar'
 import { providerById } from './Provider'
 
 /** How long an unopened result counts as new. */
@@ -111,4 +112,13 @@ export function QuickActions({ recordId }: { recordId: string }) {
       {features.booking && canOpen(a, 'appointments') && <a className="btn ghost sm" data-quick="book" href={link('appointments', 'new', rec)}>{t.cta.bookFor(about)}{which}</a>}
     </>
   )
+}
+
+/** The next visit, for the person's own calendar. It goes last in a row, because its choices open below it. */
+export function NextToCalendar({ recordId }: { recordId: string }) {
+  const { persona, allAppointments } = usePortal()
+  const { t } = useT()
+  const a = persona.access.find(p => p.recordId === recordId)!
+  const next = canOpen(a, 'appointments') ? allAppointments[recordId].filter(v => v.status === 'Upcoming').sort((p, q) => p.start.localeCompare(q.start))[0] : undefined
+  return next ? <AddToCalendar key={next.id} visit={next} recordId={recordId} label={t.cta.nextToCalendar(a.relation === 'self' ? undefined : records[recordId].patient.preferred)} /> : null
 }

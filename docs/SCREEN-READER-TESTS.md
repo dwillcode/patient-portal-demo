@@ -77,6 +77,7 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 53. **Add a pharmacy (Your choices, Preferred pharmacy).** "Add a pharmacy" should move focus to the form's heading. Save it empty: focus should land on the name and the error should be read. Save a good one: focus should land on it in the list, announced as selected. Its Edit and Remove buttons should say which pharmacy they're for.
 54. **Confirm details at check-in.** The phone, address, email, plan and member ID should be read before each "Is it right?" question, and again on the last step. "No" should come before "Yes" in the questions step.
 55. **Numbered to-dos (Marcus, Home).** Evelyn's list should read as seven items with their numbers. Marcus's own next visit should read as a separate line without a number.
+56. **Add to calendar (Appointments, Home, after check-in).** The button should name the visit and say if it's expanded. The Google Calendar link should say that it opens in a new tab.
 
 ## Known limits to confirm
 

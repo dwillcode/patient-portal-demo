@@ -4,7 +4,7 @@ import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { fmtDay, fmtTime } from '../lib'
 import { usePortal } from '../store'
-import { calendarFile, earlierTime, otherTimes, saveFile, takenTimes } from '../visits'
+import { earlierTime, otherTimes, takenTimes } from '../visits'
 import { NameIn } from './PersonLink'
 import { Reveal } from './Reveal'
 import { providerById } from './Provider'
@@ -35,18 +35,6 @@ function useMove(visit: Appointment) {
     toast(t.visit.moved(fmtDay(start), fmtTime(start)))
     focusVisit(visit.id)
   }
-}
-
-export function CalendarButton({ visit }: { visit: Appointment }) {
-  const { log, toast } = usePortal()
-  const { t, td } = useT()
-  const x = t.visit
-  const save = () => {
-    saveFile('appointment.ics', 'text/calendar', calendarFile(visit, x.calendarTitle))
-    log('CALENDAR_SAVED', `appointment/${visit.id}`)
-    toast(x.calendarSaved)
-  }
-  return <button className="btn ghost sm" onClick={save}>{x.calendar}<span className="sr">: {td(visit.type)}, {fmtDay(visit.start)}</span></button>
 }
 
 export function MoveVisit({ visit, onDone }: { visit: Appointment; onDone: () => void }) {

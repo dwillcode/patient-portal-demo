@@ -59,6 +59,18 @@ export function calendarFile(a: Appointment, title: string, now = new Date()): s
   ].join('\r\n')
 }
 
+/**
+ * A link that opens Google Calendar with the visit filled in, for the person to
+ * save. It holds only what the calendar file does. The zone is the clinic's.
+ */
+export function googleCalendarLink(a: Appointment, title: string): string {
+  const start = new Date(a.start), place = a.mode === 'In person' ? placeFor(a.location) : undefined
+  return `https://calendar.google.com/calendar/render?${new URLSearchParams({
+    action: 'TEMPLATE', text: title, dates: `${stamp(start)}/${stamp(new Date(start.getTime() + a.minutes * 60_000))}`, ctz: 'America/New_York',
+    ...(place && { location: `${place.street}, ${place.city}` }),
+  })}`
+}
+
 /** Saves text as a file, on this device only. */
 export function saveFile(name: string, type: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type }))

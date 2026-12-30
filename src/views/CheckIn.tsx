@@ -1,6 +1,7 @@
 import { needsFor, needsList } from '../needs'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { urgent } from '../assistant/guard'
+import { AddToCalendar } from '../components/AddToCalendar'
 import { NameIn } from '../components/PersonLink'
 import { Reveal } from '../components/Reveal'
 import { providerById } from '../components/Provider'
@@ -123,6 +124,7 @@ export function CheckIn({ visit }: { visit: Appointment }) {
         <section className="card">
           <h2 ref={head} tabIndex={-1}>{x.doneH}</h2>
           <p><NameIn text={x.done(who)} /></p>
+          <AddToCalendar visit={visit} />
           <a className="btn primary" href={link('appointments', visit.id)}>{t.prep.back}</a>
         </section>
       ) : (

@@ -85,7 +85,7 @@ Appointments has four things to do before a visit:
 - **Check in online:** contact details, insurance, medicines, allergies, a few questions and a sample form to sign. Answers are marked for the clinic to review and never change the record. A 911 notice is always on screen, and the "what matters most" box is checked for urgent words.
 - **Reschedule:** the old time is kept until the new one is set, and the reason and any interpreter request move with the visit.
 - **Ask for an earlier time (simulated):** a "Demo" button plays the clinic's offer.
-- **Add to calendar:** the file says only "Appointment", the time and any street address, because other people can often see a calendar.
+- **Add to calendar:** on each upcoming visit, on Home for each person's next visit, and after check-in. It opens Google Calendar with the visit filled in, or saves a file for Apple Calendar, Outlook and others. Both say only "Appointment", the time and any street address, because other people can often see a calendar.
 
 Check-in opens 30 days ahead so the demo has something to show; portals often use about 7 (`CHECK_IN_DAYS` in `src/visits.ts`). It isn't offered on a limited record, such as a teen's, because some answers are private. The practice can turn check-in and earlier-time requests off in the admin app.
 

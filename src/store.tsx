@@ -89,8 +89,8 @@ function usePortalState(account: Persona) {
   }, [recordId, self, wait, shownEarly]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Every audit entry names who acted and whose record it touched. */
-  const log = (action: AuditAction, resource: string) =>
-    audit.record(persona.user.id, action, `Patient/${recordId}/${resource}`)
+  const log = (action: AuditAction, resource: string, on = recordId) =>
+    audit.record(persona.user.id, action, `Patient/${on}/${resource}`)
   const toast = (text: string) => {
     const id = Date.now() + Math.random()
     // The same words again replace the last ones, so they're read once and don't pile up.
