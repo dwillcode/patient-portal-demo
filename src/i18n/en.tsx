@@ -15,7 +15,7 @@ const possLower = (w: Who) => (w.self ? 'your' : `${w.name}'s`)
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 const en = {
-  meta: { appName: 'Patient portal demo', portal: 'Patient portal', demo: 'Demo', title: (page: string, name: string) => `${page} · ${name} · Patient portal demo`, signInTitle: 'Sign in', codeTitle: 'Enter your code' },
+  meta: { appName: 'Patient portal demo', portal: 'Patient portal', title: (page: string, name: string) => `${page} · ${name} · Patient portal demo`, signInTitle: 'Sign in', codeTitle: 'Enter your code' },
   lang: { label: 'Language', changed: 'Language changed to English.' },
   routes: { home: 'Home', appointments: 'Appointments', messages: 'Messages', 'care-team': 'Care Team', results: 'Test results', medications: 'Medications', billing: 'Billing', record: 'Health summary', choices: 'Your choices', settings: 'Settings', security: 'Security & privacy', helper: 'Portal helper', asl: 'ASL videos', glossary: 'Glossary', about: 'How it was built' },
   shell: {

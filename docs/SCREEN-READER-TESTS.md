@@ -83,6 +83,11 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 59. **Teen's choices (Lucas, Your choices).** Three switches should be read in a group named "Share with Alicia Moreno", and three more in "Share with Daniel Moreno", all off. Turning one on should announce that Alicia can see that part, without moving focus.
 60. **Two parents (Alicia, then Daniel).** As Alicia, open Sofia's messages and move to the reply box: "Daniel Moreno can also read messages in Sofia's record" should be read with it. Book a visit for Sofia, sign out without reloading, and sign in as Daniel. The visit should read "Booked by Alicia Moreno". In Sofia's Billing, each bill should say which parent it goes to. On Health summary, "Who can open this record" should read as a list of two.
 
+61. **Audit demo, the notice (`/audit/before/`, then `/audit/after/`).** Before: start reading, and after two seconds the notice should interrupt and take focus. After: it should be read once, in its place, and never move focus. Close it: focus should go to the clinic's name, and it should stay closed on the next page.
+62. **Audit demo, photos and links (Providers page, both versions).** Before: file names should be read for four photos, and the list of links should repeat "Read bio". After: photos should be skipped, each name should be a heading, and each link should name its provider.
+63. **Audit demo, the menu (both versions).** Before: the button should be read as a link with no state, and Tab should leave the open menu. After: "Menu, button, collapsed" should open a dialog named "Menu", and Escape should return to the button.
+64. **Audit demo, filter and form (after version).** Choosing a town should announce how many clinics are showing. Send the empty form: the list of errors should be read, and each one should lead to its field, read with its error.
+
 ## Known limits to confirm
 
 - Some screen readers read the "·" separator aloud; note where it gets in the way.

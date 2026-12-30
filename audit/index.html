@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An accessibility audit, before and after</title>
+<meta name="description" content="Twelve problems found in an audit of a real clinic website, rebuilt as a demo you can use before and after the fixes.">
+<meta name="referrer" content="no-referrer">
+<script src="/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..800&display=swap" rel="stylesheet">
+<link href="../features/features.css" rel="stylesheet">
+<link href="./audit.css" rel="stylesheet">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="band"><div class="wrap top">
+  <p class="site">Accessibility audit</p>
+  <nav aria-label="Page"><a href="#results">Results</a> <a href="#findings">Findings</a> <a href="#method">How it was tested</a></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="band"><div class="wrap opening audit"><div class="pitch">
+  <h1>Use a clinic’s website before and after an audit</h1>
+  <p class="lead">I audited a real clinic’s public website, following one task: find a clinic or provider and request an appointment. I found 12 problems. Then I rebuilt them in a made-up clinic’s site and fixed each one, so you can feel the difference yourself.</p>
+  <p class="actions"><a class="button" href="./before/">Try the site before</a><a class="button plain" href="./after/">Try the site after</a></p>
+  <p class="fine">The real clinic isn’t named, and none of its words, pictures or branding are used here.</p>
+</div></div></div>
+
+<section class="wrap report" aria-labelledby="results">
+  <h2 id="results">Same content, same tests, two results</h2>
+  <p class="lead">These numbers are for the made-up clinic’s two versions, not the real site.</p>
+  <div class="scroll" role="region" aria-label="Results table" tabindex="0"><!--results--></div>
+  <p class="fine">An automated scan finds only some problems. This one didn’t flag the banner, the menu, the repeated links or the silent filter. Those came from using the site with a keyboard and reading its code.</p>
+</section>
+
+<section class="tinted" aria-labelledby="findings"><div class="wrap report">
+  <h2 id="findings">The 12 findings</h2>
+  <p class="lead">“Before” describes the real site. “After” describes the fix in the demo. “Likely fails” means that experienced auditors could disagree.</p>
+<h3 class="level">Fix first</h3>
+<ol class="findings">
+<li id="f1"><div><h4>A flu banner takes the keyboard</h4>
+<dl><div><dt>Before</dt><dd>About two seconds after a page loads, the keyboard jumps from wherever the patient is to the banner. Closing it loses their place, and it returns on the next page.</dd></div><div><dt>After</dt><dd>The banner is an ordinary strip at the top of the page. It never moves the keyboard, and once closed it stays closed for the visit.</dd></div></dl>
+<p class="rule">WCAG 2.4.3 Focus Order, likely fails</p>
+<p>See it on the clinic list: <a href="./before/">before<span class="sr">, for “A flu banner takes the keyboard”</span></a> or <a href="./after/">after<span class="sr">, for “A flu banner takes the keyboard”</span></a></p></div></li>
+<li id="f2"><div><h4>“Skip to content” goes nowhere</h4>
+<dl><div><dt>Before</dt><dd>On three of the five pages, the link points at something that isn’t there. On the appointment page, reaching the first request button took 25 more presses of Tab.</dd></div><div><dt>After</dt><dd>Every page marks its main content, and the link goes there.</dd></div></dl>
+<p class="rule">WCAG 2.4.1 Bypass Blocks, likely fails</p>
+<p>See it on the appointment page: <a href="./before/request.html">before<span class="sr">, for ““Skip to content” goes nowhere”</span></a> or <a href="./after/request.html">after<span class="sr">, for ““Skip to content” goes nowhere”</span></a></p></div></li>
+<li id="f3"><div><h4>Phone numbers and links are too faint</h4>
+<dl><div><dt>Before</dt><dd>Phone numbers had a contrast of 2.24 to 1, and bio links 2.13 to 1. Normal text needs at least 4.5 to 1.</dd></div><div><dt>After</dt><dd>The same design with darker colors. All text is well above the minimum.</dd></div></dl>
+<p class="rule">WCAG 1.4.3 Contrast (Minimum), fails</p>
+<p>See it on the appointment page: <a href="./before/request.html">before<span class="sr">, for “Phone numbers and links are too faint”</span></a> or <a href="./after/request.html">after<span class="sr">, for “Phone numbers and links are too faint”</span></a></p></div></li>
+<li id="f4"><div><h4>Photos are described by file names</h4>
+<dl><div><dt>Before</dt><dd>About half the photos of providers have a name straight from the camera as their description, and that’s what a screen reader is given to read.</dd></div><div><dt>After</dt><dd>The person’s name is already beside each photo, so the photo is marked as decoration and the name is read once.</dd></div></dl>
+<p class="rule">WCAG 1.1.1 Non-text Content, fails</p>
+<p>See it on the provider list: <a href="./before/providers.html">before<span class="sr">, for “Photos are described by file names”</span></a> or <a href="./after/providers.html">after<span class="sr">, for “Photos are described by file names”</span></a></p></div></li>
+</ol>
+<h3 class="level">Fix next</h3>
+<ol class="findings" start=5>
+<li id="f5"><div><h4>The menu doesn’t say what it’s doing</h4>
+<dl><div><dt>Before</dt><dd>The menu button is coded as a link and never says if the menu is open. Tab wanders out to the page behind it, and most sections work only with arrow keys.</dd></div><div><dt>After</dt><dd>A real button opens a named menu. The keyboard stays inside until it closes, and Tab reaches every section.</dd></div></dl>
+<p class="rule">WCAG 4.1.2 Name, Role, Value, fails</p>
+<p>See it on the clinic list: <a href="./before/">before<span class="sr">, for “The menu doesn’t say what it’s doing”</span></a> or <a href="./after/">after<span class="sr">, for “The menu doesn’t say what it’s doing”</span></a></p></div></li>
+<li id="f6"><div><h4>The banner covers the menu’s Close button</h4>
+<dl><div><dt>Before</dt><dd>Part of the button is hidden, so it’s hard to find and to press.</dd></div><div><dt>After</dt><dd>The menu opens above everything else.</dd></div></dl>
+<p class="rule">No clear failure. It’s a usability problem.</p>
+<p>See it on the clinic list: <a href="./before/">before<span class="sr">, for “The banner covers the menu’s Close button”</span></a> or <a href="./after/">after<span class="sr">, for “The banner covers the menu’s Close button”</span></a></p></div></li>
+<li id="f7"><div><h4>Every link says “Read bio”</h4>
+<dl><div><dt>Before</dt><dd>A list of the page’s links repeats the same words 77 times, and names aren’t headings, so there’s no quick way to one person.</dd></div><div><dt>After</dt><dd>Each link names the provider, and each name is a heading.</dd></div></dl>
+<p class="rule">WCAG 2.4.4 Link Purpose, likely fails</p>
+<p>See it on the provider list: <a href="./before/providers.html">before<span class="sr">, for “Every link says “Read bio””</span></a> or <a href="./after/providers.html">after<span class="sr">, for “Every link says “Read bio””</span></a></p></div></li>
+<li id="f8"><div><h4>Slides move by themselves</h4>
+<dl><div><dt>Before</dt><dd>The slides change every few seconds. There’s no pause button, and nothing says that using the arrows stops them.</dd></div><div><dt>After</dt><dd>The three announcements are simply listed.</dd></div></dl>
+<p class="rule">WCAG 2.2.2 Pause, Stop, Hide, likely fails</p>
+<p>See it on the clinic list: <a href="./before/">before<span class="sr">, for “Slides move by themselves”</span></a> or <a href="./after/">after<span class="sr">, for “Slides move by themselves”</span></a></p></div></li>
+</ol>
+<h3 class="level">Improve</h3>
+<ol class="findings" start=9>
+<li id="f9"><div><h4>Phone icons have no description setting</h4>
+<dl><div><dt>Before</dt><dd>A screen reader may read out the icon’s file name.</dd></div><div><dt>After</dt><dd>The icons are marked as decoration.</dd></div></dl>
+<p class="rule">WCAG 1.1.1 Non-text Content, fails</p>
+<p>See it on the appointment page: <a href="./before/request.html">before<span class="sr">, for “Phone icons have no description setting”</span></a> or <a href="./after/request.html">after<span class="sr">, for “Phone icons have no description setting”</span></a></p></div></li>
+<li id="f10"><div><h4>Pages don’t mark their main area</h4>
+<dl><div><dt>Before</dt><dd>No page marks where its main content starts, and the clinics in the list have no headings.</dd></div><div><dt>After</dt><dd>One marked main area on each page, and a heading for each clinic.</dd></div></dl>
+<p class="rule">Good practice</p>
+<p>See it on the clinic list: <a href="./before/">before<span class="sr">, for “Pages don’t mark their main area”</span></a> or <a href="./after/">after<span class="sr">, for “Pages don’t mark their main area”</span></a></p></div></li>
+<li id="f11"><div><h4>The filter works in silence</h4>
+<dl><div><dt>Before</dt><dd>The list gets shorter, but nothing says how many clinics are left.</dd></div><div><dt>After</dt><dd>A line above the list says how many clinics were found, and screen readers announce it.</dd></div></dl>
+<p class="rule">Good practice</p>
+<p>See it on the clinic list: <a href="./before/">before<span class="sr">, for “The filter works in silence”</span></a> or <a href="./after/">after<span class="sr">, for “The filter works in silence”</span></a></p></div></li>
+<li id="f12"><div><h4>Buttons open a new tab, and slide dots are tiny</h4>
+<dl><div><dt>Before</dt><dd>The appointment buttons open another company’s site with no warning. The dots under the slides are hard to tap.</dd></div><div><dt>After</dt><dd>The request form is on the page, and there are no dots. If another company’s form has to stay, the button should say so.</dd></div></dl>
+<p class="rule">New tab: good practice. Dots: WCAG 2.5.8 Target Size, new in version 2.2, fails.</p>
+<p>See it on the appointment page: <a href="./before/request.html">before<span class="sr">, for “Buttons open a new tab, and slide dots are tiny”</span></a> or <a href="./after/request.html">after<span class="sr">, for “Buttons open a new tab, and slide dots are tiny”</span></a></p></div></li>
+</ol>
+</div></section>
+
+<section class="wrap report" aria-labelledby="method">
+  <h2 id="method">How the real site was tested</h2>
+  <p class="lead">In December 2026, against WCAG 2.1 levels A and AA. Newer WCAG 2.2 rules are marked.</p>
+  <ul class="plain-list">
+    <li>Five public pages were checked with an automated scan, then with scripted keyboard, narrow screen, text spacing, contrast and reduced motion checks.</li>
+    <li>Nobody signed in or sent a form. The appointment form belongs to another company, so it wasn’t tested. The form in the “after” version is my own design.</li>
+    <li>The site has an accessibility widget. With the widget on its default settings, the main problems were still there.</li>
+    <li>Not everything was wrong. Pages fit narrow screens, keyboard focus was easy to see, and the slides stayed still for people who ask for less motion.</li>
+  </ul>
+  <h3>Not tested yet</h3>
+  <ul class="plain-list">
+    <li>Screen readers, which will be used to confirm these findings</li>
+    <li>Real phones, Safari and Firefox</li>
+    <li>The site’s other languages</li>
+  </ul>
+</section>
+</main>
+<footer class="wrap"><p>The clinic in both demos, its staff and its phone numbers are made up. Nothing you type there is sent or saved.</p></footer>
+</body>
+</html>

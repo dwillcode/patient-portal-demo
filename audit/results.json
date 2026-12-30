@@ -1,0 +1,56 @@
+{
+  "date": "December 30, 2026",
+  "fingerprint": "f469b19762a7cf54",
+  "rows": [
+    {
+      "label": "Faults found by an automated scan of 11 pages",
+      "before": "51",
+      "after": "0"
+    },
+    {
+      "label": "A notice takes the keyboard away while you’re using the page",
+      "before": "Yes",
+      "after": "No"
+    },
+    {
+      "label": "Tab presses from “Skip to content” to starting an appointment request",
+      "before": "16",
+      "after": "1"
+    },
+    {
+      "label": "Faintest text (at least 4.5 to 1 is needed for normal text)",
+      "before": "2.42 to 1",
+      "after": "6.56 to 1"
+    },
+    {
+      "label": "Images described by a file name, or with no description setting",
+      "before": "14 of 24",
+      "after": "0 of 24"
+    },
+    {
+      "label": "Provider links that all read “Read bio”",
+      "before": "8",
+      "after": "0"
+    },
+    {
+      "label": "Tab leaves the menu while it’s open",
+      "before": "Yes",
+      "after": "No"
+    },
+    {
+      "label": "Menu sections you can reach with Tab",
+      "before": "1 of 3",
+      "after": "3 of 3"
+    },
+    {
+      "label": "Slides move by themselves",
+      "before": "Yes",
+      "after": "No"
+    },
+    {
+      "label": "What the page says after you filter by town",
+      "before": "Nothing",
+      "after": "“Showing 2 clinics in Marsh Hollow”"
+    }
+  ]
+}

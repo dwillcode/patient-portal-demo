@@ -117,7 +117,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;font-size:0.8
 .side-note{margin-top:auto;font-size:0.7812rem;padding:0 8px}
 .main-col{display:flex;flex-direction:column}
 .topbar{display:flex;align-items:center;gap:14px;padding:10px clamp(16px,3vw,36px);border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);z-index:5;flex-wrap:wrap}
-.demo-pill{background:var(--warn-bg);color:var(--warn);font-weight:700;font-size:0.7812rem;border-radius:999px;padding:3px 10px}
+
 .who-top{display:flex;align-items:center;gap:8px;flex:1 1 9.5rem;line-height:1.3;font-size:0.875rem;color:var(--muted)}.who-top strong{color:var(--ink)}
 .timer{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:0.875rem}
 .content{padding:clamp(16px,3vw,36px);max-width:1240px;width:100%;display:grid;gap:20px;align-content:start}
@@ -420,6 +420,7 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .hc a:not(.btn):not(.tile):not(.todo-item):not(.nav-item):not(.skip){text-decoration:underline;text-underline-offset:3px}
 .hc :focus-visible{outline-width:4px;outline-color:var(--ink)}
 .hc .card,.hc .tile,.hc .badge,.hc .btn.ghost{border-width:2px;border-color:var(--line)}
+.hc .btn.ghost.light{border-color:#fff}
 
 /* ---------- Family snapshot on Home ---------- */
 .family-toggle{border:0;padding:0;margin:0 0 16px}
