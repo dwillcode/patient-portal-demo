@@ -110,9 +110,9 @@ function Snapshot() {
       )}
       {!limited && summary.vitals.length > 0 && (
         <Card title={x.vitals} aside={<span className="muted small">{x.fromVisit(fmtDate(summary.vitals[0].date))}</span>}>
-          <div className="vitals">
-            {summary.vitals.map(v => <div key={v.label}><span className="tile-k"><Terms text={td(v.label)} /></span><strong>{v.value}</strong> <span className="muted">{v.unit === 'in' ? <Term id="in">in</Term> : <Terms text={v.unit} />}</span></div>)}
-          </div>
+          <dl className="vitals">
+            {summary.vitals.map(v => <div key={v.label}><dt><Terms text={td(v.label)} /></dt><dd><strong>{v.value}</strong> <span className="muted">{v.unit === 'in' ? <Term id="in">in</Term> : <Terms text={v.unit} />}</span></dd></div>)}
+          </dl>
         </Card>
       )}
       <div className="grid2">
