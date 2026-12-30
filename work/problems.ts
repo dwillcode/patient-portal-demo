@@ -7,6 +7,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import type { Plugin } from 'vite'
+import { STOPS, type StopId } from '../src/guide/stops.ts'
 import { TRIES, type TryId } from '../src/tries.ts'
 
 export interface Problem {
@@ -63,6 +64,20 @@ export const stamp = (p: Problem) => {
 }
 export interface Clips { [id: string]: { stamp: string; seconds: number } }
 export const readClips = (): Clips => existsSync('work/clips.json') ? JSON.parse(readFileSync('work/clips.json', 'utf8')) : {}
+
+/** The files that draw what each popup's clip shows. */
+const DRAWS: Record<StopId, string[]> = {
+  home: ['views/Home'], results: ['views/Results'], prep: ['views/VisitPrep', 'components/UrgentNotice'], messages: ['views/Messages'], settings: ['views/Settings'], log: ['views/Security'],
+  terms: ['views/Medications', 'components/Terms'], chart: ['components/TrendTable'], needs: ['views/Choices'], captions: ['views/VideoVisit'], way: ['views/Glossary', 'components/Jump'], sharing: ['views/Choices'],
+  take: ['views/TakeRecord'], billing: ['views/PayBill'], family: ['components/FamilySnapshot'], accounts: ['views/SignIn'],
+}
+/** The same for the clip in a tour popup: what it says to try, how it's filmed, and the page it shows. */
+export const stopStamp = (id: StopId) => {
+  const h = createHash('sha256').update(STOPS[id].say.en.try + STOPS[id].say.es.try)
+  for (const f of ['work/stop-clips.mjs', ...DRAWS[id].map(n => `src/${n}.tsx`)]) h.update(readFileSync(f))
+  return h.digest('hex').slice(0, 12)
+}
+export const readStopClips = (): Record<string, string> => existsSync('work/stops.json') ? JSON.parse(readFileSync('work/stops.json', 'utf8')) : {}
 
 const REPO = 'https://github.com/dwillcode/patient-portal-demo/blob/main/'
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')

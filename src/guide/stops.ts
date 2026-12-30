@@ -200,7 +200,7 @@ export const STOPS: Record<StopId, Stop> = {
     proof: { code: 'src/components/Terms.tsx', test: 'src/terms.test.tsx', doc: 'docs/superpowers/specs/2026-12-28-definitions-design.md' },
   },
   chart: {
-    page: 'results', item: 'a1c-table', account: 'single',
+    page: 'results', account: 'single',
     title: { en: 'A chart in words', es: 'Una gráfica en palabras' },
     say: {
       en: {

@@ -5,7 +5,8 @@ import axe from 'axe-core'
 import { existsSync, readFileSync } from 'node:fs'
 import { checksHtml } from '../checks'
 import { files } from '../audit/pages'
-import { fill, PROBLEMS, readClips, stamp } from '../work/problems'
+import { STOPS, type StopId } from './guide/stops'
+import { fill, PROBLEMS, readClips, readStopClips, stamp, stopStamp } from '../work/problems'
 import { personas } from './data/households'
 import { TRIES } from './tries'
 
@@ -46,5 +47,12 @@ it('has a current clip for every problem, which waits for Play and has captions'
     expect([v.hasAttribute('autoplay'), v.controls, v.getAttribute('preload')]).toEqual([false, true, 'none'])
     expect(v.querySelector('track[kind=captions][default]')).not.toBeNull()
     expect(personas.some(x => x.id === TRIES[p.id].persona)).toBe(true)
+  }
+})
+it('has a current clip for every tour popup, in both languages', () => {
+  const clips = readStopClips()
+  for (const id of Object.keys(STOPS) as StopId[]) {
+    expect(clips[id], `The "${id}" popup's clip shows an older version. Build, preview on port 4198, then run node work/record.mjs.`).toBe(stopStamp(id))
+    for (const f of ['en.mp4', 'en.webp', 'es.mp4', 'es.webp']) expect(existsSync(`public/stops/${id}.${f}`), `${id}.${f}`).toBe(true)
   }
 })

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** The guided tour: off until asked for, silent until Play, and every stop still points at something real. */
+/** The guided tour: off until asked for, silent until Listen, and every stop still points at something real. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { existsSync } from 'node:fs'
@@ -35,6 +35,7 @@ let said: Said[], cancel: ReturnType<typeof vi.fn>
 beforeEach(() => {
   said = []; cancel = vi.fn()
   vi.stubGlobal('SpeechSynthesisUtterance', class { lang = ''; rate = 1; constructor(public text: string) {} })
+  for (const k of ['play', 'pause'] as const) vi.spyOn(HTMLMediaElement.prototype, k).mockImplementation(async () => {})
   Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak: (u: Said) => said.push(u), cancel } })
 })
 afterEach(async () => { await act(async () => endGuide()); vi.unstubAllGlobals(); Reflect.deleteProperty(window, 'speechSynthesis') })
@@ -95,6 +96,18 @@ describe('the guide', () => {
   it('closes when the visitor goes to another page, and keeps the stickers on', async () => {
     await begin(); await go('billing'); await until(() => !panel())
     expect(q('.sticker-switch')!.getAttribute('aria-pressed')).toBe('true')
+  })
+  it('plays a silent clip of the thing to try, with a pause that sticks, and holds still when less motion is asked for', async () => {
+    const clip = () => q('.guide-clip video') as HTMLVideoElement
+    await begin()
+    expect(clip().getAttribute('src')).toBe('./stops/home.en.mp4'); expect(clip().muted).toBe(true); expect(clip().getAttribute('aria-hidden')).toBe('true')
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled()
+    await press('Pause clip'); await press('Next'); await at('results')
+    expect(byText('.guide button', 'Play clip')).toBeTruthy()
+    await press('Play clip'); expect(byText('.guide button', 'Pause clip')).toBeTruthy()
+    await act(async () => { document.documentElement.classList.add('reduce-motion'); await Promise.resolve() })
+    await until(() => !!byText('.guide button', 'Play clip'))
+    document.documentElement.classList.remove('reduce-motion')
   })
   it('shows a short tip for a sticker that has keyboard focus or the mouse, and Escape hides only the tip', async () => {
     await mount(); await signIn('single'); await go('results'); await click(q('.sticker-switch'))
@@ -159,7 +172,7 @@ describe('the other tours', () => {
   it('has a stop on the sign-in page, which makes way for the tour', async () => {
     await start(); expect(panel()).toBeNull()
     await click(q('[data-stop=accounts]')); await until(() => title() === STOPS.accounts.title.en)
-    await axeOk(); await press('Play'); expect(said).toHaveLength(1)
+    await axeOk(); await press('Listen'); expect(said).toHaveLength(1)
     await press('Close'); await until(() => !panel()); expect(document.activeElement).toBe(q('[data-stop=accounts]'))
     await click(q('[data-stop=accounts]')); await until(() => !!panel())
     await signIn('single'); await at('home')
@@ -176,39 +189,39 @@ describe('the other tours', () => {
 describe('the voice', () => {
   it('reads one sentence at a time, highlights it, pauses where it was, and keeps going on Next', async () => {
     await begin()
-    await press('Play')
+    await press('Listen')
     const lines = PARTS.flatMap(k => sentences(STOPS.home.say.en[k]))
     expect(said[0].text).toBe(lines[0]); expect(q('.said-now')!.textContent).toBe(lines[0])
     await end(); expect(said[1].text).toBe(lines[1]); expect(q('.said-now')!.textContent).toBe(lines[1])
-    await press('Pause'); expect(cancel).toHaveBeenCalled(); expect(q('.said-now')).toBeNull()
+    await press('Pause voice'); expect(cancel).toHaveBeenCalled(); expect(q('.said-now')).toBeNull()
     await end(); expect(said).toHaveLength(2)
-    await press('Keep playing'); expect(said[2].text).toBe(lines[1])
+    await press('Keep listening'); expect(said[2].text).toBe(lines[1])
     await setValue(q('select[name=guide-speed]') as HTMLSelectElement, '1.5'); expect(said[3]).toMatchObject({ text: lines[1], rate: 1.5 })
     await press('Next'); await at('results'); await until(() => said.length > 4)
     expect(said[4].text).toBe(sentences(STOPS.results.say.en.what)[0])
   })
   it('stops for a new language and then reads in it', async () => {
-    await begin(); await press('Play'); await chooseLanguage('es')
+    await begin(); await press('Listen'); await chooseLanguage('es')
     expect(q('.said-now')).toBeNull()
-    await axeOk(); await press('Reproducir')
+    await axeOk(); await press('Escuchar')
     expect(said.at(-1)).toMatchObject({ text: sentences(STOPS.home.say.es.what)[0] }); expect(said.at(-1)!.lang).toMatch(/^es/)
   })
   it('stops when something else starts talking or the panel closes', async () => {
-    await begin(); await press('Play')
-    await act(async () => { said[0].onerror!() }); expect(byText('.guide button', 'Play')).toBeTruthy()
-    await press('Play'); cancel.mockClear(); await press('Close'); await until(() => !panel()); expect(cancel).toHaveBeenCalled()
+    await begin(); await press('Listen')
+    await act(async () => { said[0].onerror!() }); expect(byText('.guide button', 'Listen')).toBeTruthy()
+    await press('Listen'); cancel.mockClear(); await press('Close'); await until(() => !panel()); expect(cancel).toHaveBeenCalled()
   })
   it('leaves out the voice controls where the browser has no voice', async () => {
     Reflect.deleteProperty(window, 'speechSynthesis')
-    await begin(); expect(byText('.guide button', 'Play')).toBeFalsy(); expect(panel()!.textContent).toContain("can't read aloud")
+    await begin(); expect(byText('.guide button', 'Listen')).toBeFalsy(); expect(panel()!.textContent).toContain("can't read aloud")
   })
   it('counts listening as being here, and only listening', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
     try {
-      await begin(); await press('Play')
+      await begin(); await press('Listen')
       const pass = (min: number) => act(async () => { for (let s = 0; s < min * 60; s += 5) vi.advanceTimersByTime(5000) })
       await pass(12); expect(q('[role=alertdialog]')).toBeNull()
-      await press('Pause'); await pass(4.7)
+      await press('Pause voice'); await pass(4.7)
       await until(() => !!q('[role=alertdialog]')); expect(panel()!.hasAttribute('inert')).toBe(true)
     } finally { vi.useRealTimers() }
   })

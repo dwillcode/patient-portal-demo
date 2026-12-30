@@ -6,6 +6,7 @@ import { useT } from '../i18n'
 import { cx } from '../lib'
 import { link } from '../nav'
 import { closeStop, endGuide, leaveSignIn, openStop, rewind, setWaiting, showStickers, startGuide, useGuide } from './guide'
+import { Clip } from './Clip'
 import { RATES, useNarrator } from './narrator'
 import { PARTS, REPO, sentences, STOPS, TOUR_IDS, TOURS, type StopId } from './stops'
 import { personaById } from '../data/households'
@@ -132,7 +133,7 @@ function Panel({ id, warning, onListening, account }: { id: StopId; warning: boo
   const box = useRef<HTMLElement>(null), title = useRef<HTMLHeadingElement>(null)
   const parts = PARTS.map(k => ({ k, lines: sentences(s.say[lang][k]) }))
   const voice = useNarrator(parts.flatMap(p => p.lines), tag)
-  // Once someone has pressed Play, Next keeps playing. Until then every stop opens in silence.
+  // Once someone has pressed Listen, Next keeps reading. Until then every stop opens in silence.
   const listening = useRef(false)
 
   // Going to another page leaves the popup's sticker behind, so the popup closes too.
@@ -238,7 +239,7 @@ function Panel({ id, warning, onListening, account }: { id: StopId; warning: boo
           {missing && <p className="note"><Words text={s.account === account ? x.turnedOff : `${x.missing(personaById(s.account).user.name)} ${s.why ? `${s.why[lang]} ` : ''}${x.readOn}`} /></p>}
           <TermScope>
             {parts.slice(0, 2).map(say)}
-            <button type="button" className="link-btn" aria-expanded={more} aria-controls="guide-rest" onClick={() => setMore(m => !m)}>{more ? x.less : x.moreWhy}</button>
+            <Clip id={id}><button type="button" className="link-btn" aria-expanded={more} aria-controls="guide-rest" onClick={() => setMore(m => !m)}>{more ? x.less : x.moreWhy}</button></Clip>
             <div id="guide-rest" hidden={!more}>{parts.slice(2).map(say)}
           <div className="guide-more">
             {voice.can ? <label className="guide-speed">{x.speed} <select name="guide-speed" value={voice.rate} onChange={e => voice.setRate(Number(e.target.value))}>{RATES.map(r => <option key={r} value={r}>{r}x</option>)}</select></label> : <span className="muted small">{x.noVoice}</span>}

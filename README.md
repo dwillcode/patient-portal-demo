@@ -14,7 +14,7 @@ A working front end for a secure patient portal, built with AI-driven developmen
 
 - **One list drives it.** `work/problems.ts` has each problem's words, its clip, its tests and its "Try it yourself" link. Add to it in the same pull request as the feature.
 - **Try it yourself.** `?try=family` and the others in `src/tries.ts` open the portal with the right person picked and keep the steps on screen. The visitor signs in and presses everything.
-- **Clips** are recorded from the real portal by `work/record.mjs`, which needs Playwright and ffmpeg. A test fails when a screen shown in a clip has changed since. To record the ones that are out of date, build and preview on port 4198, then run `node work/record.mjs`.
+- **Clips** are recorded from the real portal by `work/record.mjs`, which needs Playwright and ffmpeg. So are the small clips in the tour's popups. A test fails when a screen shown in a clip has changed since. To record the ones that are out of date, build and preview on port 4198, then run `node work/record.mjs`.
 - **Test counts** come from the run that published the site (`checks.ts`). To see them locally, run `CHECKS=1 npm test` and then `npm run build`.
 
 ## Before-and-after audit demo
@@ -165,7 +165,7 @@ Every page ends with the same ways to reach the clinic: message, text, call and 
 
 ## Guided tour
 
-For people looking at the work, not patients. "Take the guided tour" on the sign-in page or on How it was built puts numbered pink stickers beside the parts worth talking about. "Tour stickers" at the top of every page shows them right there, without leaving the page. Each one starts with something to try on that part. There are three tours, Highlights, Accessibility, and Security and privacy, with 16 stops in all. Each opens a panel with what it is, the problem, the decision, how it was checked and what a real portal would need, with links to the code and tests. The browser's own voice can read it, but only after Play. A link ending in `?guide=on` opens the site with the guide on; `?guide=access` and `?guide=security` pick another tour. It's off by default, kept in memory, and never logged. The script is in `src/guide/stops.ts`; its evidence is in `docs/GUIDE-SCRIPT.md`.
+For people looking at the work, not patients. "Take the guided tour" on the sign-in page or on How it was built puts numbered pink stickers beside the parts worth talking about. "Tour stickers" at the top of every page shows them right there, without leaving the page. Each one starts with something to try on that part, and a short silent clip of someone doing it. The clip can be paused, and doesn't move by itself when less motion is asked for. There are three tours, Highlights, Accessibility, and Security and privacy, with 16 stops in all. Each opens a panel with what it is, the problem, the decision, how it was checked and what a real portal would need, with links to the code and tests. The browser's own voice can read it, but only after Listen. A link ending in `?guide=on` opens the site with the guide on; `?guide=access` and `?guide=security` pick another tour. It's off by default, kept in memory, and never logged. The script is in `src/guide/stops.ts`; its evidence is in `docs/GUIDE-SCRIPT.md`.
 
 ## Your choices
 
