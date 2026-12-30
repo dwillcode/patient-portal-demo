@@ -1,5 +1,5 @@
 /**
- * SYNTHETIC DATA ONLY. Five demo accounts and the patient records each one
+ * SYNTHETIC DATA ONLY. Six demo accounts and the patient records each one
  * can open. Every person, number and note here is made up.
  *
  * - Single patient: Jordan Rivera, own record only.
@@ -7,7 +7,8 @@
  * - Sharing: Evelyn Bell, own record, and what Marcus can see of it.
  * - Parent: Alicia Moreno, own record plus Sofia (9), Mateo (6) and Lucas (15).
  *   Lucas is a teen, so the parent's access is limited by policy.
- * - Teen: Lucas Moreno, own record, and which private parts Alicia can see of it.
+ * - Co-parent: Daniel Moreno, who shares custody of those three with Alicia and lives elsewhere.
+ * - Teen: Lucas Moreno, own record, and which private parts each parent can see of it.
  */
 import type { Bundle } from '../fhir/types'
 import * as jordan from './patient'
@@ -57,7 +58,7 @@ export interface Access {
 }
 
 export interface Persona {
-  id: 'single' | 'caregiver' | 'sharing' | 'parent' | 'teen'
+  id: 'single' | 'caregiver' | 'sharing' | 'parent' | 'coparent' | 'teen'
   title: string
   summary: string
   user: { id: string; name: string; username: string; phone: string }
@@ -162,6 +163,20 @@ const alicia: RecordData = {
   highlight: { title: 'Nothing is due on your own record', points: [{ text: "Sofia's school asthma plan is due January 6.", about: 'sofia', go: { words: 'school asthma plan', href: '#messages/st1?for=sofia' } }], href: '#appointments', cta: 'See your visits' },
 }
 
+// Shares custody of Sofia, Mateo and Lucas with Alicia. Neither sees the other's own record or contact details.
+const daniel: RecordData = {
+  patient: { id: 'daniel', name: 'Daniel Moreno', preferred: 'Daniel', dob: '1984-07-23', mrn: 'OFM-4402-3168', phone: '(555) 010-3168', email: 'daniel.moreno@example.com', address: '907 Sample Mill Rd, Springfield, OH 45000', ...plan('70415-3168'), pcp: 'Dr. Amara Okafor', pcpId: 'okafor' },
+  appointments: [
+    { id: 'dm1', providerId: 'okafor', type: 'Annual physical', start: '2027-02-23T08:15', minutes: 45, mode: 'In person', status: 'Upcoming', location: clinicAddr },
+  ],
+  threads: [],
+  medications: [],
+  summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-09' }, { name: 'Tdap', date: '2020-01-09' }] },
+  statements: [],
+  bundle: bundleOf([]),
+  highlight: { title: 'Your annual physical is on February 23', visitId: 'dm1', points: [{ text: "Sofia's school asthma plan is due January 6.", about: 'sofia', go: { words: 'school asthma plan', href: '#messages/st1?for=sofia' } }], href: '#appointments/dm1', cta: 'See appointments' },
+}
+
 const kidAddr = alicia.patient.address
 const sfRef = { reference: 'Patient/sofia', display: 'Sofia Moreno' }
 const sf = makeObs(sfRef)
@@ -175,7 +190,7 @@ const sofia: RecordData = {
     {
       id: 'st1', providerId: 'shah', subject: 'School asthma action plan', unread: true,
       messages: [
-        { id: 'sm1m', from: 'patient', at: '2026-12-16T07:55', body: 'The school nurse needs an updated asthma action plan for Sofia before classes start on January 6. Can you fill it in?' },
+        { id: 'sm1m', from: 'patient', by: 'Alicia Moreno', at: '2026-12-16T07:55', body: 'The school nurse needs an updated asthma action plan for Sofia before classes start on January 6. Can you fill it in?' },
         { id: 'sm2m', from: 'shah', at: '2026-12-16T12:30', body: 'Yes. I will complete it after her check-in on January 4 and post it here the same day.' },
       ],
     },
@@ -191,7 +206,10 @@ const sofia: RecordData = {
     vitals: [{ label: 'Height', value: '52', unit: 'in', date: '2026-06-10' }, { label: 'Weight', value: '61', unit: 'lb', date: '2026-06-10' }],
     careGaps: [{ label: 'School asthma action plan', due: 'Due before January 6' }],
   },
-  statements: [{ id: 'sms1', date: '2026-06-10', service: 'Well-child visit', charged: 210, insurancePaid: 210, adjustments: 0, youOwe: 0, status: 'Paid' }],
+  statements: [
+    { id: 'sms2', date: '2026-10-12', service: 'Spacer and mask for an inhaler', charged: 42, insurancePaid: 24, adjustments: 0, youOwe: 18, status: 'Due', billTo: 'usr-daniel' },
+    { id: 'sms1', date: '2026-06-10', service: 'Well-child visit', charged: 210, insurancePaid: 210, adjustments: 0, youOwe: 0, status: 'Paid', billTo: 'usr-alicia' },
+  ],
   bundle: bundleOf([
     {
       resourceType: 'DiagnosticReport', id: 'sf-dr-cbc', status: 'final',
@@ -213,7 +231,7 @@ const mateo: RecordData = {
   threads: [],
   medications: [],
   summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-12' }, { name: 'DTaP, dose 5', date: '2024-09-16' }, { name: 'MMR, dose 2', date: '2024-09-16' }], vitals: [{ label: 'Height', value: '45', unit: 'in', date: '2026-11-20' }, { label: 'Weight', value: '44', unit: 'lb', date: '2026-11-20' }], careGaps: [{ label: 'Well-child visit', due: 'Due by March 2027' }] },
-  statements: [{ id: 'mms1', date: '2026-11-20', service: 'Sick visit, ear check', charged: 145, insurancePaid: 115, adjustments: 0, youOwe: 30, status: 'Due' }],
+  statements: [{ id: 'mms1', date: '2026-11-20', service: 'Sick visit, ear check', charged: 145, insurancePaid: 115, adjustments: 0, youOwe: 30, status: 'Due', billTo: 'usr-alicia' }],
   bundle: bundleOf([]),
   highlight: { title: "Mateo's flu shot is up to date", points: [{ text: 'His next well-child visit is due by March.', about: 'mateo' }, { text: 'You can book it now.', noBooking: '' }], href: '#appointments/new', cta: 'Book a visit' },
 }
@@ -230,7 +248,7 @@ const lucas: RecordData = {
     {
       id: 'lt1', providerId: 'shah', subject: 'Talking to you alone at my physical', unread: true,
       messages: [
-        { id: 'lm1m', from: 'patient', at: '2026-12-15T16:20', body: "I get really nervous before games and I'm not sleeping well. Can I talk to you about it at my physical, without my mom in the room?" },
+        { id: 'lm1m', from: 'patient', by: 'Lucas Moreno', at: '2026-12-15T16:20', body: "I get really nervous before games and I'm not sleeping well. Can I talk to you about it at my physical, without my mom in the room?" },
         { id: 'lm2m', from: 'shah', at: '2026-12-16T10:05', body: 'Yes. Part of every teen visit is just you and me, so you won\'t have to ask in front of anyone. If it gets harder before January 13, write to me here and we will find an earlier time. If you ever feel unsafe, call or text 988, day or night.' },
       ],
     },
@@ -239,7 +257,7 @@ const lucas: RecordData = {
     { id: 'lrx1', name: 'Adapalene gel', dose: '0.3%', directions: 'Put a thin layer on clean, dry skin at bedtime', prescriber: 'Dr. Nina Shah', refillsLeft: 2, lastFilled: '2026-11-10', forCondition: 'Acne' },
   ],
   summary: { ...blank, conditions: ['Acne'], immunizations: [{ name: 'Influenza', date: '2026-10-12' }, { name: 'HPV, dose 2', date: '2025-11-03' }, { name: 'MenACWY', date: '2023-05-08' }, { name: 'Tdap', date: '2023-05-08' }], vitals: [{ label: 'Blood pressure', value: '112/68', unit: 'mmHg', date: '2026-05-01' }, { label: 'Pulse', value: '64', unit: 'bpm', date: '2026-05-01' }] },
-  statements: [{ id: 'lms1', date: '2026-05-01', service: 'Sick visit', charged: 145, insurancePaid: 145, adjustments: 0, youOwe: 0, status: 'Paid' }],
+  statements: [{ id: 'lms1', date: '2026-05-01', service: 'Sick visit', charged: 145, insurancePaid: 145, adjustments: 0, youOwe: 0, status: 'Paid', billTo: 'usr-alicia' }],
   bundle: bundleOf([
     {
       resourceType: 'DiagnosticReport', id: 'lc-dr-hgb', status: 'final',
@@ -251,7 +269,7 @@ const lucas: RecordData = {
     makeObs(lcRef)('lc-hgb-2026-05', '718-7', 'Hemoglobin', '2026-05-01', 14.2, 'g/dL', { low: 13.0, high: 16.0 }, 'N'),
   ]),
   highlight: { title: "Lucas's sports physical is on January 13", visitId: 'lm1', points: [{ text: 'Bring the school athletic form.', about: 'lucas' }, { text: "Some parts of a teen's record stay private between the teen and the care team." }], href: '#appointments/lm1', cta: 'See appointments' },
-  own: { title: 'Your sports physical is on January 13', visitId: 'lm1', points: [{ text: 'Bring the school athletic form.' }, { text: 'Dr. Shah answered your private message.', go: { words: 'private message', href: '#messages/lt1' } }, { text: 'You choose if your mother Alicia can see your messages, results and medicines. Look under Your choices.', go: { words: 'Your choices', href: '#choices/sharing' } }], href: '#appointments/lm1', cta: 'See appointments' },
+  own: { title: 'Your sports physical is on January 13', visitId: 'lm1', points: [{ text: 'Bring the school athletic form.' }, { text: 'Dr. Shah answered your private message.', go: { words: 'private message', href: '#messages/lt1' } }, { text: 'You choose which parent can see your messages, results and medicines. Look under Your choices.', go: { words: 'Your choices', href: '#choices/sharing' } }], href: '#appointments/lm1', cta: 'See appointments' },
 }
 
 // Alicia is also legal guardian of her niece, who shares Sofia's name.
@@ -276,7 +294,7 @@ const jordanData: RecordData = {
   highlight: { title: 'Your A1c is down to 6.6%', points: [{ text: "That's your lowest result in a year.", about: 'jordan' }, { text: 'Dr. Okafor left you a note about it.' }], href: '#messages/t1', cta: 'Read the note' },
 }
 
-export const records: Record<string, RecordData> = { jordan: jordanData, marcus, evelyn, alicia, sofia, mateo, lucas, 'sofia-c': sofiaC }
+export const records: Record<string, RecordData> = { jordan: jordanData, marcus, evelyn, alicia, daniel, sofia, mateo, lucas, 'sofia-c': sofiaC }
 
 const teenNote = 'Lucas is 15. Under the clinic\'s teen privacy policy, parents can see visits, bills and immunizations. Messages, results and medications stay between Lucas and the care team, unless Lucas shares them.'
 
@@ -312,7 +330,17 @@ export const personas: Persona[] = [
     ],
   },
   {
-    id: 'teen', title: 'Teen with private records', summary: 'Lucas (15) decides if his mother Alicia can see his messages, results and medicines.',
+    id: 'coparent', title: 'Parent with joint custody', summary: 'Daniel shares custody of Sofia (9), Mateo (6) and Lucas (15) with Alicia. Both see the children, but not each other\'s details.',
+    user: { id: 'usr-daniel', name: 'Daniel Moreno', username: 'dmoreno.demo', phone: daniel.patient.phone },
+    access: [
+      { recordId: 'daniel', relation: 'self', label: 'You', level: 'full' },
+      { recordId: 'sofia', relation: 'parent', label: 'Daughter, 9', level: 'full', grantedBy: 'Parent or guardian', grantedOn: '2017-06-03', expires: '2030-06-03' },
+      { recordId: 'mateo', relation: 'parent', label: 'Son, 6', level: 'full', grantedBy: 'Parent or guardian', grantedOn: '2020-09-12', expires: '2033-09-12' },
+      { recordId: 'lucas', relation: 'parent', label: 'Son, 15', level: 'limited', grantedBy: 'Parent or guardian', grantedOn: '2011-04-28', expires: '2029-04-28', limitNote: teenNote },
+    ],
+  },
+  {
+    id: 'teen', title: 'Teen with private records', summary: 'Lucas (15) decides what each of his parents, Alicia and Daniel, can see of his messages, results and medicines.',
     user: { id: 'usr-lucas', name: 'Lucas Moreno', username: 'lmoreno.demo', phone: lucas.patient.phone },
     access: [{ recordId: 'lucas', relation: 'self', label: 'You', level: 'full' }],
   },

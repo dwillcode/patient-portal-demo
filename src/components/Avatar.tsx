@@ -37,6 +37,7 @@ export function Avatar({ recordId, size = 40, decorative = false }: { recordId: 
   const p = photos[recordId]
   const { t } = useT()
   const name = records[recordId]?.patient.name ?? 'Patient'
-  if (!p) return <span className="avatar" style={{ width: size, height: size }} aria-hidden="true" />
+  // No photo yet: initials, as on a paper chart.
+  if (!p) return <span className="avatar initials" style={{ width: size, height: size, fontSize: size * 0.38 }} {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': t.record.noPhotoAlt(name) })}>{name.split(' ').map(w => w[0]).join('')}</span>
   return <Face photo={p} size={size} label={decorative ? undefined : t.record.photoAlt(name, fmtDate(p.takenOn))} />
 }

@@ -1,12 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode, type SetStateAction } from 'react'
 import { canOpen, records, type Access, type Persona, type RecordData, type Section } from './data/households'
 import type { Appointment, Thread } from './data/patient'
+import { contactFor, useKept } from './kept'
 import { readBundle } from './fhir/results'
 import { audit, type AuditAction } from './security/audit'
 import { tr, type Who } from './i18n'
 import { useConfig } from './config/live'
 import { readdress } from './nav'
-import type { CheckInAnswers } from './visits'
+import { newCheckIn, type CheckInAnswers } from './visits'
 import type { Share } from './portable'
 import { effective, needsOf, timingOf, writtenOf, useChoices } from './choices'
 import { startingReadings, type Reading } from './readings'
@@ -39,9 +40,11 @@ function usePortalState(account: Persona) {
   const persona = useMemo(() => effective(account, choices), [account, choices])
   const { features } = useConfig()
   const [recordId, setRecordId] = useState(persona.access[0].recordId)
-  const [appts, setAppts] = useState(() => byRecord(persona, d => d.appointments))
-  const [threadsBy, setThreadsBy] = useState(() => byRecord(persona, d => d.threads))
-  const [refillsBy, setRefillsBy] = useState(() => byRecord<Record<string, string>>(persona, () => ({})))
+  const [appts, setAppts] = useKept('visits', () => byRecord(persona, d => d.appointments))
+  const [threadsBy, setThreadsBy] = useKept('messages', () => byRecord(persona, d => d.threads))
+  /** How many messages of each conversation this person has seen. Each account has its own, so one parent reading doesn't hide it from the other. */
+  const [readBy, setReadBy] = useKept(`read/${persona.user.id}`, () => byRecord<Record<string, number>>(persona, () => ({})))
+  const [refillsBy, setRefillsBy] = useKept('refills', () => byRecord<Record<string, string>>(persona, () => ({})))
   /** Visit lists in progress, by visit. In memory only, so they're gone at sign-out. */
   const [visitLists, setVisitLists] = useState<Record<string, PrepLine[]>>({})
   /** Check-in answers and requests for an earlier time, by visit. Also in memory only. */
@@ -49,8 +52,8 @@ function usePortalState(account: Persona) {
   const [waitlist, setWaitlist] = useState<Record<string, 'waiting' | 'offered' | undefined>>({})
   /** Simulated share codes, by record. In memory only. */
   const [sharesBy, setSharesBy] = useState(() => byRecord<Share[]>(persona, () => []))
-  /** Simulated payments, by record. In memory only. */
-  const [paymentsBy, setPaymentsBy] = useState(() => byRecord<Payment[]>(persona, () => []))
+  /** Simulated payments, by record. */
+  const [paymentsBy, setPaymentsBy] = useKept('payments', () => byRecord<Payment[]>(persona, () => []))
   /** Home readings and the simulated hospital connection, by record. In memory only. */
   const [readingsBy, setReadingsBy] = useState(() => Object.fromEntries(persona.access.map(a => [a.recordId, startingReadings[a.recordId] ?? []])) as ByRecord<Reading[]>)
   const [outsideBy, setOutsideBy] = useState(() => byRecord<boolean>(persona, () => false))
@@ -83,10 +86,20 @@ function usePortalState(account: Persona) {
   const data = useMemo((): RecordData => {
     const d = records[recordId], held = new Set(waitingOn(recordId).flatMap(r => [r.id, ...r.results.map(o => o.id)]))
     return {
-      ...d, highlight: (self && d.own) || d.highlight,
+      ...d, patient: contactFor(recordId, persona), highlight: (self && d.own) || d.highlight,
       bundle: held.size ? { ...d.bundle, entry: d.bundle.entry?.filter(e => !held.has((e.resource as { id?: string } | undefined)?.id ?? '')) } : d.bundle,
     }
-  }, [recordId, self, wait, shownEarly]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [recordId, self, wait, shownEarly, persona]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Every visit this account may see. What a teen wrote when booking isn't part of that for a parent. */
+  const visitsBy = useMemo(() => Object.fromEntries(persona.access.map(a => [a.recordId, a.level === 'limited'
+    ? (appts[a.recordId] as Appointment[]).map(v => (v.noteBy && v.noteBy !== persona.user.name ? { ...v, note: undefined } : v)) : appts[a.recordId]])) as ByRecord<Appointment[]>, [appts, persona])
+  /** Every conversation, marked unread for this person. */
+  const threadsSeen = useMemo(() => Object.fromEntries(persona.access.map(({ recordId: id }) => [id, (threadsBy[id] as Thread[]).map(th => {
+    const first = records[id].threads.find(f => f.id === th.id)
+    const read = readBy[id][th.id] ?? (first ? first.messages.length - (first.unread ? 1 : 0) : 0)
+    return { ...th, unread: th.messages.slice(read).some(m => m.from !== 'patient' || m.by !== persona.user.name) }
+  })])) as ByRecord<Thread[]>, [threadsBy, readBy, persona])
 
   /** Every audit entry names who acted and whose record it touched. */
   const log = (action: AuditAction, resource: string, on = recordId) =>
@@ -128,15 +141,19 @@ function usePortalState(account: Persona) {
     waiting: waitingOn(recordId), showEarly: (id: string) => setShownEarly(l => [...l, id]),
     /** Whether this account can see one report right now: shared with them, and not waiting. */
     reportShown: (rec: string, report: string) => persona.access.some(a => a.recordId === rec && canOpen(a, 'results')) && resultsOf(rec).reports.some(r => r.id === report),
-    appointments: appts[recordId] as Appointment[], setAppointments: scoped<Appointment[]>(setAppts),
-    threads: threadsBy[recordId] as Thread[], setThreads: scoped<Thread[]>(setThreadsBy),
+    appointments: visitsBy[recordId], setAppointments: scoped<Appointment[]>(setAppts),
+    threads: threadsSeen[recordId], setThreads: scoped<Thread[]>(setThreadsBy),
+    markRead: (id: string) => scoped<Record<string, number>>(setReadBy)(r => ({ ...r, [id]: threadsBy[recordId].find(th => th.id === id)?.messages.length ?? 0 })),
     refills: refillsBy[recordId], setRefills: scoped<Record<string, string>>(setRefillsBy),
     /** Every record's live appointments and threads, for the family snapshot on Home. */
-    allAppointments: appts as ByRecord<Appointment[]>, allThreads: threadsBy as ByRecord<Thread[]>,
-    unreadBy: Object.fromEntries(Object.entries(threadsBy).map(([k, ts]) => [k, !persona.access.some(a => a.recordId === k && canOpen(a, 'messages')) ? 0 : ts.filter(t => t.unread).length])) as Record<string, number>,
-    visitLists, setVisitLists, checkIns, setCheckIns, waitlist, setWaitlist,
+    allAppointments: visitsBy, allThreads: threadsSeen,
+    unreadBy: Object.fromEntries(Object.entries(threadsSeen).map(([k, ts]) => [k, !persona.access.some(a => a.recordId === k && canOpen(a, 'messages')) ? 0 : ts.filter(t => t.unread).length])) as Record<string, number>,
+    visitLists, setVisitLists, setCheckIns,
+    /** Check-ins, with any that someone else finished. Their answers aren't here, only that it's done. */
+    checkIns: { ...Object.fromEntries(Object.values(visitsBy).flat().filter(v => v.checkedIn).map(v => [v.id, { ...newCheckIn(), done: true }])), ...checkIns } as Record<string, CheckInAnswers>, waitlist, setWaitlist,
     shares: sharesBy[recordId], setShares: scoped<Share[]>(setSharesBy),
-    payments: paymentsBy[recordId], setPayments: scoped<Payment[]>(setPaymentsBy),
+    /** This person's own payments. Another's receipt isn't theirs to open. */
+    payments: paymentsBy[recordId].filter(p => p.by === persona.user.name), otherPayments: paymentsBy[recordId].filter(p => p.by !== persona.user.name), setPayments: scoped<Payment[]>(setPaymentsBy),
     /** The record's bills with any payments counted. Use these, not data.statements. */
     statements: settle(data.statements, paymentsBy[recordId]),
     allPayments: paymentsBy, allRefills: refillsBy,

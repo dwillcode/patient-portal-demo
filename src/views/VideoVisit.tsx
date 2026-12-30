@@ -47,7 +47,9 @@ export function VideoVisit({ visit }: { visit: Appointment }) {
   const big: Big = chosen && (chosen === 'doctor' || chosen === 'same' || here.includes(chosen)) ? chosen : here.includes('sign') ? 'sign' : 'doctor'
   const sizeOf = (k: Big) => big === 'same' ? 130 : big === k ? 180 : 96
   const named = (k: Interpreter) => `${t.needs.people[k]} (${x.role[k]})`
-  const lines = x.lines[visit.id] ?? x.anyLines(doctor, persona.user.name.split(' ')[0])
+  const me = persona.user.name.split(' ')[0]
+  // Either parent can join, so the greeting names whoever did.
+  const lines = x.lines[visit.id]?.map(l => l.replace('Alicia', me)) ?? x.anyLines(doctor, me)
   const [said, setSaid] = useState<{ me: boolean; text: string }[]>([])
   const [text, setText] = useState('')
   const [notice, setNotice] = useState<Urgent>(null)

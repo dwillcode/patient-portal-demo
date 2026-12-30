@@ -4,7 +4,7 @@ import { ProviderName, ProviderPhoto, providerById } from '../components/Provide
 import { followUpFor, isOpen } from '../fhir/followup'
 import { trendFor } from '../fhir/results'
 import { usePortal } from '../store'
-import { dueBills, planLeft, sum } from '../bills'
+import { owedBy, planLeft, sum } from '../bills'
 import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { Badge, Card, ClinicContact } from '../components/ui'
@@ -35,7 +35,7 @@ export function Home() {
   const h = t.home
   const next = appointments.filter(a => a.status === 'Upcoming').sort((a, b) => a.start.localeCompare(b.start))[0]
   const unread = threads.filter(x => x.unread)
-  const due = sum(dueBills(statements))
+  const due = sum(owedBy(persona.user.id, statements))
   const newest = results.reports[0]
   const openFollowUps = results.reports.flatMap(r => r.results).filter(r => isOpen(followUpFor(r.id, r.flag, appointments))).length
   const trend = trendFor(results.observations, A1C_LOINC)
@@ -63,7 +63,7 @@ export function Home() {
   const [mode, setMode] = useFamilyMode()
   const family = self && persona.access.length > 1
   const c = t.cta
-  const bills = dueBills(statements), planOwed = payments.reduce((n, p) => n + planLeft(p), 0)
+  const bills = owedBy(persona.user.id, statements), planOwed = payments.reduce((n, p) => n + planLeft(p), 0)
   // On an account with more than one person, each tile shows whose record it's about.
   const multi = persona.access.length > 1
   const pic = multi ? { recordId, person: data.patient.name } : {}

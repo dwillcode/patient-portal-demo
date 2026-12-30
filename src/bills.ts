@@ -11,6 +11,9 @@ export const sum = (list: { youOwe: number }[]) => cents(list.reduce((n, s) => n
 const cents = (n: number) => Math.round(n * 100) / 100
 export const dueBills = (list: Statement[]) => list.filter(s => s.status === 'Due')
 
+/** The due bills this account is asked to pay. A child's bill names one parent, so the other isn't told they owe it. */
+export const owedBy = (userId: string, list: Statement[]) => dueBills(list).filter(s => !s.billTo || s.billTo === userId)
+
 export interface Installment { date: string; amount: number }
 /** Equal monthly payments, the first today. Any odd cents go on the first, so the total is exact. */
 export function schedule(total: number, months: number, from = DEMO_NOW): Installment[] {
@@ -30,8 +33,8 @@ export const planMonths = (total: number) => [2, 3, 4, 5, 6].filter(m => total /
 /** A caregiver can pay a bill, but a plan is an agreement, so only the person who owes it (or a child's parent) can start one. */
 export const canPlan = (access: Access) => access.relation !== 'caregiver'
 
-/** In memory only, so it's gone at sign-out. `plan` holds every installment; the first is paid. */
-export interface Payment { id: string; date: string; amount: number; bills: string[]; plan?: Installment[] }
+/** In memory only. `by` is the name of whoever paid. `plan` holds every installment; the first is paid. */
+export interface Payment { id: string; date: string; amount: number; bills: string[]; by: string; plan?: Installment[] }
 export const planLeft = (p: Payment) => cents((p.plan ?? []).slice(1).reduce((n, i) => n + i.amount, 0))
 /** A record's bills after its payments. */
 export function settle(list: Statement[], payments: Payment[]): Statement[] {

@@ -53,6 +53,12 @@ export interface Appointment {
   resultIds?: string[]
   /** What the patient asked for at booking, such as an interpreter or captions. */
   accommodations?: Accommodations
+  /** The last thing someone did to it in the portal, and their name. */
+  act?: { what: 'booked' | 'moved' | 'cancelled'; by: string }
+  /** Who wrote the note, when it was typed at booking. A teen's stays private. */
+  noteBy?: string
+  /** Who finished online check-in. */
+  checkedIn?: string
 }
 export interface Accommodations {
   /** Sign language interpreter: ASL or another sign language. */
@@ -135,7 +141,7 @@ export const record: ClinicalSummary = {
   ],
 }
 
-export interface Statement { id: string; date: string; service: string; charged: number; insurancePaid: number; adjustments: number; youOwe: number; status: 'Due' | 'Paid' | 'Plan' }
+export interface Statement { id: string; date: string; service: string; charged: number; insurancePaid: number; adjustments: number; youOwe: number; status: 'Due' | 'Paid' | 'Plan'; /** For a child: the account of the parent the bill goes to. */ billTo?: string }
 export const statements: Statement[] = [
   { id: 's1', date: '2026-10-02', service: 'Annual physical with diabetes management', charged: 312, insurancePaid: 214, adjustments: 53, youOwe: 45, status: 'Due' },
   { id: 's2', date: '2026-07-15', service: 'Endocrinology consult', charged: 285, insurancePaid: 182, adjustments: 63, youOwe: 40, status: 'Paid' },

@@ -21,7 +21,7 @@ function unlinked(ids: string[]) {
 }
 
 describe('every patient name in page text is a link', () => {
-  for (const persona of ['single', 'caregiver', 'parent', 'sharing'] as const) for (const lang of ['en', 'es'] as const) {
+  for (const persona of ['single', 'caregiver', 'parent', 'coparent', 'sharing', 'teen'] as const) for (const lang of ['en', 'es'] as const) {
     it(`${persona}, ${lang}`, async () => {
       await mount()
       await signIn(persona)

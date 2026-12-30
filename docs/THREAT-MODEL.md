@@ -5,7 +5,7 @@ Drafted with an AI pass screen by screen, then reviewed by the engineer. Each ke
 | Area | Threat | Type | Control in demo | Production control |
 |---|---|---|---|---|
 | Sign-in | Guessing the one-time code | Spoofing | 6 digits, 5 tries then lockout, constant-time check | Server-side rate limits, passkeys |
-| Sign-in | Session left open on a shared computer | Information disclosure | Idle sign-out with warning; state discarded on sign-out | Short server sessions, refresh token rotation |
+| Sign-in | Session left open on a shared computer | Information disclosure | Idle sign-out with warning; drafts and screens cleared on sign-out. Records two people can open stay in the page's memory until it's reloaded, but show only after signing in again | Short server sessions, refresh token rotation |
 | Messages | Script injection through message text | Tampering / elevation | Text rendered as text only, control characters stripped, length capped | Same, plus server-side validation and output encoding |
 | Messages | Malicious attachment | Tampering | Type and size allowlist; files never uploaded in demo | Malware scanning, content-type sniffing, isolated storage |
 | Messages | Draft readable after sign-out | Information disclosure | Drafts encrypted with an in-memory key that's dropped at sign-out | Same pattern, or no local persistence |
@@ -34,6 +34,10 @@ Drafted with an AI pass screen by screen, then reviewed by the engineer. Each ke
 | Communication needs | A patient relies on an interpreter nobody booked | Patient safety | Each visit says "requested" until it's confirmed; moving the visit or changing the language asks again | Confirmation is simulated |
 | Plain text and large print copies | A copy holds more than the account can see | Information disclosure | Both use the same check as the page and the FHIR file (`allowed`), and the same warning and log entry apply | Paper and files are outside the portal's control |
 | Sharing choices | A caregiver opens a part the patient turned off, by link, summary page, print or download | Information disclosure | One rule closes it everywhere, pages that mix parts need all of them, with tests for each part | The server enforces the same choices on every request |
+| Two parents | One learns the other's address, phone or own care | Information disclosure | No access to each other's record, and a child's contact details show only what that parent gave, on screen, in print and in downloads, with tests that open every page as each | Same, enforced on the server |
+| Two parents | One removes the other, or claims a court order | Elevation of privilege | No screen changes who has access; the page says the clinic does it from the paperwork. Court-ordered limits aren't built | Staff check the document, apply the limit and log it |
+| Two parents | One denies booking, cancelling or writing something | Repudiation | Visits, messages and payments name who did them | Same, from the server's log |
+| Two parents | One learns what a teen shares with the other | Information disclosure | The switches are separate, and neither parent's pages mention the other's | Same |
 | Teen's choices | A parent sees a private part the teen hasn't shared | Information disclosure | Messages, results and medications start private and open one at a time, only from the teen's own account; every change is logged | Same, enforced on the server, with the state's minor-consent rules |
 | Sharing choices | A caregiver changes what they can see | Elevation of privilege | Only the patient's own account has the switches, and every change is logged | Same, checked on the server |
 | Reminders (simulated) | Someone else reads a health detail on a locked phone | Information disclosure | Reminders never name a condition, test or medicine | Same wording rule in the message service |

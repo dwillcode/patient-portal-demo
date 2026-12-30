@@ -4,7 +4,7 @@ import { readBundle } from '../fhir/results'
 
 describe('demo households', () => {
   it('has the account types asked for', () => {
-    expect(personas.map(p => p.id)).toEqual(['single', 'caregiver', 'sharing', 'parent', 'teen'])
+    expect(personas.map(p => p.id)).toEqual(['single', 'caregiver', 'sharing', 'parent', 'coparent', 'teen'])
     const [single, caregiver, , parent] = personas
     expect(single.access).toHaveLength(1)
     expect(caregiver.access.filter(a => a.relation === 'caregiver')).toHaveLength(1)

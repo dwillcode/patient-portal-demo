@@ -3,6 +3,7 @@ import { ProviderName, ProviderPhoto, providerById } from '../components/Provide
 import { Terms } from '../components/Terms'
 import { Reveal } from '../components/Reveal'
 import { ErrorLinks, FieldError as FieldNote } from '../components/ErrorLinks'
+import { Audience } from '../components/WhoCanOpen'
 import { NameIn } from '../components/PersonLink'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { providers } from '../data/patient'
@@ -23,11 +24,11 @@ const providerName = (id: string) => td(providers.find(p => p.id === id)?.name ?
 function useSender() {
   const { persona, self, data } = usePortal()
   const { t } = useT()
-  return (id: string, by?: string) => (id === 'patient' ? by && by !== persona.user.name ? t.msgs.senderFor(by, data.patient.preferred) : (self ? persona.user.name : t.msgs.senderFor(persona.user.name, data.patient.preferred)) : providerName(id))
+  return (id: string, by?: string) => (id === 'patient' ? by === data.patient.name ? by : by && by !== persona.user.name ? t.msgs.senderFor(by, data.patient.preferred) : (self ? persona.user.name : t.msgs.senderFor(persona.user.name, data.patient.preferred)) : providerName(id))
 }
 
 export function Messages() {
-  const { threads, setThreads, log, self, data } = usePortal()
+  const { threads, markRead, log, self, data, persona } = usePortal()
   const { t, lang } = useT()
   const x = t.msgs
   const name = useSender()
@@ -39,7 +40,7 @@ export function Messages() {
   const thread = threads.find(t => t.id === openId)
   useEffect(() => {
     if (!linked) return
-    setThreads(ts => ts.map(th => (th.id === linked ? { ...th, unread: false } : th)))
+    markRead(linked)
     log('VIEW', `message-thread/${linked}`)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useFocusItem(linked, !!linked)
@@ -53,7 +54,7 @@ export function Messages() {
   const open = (id: string) => {
     setComposing(false)
     setOpenId(id)
-    setThreads(ts => ts.map(th => (th.id === id ? { ...th, unread: false } : th)))
+    markRead(id)
     log('VIEW', `message-thread/${id}`)
   }
 
@@ -83,7 +84,7 @@ export function Messages() {
             <Card title={thread.subject} item={thread.id}>
               <ol className="convo">
                 {thread.messages.map(m => (
-                  <li key={m.id} className={cx('bubble', m.from === 'patient' && 'mine')}>
+                  <li key={m.id} className={cx('bubble', m.from === 'patient' && (!m.by || m.by === persona.user.name) && 'mine')}>
                     <span className="b-meta">{m.from === 'patient' ? <NameIn text={name(m.from, m.by)} /> : <ProviderName id={m.from} />} · {fmtDateTime(m.at)}</span>
                     {/* Rendered as text, never as HTML */}
                     <p>{m.body}</p>
@@ -119,14 +120,14 @@ function useEncryptedDraft(key: string) {
 }
 
 function Reply({ threadId }: { threadId: string }) {
-  const { setThreads, log, toast } = usePortal()
+  const { setThreads, log, toast, persona } = usePortal()
   const { t } = useT()
   const [body, setBody] = useEncryptedDraft(`reply-${threadId}`)
   const send = (e: FormEvent) => {
     e.preventDefault()
     const text = cleanText(body).trim()
     if (text.length < 2) return
-    setThreads(ts => ts.map(th => (th.id === threadId ? { ...th, messages: [...th.messages, { id: `m${Date.now()}`, from: 'patient', at: nowStamp(), body: text }] } : th)))
+    setThreads(ts => ts.map(th => (th.id === threadId ? { ...th, messages: [...th.messages, { id: `m${Date.now()}`, from: 'patient', by: persona.user.name, at: nowStamp(), body: text }] } : th)))
     log('MESSAGE_SENT', `message-thread/${threadId}`)
     setBody('')
     toast(t.msgs.sent)
@@ -134,7 +135,8 @@ function Reply({ threadId }: { threadId: string }) {
   return (
     <form className="reply" onSubmit={send}>
       <label htmlFor={`r-${threadId}`} className="sr">{t.msgs.reply}</label>
-      <textarea id={`r-${threadId}`} rows={3} placeholder={t.msgs.writeReply} maxLength={MAX_MESSAGE_LENGTH} value={body} onChange={e => setBody(e.target.value)} />
+      <Audience id="reply-readers" />
+      <textarea id={`r-${threadId}`} aria-describedby="reply-readers" rows={3} placeholder={t.msgs.writeReply} maxLength={MAX_MESSAGE_LENGTH} value={body} onChange={e => setBody(e.target.value)} />
       <div className="row between">
         <span className="muted small">{t.msgs.drafts}</span>
         <button className="btn primary" disabled={cleanText(body).trim().length < 2}>{t.msgs.sendReply}</button>
@@ -154,7 +156,7 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
   // #messages/new-<provider> starts a message to that provider.
   const [to, setTo] = useState(() => { const id = routeItem().replace(/^new-?/, ''); return providers.some(p => p.id === id) ? id : '' })
   const [subject, setSubject] = useState('')
-  const { recordId, data, canSee, savedNeeds } = usePortal()
+  const { recordId, data, canSee, savedNeeds, persona } = usePortal()
   const { practice } = useConfig()
   const [topic, setTopic] = useState<Topic | ''>('')
   const suggest: Record<Topic, string> = { sick: 'nurse', refill: 'nurse', results: data.patient.pcpId, bill: 'billing', form: 'nurse', other: '' }
@@ -186,7 +188,7 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
     if (errs.length) { setAttempt(n => n + 1); return }
     const id = `t${Date.now()}`
     const text = cleanText(body).trim() + (file ? `\n\n${x.attached(file.name)}` : '') + (savedNeeds.textOnly ? `\n\n${t.needs.signed}` : '')
-    setThreads(ts => [{ id, providerId: to, subject: cleanText(subject, 120).trim(), unread: false, messages: [{ id: `m${Date.now()}`, from: 'patient', at: nowStamp(), body: text }] }, ...ts])
+    setThreads(ts => [{ id, providerId: to, subject: cleanText(subject, 120).trim(), unread: false, messages: [{ id: `m${Date.now()}`, from: 'patient', by: persona.user.name, at: nowStamp(), body: text }] }, ...ts])
     log('MESSAGE_SENT', `message-thread/${id}`)
     setBody('')
     toast(x.sent)
@@ -219,8 +221,9 @@ function Compose({ onSent }: { onSent: (id: string) => void }) {
       <FieldNote field="to" text={wrong('recipient')} />
       <label>{x.subject}<input name="subject" value={subject} maxLength={120} onChange={e => setSubject(e.target.value)} {...mark('subject')} /></label>
       <FieldNote field="subject" text={wrong('subject')} />
+      <Audience id="compose-readers" />
       <label>{x.message}
-        <textarea name="message" rows={6} maxLength={MAX_MESSAGE_LENGTH} value={body} onChange={e => setBody(e.target.value)} {...mark('message')} />
+        <textarea name="message" aria-describedby="compose-readers" rows={6} maxLength={MAX_MESSAGE_LENGTH} value={body} onChange={e => setBody(e.target.value)} {...(wrong('message') && { 'aria-invalid': true, 'aria-describedby': 'message-error compose-readers' })} />
         <span className="muted small">{x.counter(body.length, MAX_MESSAGE_LENGTH)}</span>
       </label>
       <FieldNote field="message" text={wrong('message')} />

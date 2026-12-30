@@ -126,7 +126,7 @@ describe('parent with several children (Alicia)', () => {
     expect($().textContent).toContain('Immunizations')
     expect($().textContent).not.toContain('Allergies')
     await go('billing')
-    expect($().textContent).toContain('as the parent or guardian')
+    expect($().textContent).toContain('Each bill names the parent it goes to')
   })
 
   it('highlights the balance card only when something is owed', async () => {

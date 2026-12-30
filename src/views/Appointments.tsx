@@ -5,6 +5,7 @@ import { placeFor } from '../data/places'
 import { Terms } from '../components/Terms'
 import { Reveal } from '../components/Reveal'
 import { ErrorLinks, FieldError } from '../components/ErrorLinks'
+import { isShared, openers } from '../kept'
 import { NameIn } from '../components/PersonLink'
 import { useFormFocus } from '../formFocus'
 import { useId, useState, type FormEvent } from 'react'
@@ -57,7 +58,7 @@ export function Appointments() {
 }
 
 function Visits() {
-  const { appointments, setAppointments, log, toast, results, who, access, data, checkIns, allAppointments, canSee, savedNeeds } = usePortal()
+  const { appointments, setAppointments, log, toast, results, who, access, data, checkIns, allAppointments, canSee, savedNeeds, persona } = usePortal()
   const { t, td } = useT()
   const x = t.appts, v = t.visit
   const { features } = useConfig()
@@ -84,7 +85,7 @@ function Visits() {
   }
 
   const cancel = (a: Appointment) => {
-    setAppointments(list => list.map(y => (y.id === a.id ? { ...y, status: 'Cancelled' } : y)))
+    setAppointments(list => list.map(y => (y.id === a.id ? { ...y, status: 'Cancelled', act: { what: 'cancelled', by: persona.user.name } } : y)))
     log('APPOINTMENT_CANCELLED', `appointment/${a.id}`)
     setConfirmId('')
     toast(x.cancelled(who, td(a.type), fmtDay(a.start)))
@@ -116,6 +117,7 @@ function Visits() {
                     {!place && <span className="muted">{td(a.location)}</span>}
                     {a.resultIds?.length && canSee('results') ? <span className="muted small"><Terms text={x.followUpFor(resultNames(a.resultIds))} /></span> : null}
                     {acc.length > 0 && <span className="acc"><strong>{t.accommodations.requested}</strong> <Terms text={acc.join(' · ')} /></span>}
+                    <VisitAct visit={a} />
                     {a.note && <span className="tip"><NameIn text={td(a.note)} /></span>}
                     {features.checkIn && !due && !arrived?.done && wholeCare(access) && <span className="muted small">{v.opens(fmtDay(checkInOpens(a).toISOString()))}</span>}
                     {due && !wholeCare(access) && <span className="muted small"><NameIn text={v.atDesk(data.patient.preferred)} /></span>}
@@ -151,7 +153,7 @@ function Visits() {
         <ul className="list">
           {past.map(a => (
             <li key={a.id}>
-              <span className="prov"><ProviderPhoto id={a.providerId} size={40} /><span><strong data-item={a.id} tabIndex={-1}><Terms text={td(a.type)} /></strong><NameIn text={x.withDoc(doc(a.providerId))} /><br /><span className="muted">{fmtDateTime(a.start)}</span>{a.status === 'Completed' && <PastSummary visit={a} />}</span></span>
+              <span className="prov"><ProviderPhoto id={a.providerId} size={40} /><span><strong data-item={a.id} tabIndex={-1}><Terms text={td(a.type)} /></strong><NameIn text={x.withDoc(doc(a.providerId))} /><br /><span className="muted">{fmtDateTime(a.start)}</span>{a.status === 'Completed' && <PastSummary visit={a} />}{a.status === 'Cancelled' && a.act && <><br /><VisitAct visit={a} /></>}</span></span>
               <Badge tone={a.status === 'Cancelled' ? 'bad' : 'neutral'}>{x.status[a.status]}</Badge>
             </li>
           ))}
@@ -159,6 +161,14 @@ function Visits() {
       </Card>
     </>
   )
+}
+
+/** On a record more than one person can open: who booked, moved or cancelled this visit. */
+function VisitAct({ visit: { act } }: { visit: Appointment }) {
+  const { recordId, persona } = usePortal()
+  const { t } = useT()
+  if (!act || !isShared(recordId)) return null
+  return <span className="muted small" data-act>{act.by === persona.user.name ? t.parents.did[act.what].you : <NameIn text={t.parents.did[act.what].by(act.by)} />}</span>
 }
 
 /** The way into a past visit's summary, or why there isn't one. */
@@ -172,7 +182,7 @@ function PastSummary({ visit }: { visit: Appointment }) {
 }
 
 export function BookForm({ onDone, taken, preset, provider }: { onDone: (bookedId?: string) => void; taken: string[]; preset?: BookPreset; provider?: string }) {
-  const { setAppointments, log, toast, data, savedNeeds } = usePortal()
+  const { setAppointments, log, toast, data, savedNeeds, persona, self, recordId } = usePortal()
   const { t, td } = useT()
   const x = t.appts, ac = t.accommodations
   const form = useFormFocus(), head = useId()
@@ -195,7 +205,7 @@ export function BookForm({ onDone, taken, preset, provider }: { onDone: (bookedI
     setAppointments(list => [...list, {
       id, providerId, type, start: slot, minutes: 30, mode, status: 'Upcoming',
       location: mode === 'Video visit' ? 'Video link opens 15 minutes before' : providers.find(p => p.id === providerId)?.place ?? '',
-      note: cleanText(reason, 280) || undefined,
+      note: cleanText(reason, 280) || undefined, noteBy: persona.user.name, act: { what: 'booked', by: persona.user.name },
       resultIds: preset?.resultIds,
       // Left as saved, the visit keeps following the saved needs. Changed, it keeps its own.
       accommodations: sameNeeds(accommodations, tidyNeeds(savedNeeds, mode)) ? undefined : accommodations,
@@ -239,8 +249,9 @@ export function BookForm({ onDone, taken, preset, provider }: { onDone: (bookedI
         <NeedsFields value={acc} video={mode === 'Video visit'} contact onChange={setAcc} />
       </fieldset>
       <label>{x.reason} <span className="muted">{x.reasonHint}</span>
-        <textarea rows={2} maxLength={280} value={reason} onChange={e => setReason(e.target.value)} />
+        <textarea name="reason" rows={2} maxLength={280} value={reason} aria-describedby="reason-readers" onChange={e => setReason(e.target.value)} />
       </label>
+      {self && openers(recordId).some(o => o.access.level === 'limited') && <p id="reason-readers" className="muted small">{t.parents.teenReason}</p>}
       <ErrorLinks title={t.msgs.fix} errors={noTime ? [['slot', x.pickTime]] : []} attempt={attempt} />
       <div className="row">
         <button className="btn primary">{x.bookBtn}</button>

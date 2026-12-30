@@ -10,7 +10,7 @@ import { NameIn, PersonLink } from '../components/PersonLink'
 import { Reveal } from '../components/Reveal'
 import { Terms } from '../components/Terms'
 import { DEMO_NOW, fmtDate, money } from '../lib'
-import { canPlan, dueBills, estimatesFor, planLeft, planMonths, schedule, sum, type Installment, type Payment } from '../bills'
+import { canPlan, owedBy, estimatesFor, planLeft, planMonths, schedule, sum, type Installment, type Payment } from '../bills'
 import type { Statement } from '../data/patient'
 
 const today = () => schedule(0, 1, DEMO_NOW)[0].date
@@ -36,7 +36,7 @@ export function PayBill() {
   const { statements, access, persona, data, log, setPayments } = usePortal()
   const { t } = useT()
   const x = t.pay
-  const bills = dueBills(statements), total = sum(bills)
+  const bills = owedBy(persona.user.id, statements), total = sum(bills)
   const options = canPlan(access) ? planMonths(total) : []
   const [way, setWay] = useState<'full' | 'plan'>('full')
   const [months, setMonths] = useState(options[0] ?? 2)
@@ -50,7 +50,7 @@ export function PayBill() {
   const now = plan ? plan[0].amount : total
 
   const pay = () => {
-    const p: Payment = { id: `P${Date.now().toString(36).toUpperCase()}`, date: today(), amount: now, bills: bills.map(b => b.id), plan }
+    const p: Payment = { id: `P${Date.now().toString(36).toUpperCase()}`, date: today(), amount: now, bills: bills.map(b => b.id), by: persona.user.name, plan }
     setPayments(list => [p, ...list])
     log(plan ? 'PAYMENT_PLAN_STARTED' : 'PAYMENT_MADE', `billing/${p.bills.join('+')}`)
     location.hash = link('billing', `receipt-${p.id}`).slice(1)
@@ -92,7 +92,7 @@ export function PayBill() {
             <>
               <dl className="facts">
                 <div><dt>{x.payNow}</dt><dd>{money(now)}</dd></div>
-                {plan && <div><dt>{x.payLater}</dt><dd>{money(planLeft({ id: '', date: '', amount: 0, bills: [], plan }))}</dd></div>}
+                {plan && <div><dt>{x.payLater}</dt><dd>{money(planLeft({ id: '', date: '', amount: 0, bills: [], by: '', plan }))}</dd></div>}
                 <div><dt>{x.payer}</dt><dd><PersonLink recordId={persona.access[0].recordId} /></dd></div>
               </dl>
               {plan && <div><h3>{x.preview}</h3><Plan list={plan} /></div>}

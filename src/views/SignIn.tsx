@@ -42,7 +42,7 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
   }
 
   /** Things to try, without any that the practice turned off or that need a record this person can't open now. */
-  const tries = ({ id, access }: Persona) => id === 'caregiver' && access.length < 2 ? [] : x.tries[id].filter((_, i) => !(id === 'single' && i === 0 && !features.checkIn) && !(id === 'caregiver' && i === 1 && !features.booking))
+  const tries = ({ id, access }: Persona) => id === 'caregiver' && access.length < 2 ? [] : x.tries[id].filter((_, i) => !(id === 'single' && i === 0 && !features.checkIn) && !(id === 'caregiver' && i === 1 && !features.booking) && !(id === 'coparent' && !features.booking))
 
   /** Back to the people, with focus on the one that was picked. */
   const back = () => { setStep('start'); setTimeout(() => document.querySelector<HTMLElement>(`[data-persona="${personaId}"]`)?.focus(), 0) }

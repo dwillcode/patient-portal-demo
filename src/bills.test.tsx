@@ -32,7 +32,7 @@ describe('the sums', () => {
   it('settles only the bills that were paid', () => {
     const s = records.jordan.statements
     expect(settle(s, []).map(x => x.status)).toEqual(s.map(x => x.status))
-    expect(settle(s, [{ id: 'p', date: '', amount: 45, bills: ['s1'] }]).map(x => x.status)).toEqual(['Paid', 'Paid', 'Paid'])
+    expect(settle(s, [{ id: 'p', date: '', amount: 45, bills: ['s1'], by: 'Jordan Rivera' }]).map(x => x.status)).toEqual(['Paid', 'Paid', 'Paid'])
   })
   it('lets a parent, but not a caregiver, start a plan', () => {
     expect(canPlan(personaById('parent').access.find(a => a.recordId === 'mateo')!)).toBe(true)

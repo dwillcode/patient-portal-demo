@@ -126,7 +126,7 @@ export function VisitPrep({ visit }: { visit: Appointment }) {
     ].join('\n\n')
     if (body.length > MAX_MESSAGE_LENGTH) { setTooLong(true); return }
     const id = `t${Date.now()}`
-    setThreads(ts => [{ id, providerId: visit.providerId, subject: x.subject(fmtDay(visit.start)), unread: false, messages: [{ id: `m${Date.now()}`, from: 'patient', at: nowStamp(), body: cleanText(body) }] }, ...ts])
+    setThreads(ts => [{ id, providerId: visit.providerId, subject: x.subject(fmtDay(visit.start)), unread: false, messages: [{ id: `m${Date.now()}`, from: 'patient', by: persona.user.name, at: nowStamp(), body: cleanText(body) }] }, ...ts])
     log('MESSAGE_SENT', `message-thread/${id}`)
     toast(t.msgs.sent)
     setLines()

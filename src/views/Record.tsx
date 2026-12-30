@@ -12,6 +12,8 @@ import { useT } from '../i18n'
 import { useConfig } from '../config/live'
 import { wholeCare } from '../choices'
 import { ConnectCard, OutsideRecords, Readings } from './Connections'
+import { coParents } from '../kept'
+import { WhoCanOpen } from '../components/WhoCanOpen'
 import { link, routeItem } from '../nav'
 import { DownloadRecord, ShareRecord, TakeCard } from './TakeRecord'
 
@@ -49,6 +51,7 @@ function AccessCard() {
       {access.limitNote && <p className="small"><NameIn text={td(access.limitNote)} /></p>}
       {access.shared && <p className="small"><NameIn text={t.choices.sharedParts(data.patient.preferred, access.shared.map(s => t.routes[s]))} /></p>}
       {access.hidden && <p className="small"><NameIn text={t.choices.notShared(data.patient.preferred, access.hidden.map(s => t.routes[s]))} /></p>}
+      <WhoCanOpen />
       <p className="muted small">{x.logged}</p>
     </Card>
   )
@@ -66,7 +69,7 @@ export function Record() {
 }
 
 function Snapshot() {
-  const { data, who, access } = usePortal()
+  const { data, who, access, persona } = usePortal()
   const { t, td } = useT()
   const x = t.record
   const { patient, summary } = data
@@ -79,7 +82,7 @@ function Snapshot() {
         <Card title={<NameIn text={x.about(who)} />}>
           <figure className="id-photo">
             <Avatar recordId={patient.id} size={160} />
-            <figcaption className="small muted"><Terms text={x.photoCaption(fmtDate(photos[patient.id]?.takenOn ?? patient.dob))} /></figcaption>
+            <figcaption className="small muted"><Terms text={photos[patient.id] ? x.photoCaption(fmtDate(photos[patient.id].takenOn)) : x.noPhoto} /></figcaption>
           </figure>
           <dl className="facts">
             <div><dt>{x.name}</dt><dd><PersonLink recordId={patient.id} /></dd></div>
@@ -90,6 +93,7 @@ function Snapshot() {
             <div><dt>{x.address}</dt><dd><Masked label={x.addressLabel} value={patient.address} visible={5} /></dd></div>
             <div><dt>{x.pcp}</dt><dd><ProviderName id={patient.pcpId} /></dd></div>
           </dl>
+          {coParents(patient.id, persona.user.id).length > 0 && <p className="muted small">{t.parents.contact}</p>}
         </Card>
         <AccessCard />
       </div>

@@ -10,7 +10,7 @@ import { fhirFile, PARTS, partsFor } from './portable'
 
 const q = (s: string) => $().querySelector<HTMLElement>(s)
 const main = () => q('main')!.textContent!
-const share = (s: string) => q(`input[name=share-${s}]`) as HTMLInputElement
+const share = (s: string) => q(`input[name=share-usr-alicia-${s}]`) as HTMLInputElement
 const out = () => click(byText('button', 'Sign out'))
 /** Words found only in each private part, and in what is never shared. */
 const PRIVATE: Record<(typeof TEEN_PARTS)[number], RegExp> = { messages: /alone at my physical|nervous before games/, results: /Hemoglobin|low iron/, medications: /Adapalene/ }
@@ -28,7 +28,7 @@ const alicias = (shared: readonly string[]) => sharingOf({ timing: {}, remind: {
 describe("a teen's own account", () => {
   it('sits next to his mother on the sign-in page, as Evelyn does next to Marcus', async () => {
     await mount()
-    expect([...$().querySelectorAll('[data-persona]')].map(b => (b as HTMLElement).dataset.persona)).toEqual(['single', 'caregiver', 'sharing', 'parent', 'teen'])
+    expect([...$().querySelectorAll('[data-persona]')].map(b => (b as HTMLElement).dataset.persona)).toEqual(['single', 'caregiver', 'sharing', 'parent', 'coparent', 'teen'])
   })
 
   it('opens everything of his own, and says who gets the bills', async () => {
@@ -43,10 +43,10 @@ describe("a teen's own account", () => {
 
   it('starts with every switch off, never offers the parts the clinic keeps open, and logs each change', async () => {
     await mount(); await signIn('teen'); await go('choices')
-    expect([...$().querySelectorAll('input[name^="share-"]')].map(i => (i as HTMLInputElement).name)).toEqual(TEEN_PARTS.map(p => `share-${p}`))
+    expect([...$().querySelectorAll('input[name^="share-"]')].map(i => (i as HTMLInputElement).name)).toEqual(['usr-alicia', 'usr-daniel'].flatMap(u => TEEN_PARTS.map(p => `share-${u}-${p}`)))
     for (const p of TEEN_PARTS) expect(share(p).checked).toBe(false)
     expect(byText('button', 'Stop all sharing')).toBeUndefined()
-    expect(main()).toContain('Alicia Moreno can always see your visits, bills and immunizations')
+    expect(main()).toContain('your parents can always see your visits, bills and immunizations')
     await click(share('results')); expect(share('results').checked).toBe(true); expect(share('messages').checked).toBe(false)
     await click(share('results')); expect(share('results').checked).toBe(false)
     await logDone()
@@ -80,6 +80,8 @@ describe('what Alicia can see', () => {
     await mount(); await signIn('teen'); await go('choices'); await click(share('messages')); await out()
     await signIn('parent'); await go('messages/lt1?for=lucas'); await until(() => PRIVATE.messages.test(main()))
     expect(main()).toMatch(PRIVATE.messages)
+    // He wrote it himself, so it isn't signed by her.
+    expect(main()).not.toContain('Alicia Moreno for Lucas')
   })
 
   it('keeps summaries, conditions and vitals out of any copy, even with all three shared', () => {

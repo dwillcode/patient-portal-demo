@@ -47,7 +47,7 @@ describe('links in an error list', () => {
       await click(a)
       const el = focused(), told = el.closest('fieldset[aria-describedby]') ?? el
       expect(el.matches('input,select,textarea'), a.textContent!).toBe(true); expect('arrived' in el.dataset).toBe(true)
-      expect(document.getElementById(told.getAttribute('aria-describedby')!)!.matches('.field-error')).toBe(true)
+      expect(told.getAttribute('aria-describedby')!.split(' ').some(id => document.getElementById(id)!.matches('.field-error'))).toBe(true)
       expect(location.hash).toBe(here)
     }
   }
