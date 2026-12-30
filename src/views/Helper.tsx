@@ -3,7 +3,7 @@ import type { Source } from '../assistant/assistant'
 import { ANSWERS, checkPick, screen, type AnswerId, type Reply } from '../assistant/helper'
 import type { Urgent } from '../assistant/guard'
 import { simulatedAssistant as assistant } from '../assistant/simulated'
-import { dueBills, sum } from '../bills'
+import { owedBy, sum } from '../bills'
 import { AskPractice } from '../components/AskPractice'
 import { ReachPractice } from '../components/Reach'
 import { NameIn } from '../components/PersonLink'
@@ -36,12 +36,12 @@ function useOffered(): AnswerId[] {
 
 /** Writes an answer from the open record when it's shown, so it's never out of date. */
 function Answer({ id }: { id: AnswerId }) {
-  const { appointments, statements, who } = usePortal()
+  const { appointments, statements, who, persona } = usePortal()
   const { practice, features } = useConfig()
   const { t, td } = useT()
   const x = t.helper, a = x.answers
   const next = appointments.filter(v => v.status === 'Upcoming').sort((p, q) => p.start.localeCompare(q.start))[0]
-  const due = sum(dueBills(statements))
+  const due = sum(owedBy(persona.user.id, statements))
   const book = features.booking ? { href: link('appointments', 'new'), cta: t.cta.bookVisit } : { href: link('appointments'), cta: x.go(t.routes.appointments) }
   const page = (r: keyof typeof t.routes & string, item?: string) => ({ href: link(r, item), cta: x.go(t.routes[r]) })
   const say: Record<AnswerId, { text: string; href: string; cta: string }> = {

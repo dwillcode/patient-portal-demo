@@ -28,10 +28,10 @@ export const focusVisit = (id: string) => window.setTimeout(() => document.query
 
 /** Swaps a visit's time in one step, so the old time is never lost before the new one is set. */
 function useMove(visit: Appointment) {
-  const { setAppointments, setWaitlist, log, toast } = usePortal()
+  const { setAppointments, setWaitlist, log, toast, persona } = usePortal()
   const { t } = useT()
   return (start: string, how: 'APPOINTMENT_MOVED' | 'EARLIER_TIME_TAKEN') => {
-    setAppointments(list => list.map(a => (a.id === visit.id ? { ...a, start } : a)))
+    setAppointments(list => list.map(a => (a.id === visit.id ? { ...a, start, act: { what: 'moved', by: persona.user.name } } : a)))
     setWaitlist(w => ({ ...w, [visit.id]: undefined }))
     log(how, `appointment/${visit.id}`)
     toast(t.visit.moved(fmtDay(start), fmtTime(start)))

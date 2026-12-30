@@ -3,6 +3,7 @@ import type { StopId } from '../guide/stops'
 import { OnThisPage } from '../components/Jump'
 import { useRef, useState, type ReactNode } from 'react'
 import { PageHead } from '../components/ui'
+import { WhoCanOpen } from '../components/WhoCanOpen'
 import { NameIn } from '../components/PersonLink'
 import { PharmacyPicker } from '../components/PharmacyPicker'
 import { Radio } from '../components/Radio'
@@ -51,14 +52,17 @@ function SharingPart() {
       <Part id="sharing" title={x.yourAccess}>
         <p><NameIn text={access.relation === 'caregiver' ? x.theyChoose(data.patient.preferred) : access.level === 'limited' ? x.policyTeen(data.patient.preferred) : x.policy} /></p>
         {access.shared && <p><NameIn text={x.sharedParts(data.patient.preferred, access.shared.map(s => t.routes[s]))} /></p>}
+        <WhoCanOpen />
         {access.hidden && <p><NameIn text={x.notShared(data.patient.preferred, access.hidden.map(s => t.routes[s]))} /></p>}
       </Part>
     )
   }
-  const grants = grantsOn(data.patient.id)
+  const grants = grantsOn(data.patient.id), teen = grants.some(g => g.access.level === 'limited')
   return (
-    <Part id="sharing" title={x.who} stop={grants.some(g => g.access.level === 'limited') ? undefined : 'sharing'}>
+    <Part id="sharing" title={x.who} stop={teen ? undefined : 'sharing'}>
+      {teen && <p>{x.teenAlways}</p>}
       {grants.length ? grants.map(g => <Grant key={g.user.id} {...g} />) : <p>{x.nobody(practice.phone)}</p>}
+      {teen && <><p className="note small"><Terms text={x.teenNever} /></p><p className="note small"><Terms text={x.teenSafety} /></p></>}
     </Part>
   )
 }
@@ -71,6 +75,8 @@ function Grant({ user, access }: ReturnType<typeof grantsOn>[number]) {
   const [asking, setAsking] = useState(false)
   const { hidden, stopped } = sharingOf(useChoices(), recordId, user.id)
   const teen = access.level === 'limited'
+  // A teen has the same switches for each parent.
+  const key = teen ? `share-${user.id}` : 'share'
   const parts = teen ? TEEN_PARTS : SHAREABLE.filter(s => s !== 'billing' || features.billing)
 
   const turn = (s: Shareable, on: boolean) => {
@@ -96,18 +102,17 @@ function Grant({ user, access }: ReturnType<typeof grantsOn>[number]) {
       ) : (
         <>
           <p className="muted small">{x.since(fmtDate(access.grantedOn!), fmtDate(access.expires!))}</p>
-          {teen && <p>{x.teenAlways(user.name)}</p>}
           <fieldset className="setting">
             <legend>{teen ? x.teenChoose(user.name) : x.canSee(user.name)}</legend>
             {parts.map(s => (
               <div key={s} className="setting">
-                <label className="switch"><input type="checkbox" role="switch" name={`share-${s}`} checked={!hidden.includes(s)} aria-describedby={`share-${s}-hint`} onChange={e => turn(s, e.target.checked)} /><span>{t.routes[s]}</span></label>
-                <p id={`share-${s}-hint`} className="muted small"><Terms text={x.parts[s]} /></p>
+                <label className="switch"><input type="checkbox" role="switch" name={`${key}-${s}`} checked={!hidden.includes(s)} aria-describedby={`${key}-${s}-hint`} onChange={e => turn(s, e.target.checked)} /><span>{t.routes[s]}</span></label>
+                <p id={`${key}-${s}-hint`} className="muted small"><Terms text={x.parts[s]} /></p>
               </div>
             ))}
           </fieldset>
-          <p className="note small"><Terms text={teen ? x.teenNever(user.name) : x.mixed(user.name)} /></p>
-          {teen ? <p className="note small"><Terms text={x.teenSafety} /></p> : asking ? (
+          {!teen && <p className="note small"><Terms text={x.mixed(user.name)} /></p>}
+          {teen ? null : asking ? (
             <div className="confirm" role="group" aria-label={x.stopQ(user.name)}>
               <span>{x.stopQ(user.name)}</span>
               <button type="button" className="btn danger sm" onClick={() => stop(true)}>{x.stopYes}</button>

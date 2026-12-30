@@ -4,6 +4,7 @@ import { afterAll, expect } from 'vitest'
 import { clearToastTimers } from './store'
 import App from './App'
 import { audit } from './security/audit'
+import { resetKept } from './kept'
 import { resetChoices } from './choices'
 import type { Persona } from './data/households'
 import { setLangForTests } from './i18n'
@@ -29,7 +30,7 @@ export async function mount({ keepStorage = false } = {}) {
   clearToastTimers()
   if (root) await act(async () => root!.unmount())
   await audit.settled()
-  resetChoices()
+  resetChoices(); resetKept()
   if (!keepStorage) { sessionStorage.clear(); localStorage.clear() }
   setLangForTests((sessionStorage.getItem('ppd.lang') as 'en' | 'es' | null) ?? 'en')
   document.documentElement.className = ''

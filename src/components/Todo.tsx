@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { dueBills, settle, sum } from '../bills'
+import { owedBy, settle, sum } from '../bills'
 import { wholeCare } from '../choices'
 import { useConfig } from '../config/live'
 import { canOpen, records, type Section } from '../data/households'
@@ -48,7 +48,7 @@ export function useTodos(): (recordId: string) => { items: Todo[]; count: number
       if (fresh.length === 1) add('result', fresh[0].id, x.result(td(fresh[0].name)), go('results', fresh[0].id), c.viewResult, fmtDate(fresh[0].date))
       else if (fresh.length) add('result', 'all', x.results(fresh.length), go('results'), c.viewResults, fmtDate(fresh[0].date))
     }
-    if (see('messages')) for (const th of allThreads[id].filter(m => m.unread)) add('message', th.id, x.message(td(providerById(th.providerId)?.name ?? '')), go('messages', th.id), c.readMessage, th.subject)
+    if (see('messages')) for (const th of allThreads[id].filter(m => m.unread)) add('message', th.id, (m => (m.from === 'patient' && m.by ? x.messageBy(m.by, td(providerById(th.providerId)?.name ?? '')) : x.message(td(providerById(th.providerId)?.name ?? ''))))(th.messages.at(-1)!), go('messages', th.id), c.readMessage, th.subject)
     const next = see('appointments') ? visits.filter(v => v.status === 'Upcoming').sort((p, q) => p.start.localeCompare(q.start))[0] : undefined
     const checkIn = !!next && features.checkIn && wholeCare(a) && canCheckIn(next) && !checkIns[next.id]?.done
     if (next && checkIn) add('checkin', next.id, t.visit.openH, go('appointments', `checkin-${next.id}`), checkIns[next.id] ? t.visit.finish : t.visit.checkIn, `${td(next.type)}, ${fmtDay(next.start)}`)
@@ -58,7 +58,7 @@ export function useTodos(): (recordId: string) => { items: Todo[]; count: number
       if (n) add('followup', 'all', x.followUps(n), go('results'), x.seeFollowUps)
     }
     if (features.billing && see('billing')) {
-      const bills = dueBills(settle(d.statements, allPayments[id]))
+      const bills = owedBy(persona.user.id, settle(d.statements, allPayments[id]))
       if (bills.length) add('bill', 'due', x.bill(money(sum(bills))), go('billing', bills.length === 1 ? bills[0].id : undefined), bills.length === 1 ? c.viewBill : c.viewBilling, t.home.visitOn(who, fmtDate(bills[0].date)))
     }
     if (see('record')) for (const g of d.summary.careGaps) add('reminder', g.label.replace(/\W+/g, '-'), x.reminder(td(g.label)), go('record'), c.viewReminders, td(g.due))

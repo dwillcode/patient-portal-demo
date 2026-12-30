@@ -4,7 +4,7 @@
 
 A working front end for a secure patient portal, built with AI-driven development by an engineer with years of patient-engagement software experience. Every person, clinic and number in it is synthetic.
 
-**What a visitor can do:** pick one of five demo accounts (a single patient, a caregiver for a parent, the parent who shares that access, a parent of three children, or her teenage son), sign in with a second-factor code, see upcoming visits, book or cancel one, read and send secure messages (with encrypted drafts and attachment checks), review lab results with a plain-language note on each one, book a follow-up straight from a result and track it until the visit is done, request refills, view statements, and open a Security page that shows the session's own tamper-evident access log.
+**What a visitor can do:** pick one of six demo accounts (a single patient, a caregiver for a parent, the parent who shares that access, two divorced parents who share custody of three children, or their teenage son), sign in with a second-factor code, see upcoming visits, book or cancel one, read and send secure messages (with encrypted drafts and attachment checks), review lab results with a plain-language note on each one, book a follow-up straight from a result and track it until the visit is done, request refills, view statements, and open a Security page that shows the session's own tamper-evident access log.
 
 **Also:** English and Spanish (with room for more languages), a family view on Home for caregivers and parents, display settings (text up to 200%, line and letter spacing, a narrow page, high contrast, reduced motion, larger buttons), a longer inactivity timeout if needed, read-aloud and easy-read result notes, interpreter and caption requests at booking, and text and relay options beside every clinic phone number. Add `?lang=es` to the address to open the demo in Spanish.
 
@@ -39,7 +39,7 @@ npm run build    # static build in dist/, deployable to any static host
 | `src/prefs.ts` | Display and session settings, saved per account on the device |
 | `docs/AI-WORKFLOW.md` | How the build used AI, and where the engineer's decisions sit |
 
-## Five demo accounts
+## Six demo accounts
 
 | Account | Who | Records it can open |
 |---|---|---|
@@ -47,9 +47,22 @@ npm run build    # static build in dist/, deployable to any static host
 | Caregiver with proxy access | Marcus Bell | His own, and his mother Evelyn's (full access granted by Evelyn, with an end date) |
 | Patient who shares access | Evelyn Bell | Her own. She chooses what Marcus can see of it |
 | Parent of three | Alicia Moreno | Her own, Sofia's (9) and Mateo's (6) in full, Lucas's (15) with limited access, and her niece's, who is also named Sofia Moreno (4), as legal guardian |
-| Teen with private records | Lucas Moreno (15) | His own. He chooses whether Alicia can see his messages, results and medications |
+| Parent with joint custody | Daniel Moreno | His own, Sofia's (9) and Mateo's (6) in full, and Lucas's (15) with limited access. Not Alicia's or her niece's |
+| Teen with private records | Lucas Moreno (15) | His own. He chooses, for each parent, who can see his messages, results and medications |
 
-Each record has a profile photo, the kind a clinic takes at the new-patient visit; in the demo each one is an AI-generated picture of a person who doesn't exist, and all eight come from one image that's easy to swap (see Changing the profile photos below). A record switcher in the top bar opens any record the account can see and lists each person with their photo, name, date of birth and relationship, so the two Sofia Morenos can't be confused. A banner under it always repeats the photo, name and date of birth of the open record, and says on what authority it's open. Every switch, and every page viewed afterwards, is written to the access log under the account holder's name with the patient's record named, for example `Patient/evelyn/results`. Lucas's record follows a typical teen privacy policy: a parent sees visits, bills and immunizations, while messages, results and medications stay between Lucas and the care team and show a plain explanation instead, unless Lucas signs in and shares them under Your choices. Messages sent on someone else's record are signed "Marcus Bell for Evelyn". Results, follow-up booking and plain-language notes work on every record and name whose result it is ("Evelyn's result is 5.8 mIU/L…").
+### Two parents, one child
+
+Alicia and Daniel are divorced, share custody and live apart. Each has their own sign-in, and both see the same record for each child. The same setup works for married, separated or divorced parents, so the portal never states which they are.
+
+- Each sees who booked, moved or cancelled a visit and who wrote each message. Before writing, a line says who else can read it. Unread marks are separate for each parent.
+- Each bill names the parent it goes to. The other can see it, but isn't told they owe it and can't open the other's receipt.
+- Neither sees the other's own record, phone, email or address. A child's contact details show only what that parent gave the clinic.
+- Lucas chooses for each parent, and neither is told what he shares with the other. What he writes when booking a visit isn't shown to either.
+- A list on Your choices and Health summary names everyone who can open the child's record. One parent can't remove another. **Court orders that limit a parent's access aren't built:** the page says the clinic sets those up from the paperwork.
+
+This policy is made up. Real rules depend on the state and the court order.
+
+Each record except Daniel's, which shows initials for now, has a profile photo, the kind a clinic takes at the new-patient visit; in the demo each one is an AI-generated picture of a person who doesn't exist, and all eight come from one image that's easy to swap (see Changing the profile photos below). A record switcher in the top bar opens any record the account can see and lists each person with their photo, name, date of birth and relationship, so the two Sofia Morenos can't be confused. A banner under it always repeats the photo, name and date of birth of the open record, and says on what authority it's open. Every switch, and every page viewed afterwards, is written to the access log under the account holder's name with the patient's record named, for example `Patient/evelyn/results`. Lucas's record follows a typical teen privacy policy: a parent sees visits, bills and immunizations, while messages, results and medications stay between Lucas and the care team and show a plain explanation instead, unless Lucas signs in and shares them under Your choices. Messages sent on someone else's record are signed "Marcus Bell for Evelyn". Results, follow-up booking and plain-language notes work on every record and name whose result it is ("Evelyn's result is 5.8 mIU/L…").
 
 ## Family view
 
@@ -200,6 +213,6 @@ The live demo runs on GitHub Pages, which can't send custom response headers. So
 
 ## Real vs simulated
 
-The security logic is real code running in the browser: SHA-256 hash chaining, AES-GCM encryption through Web Crypto, constant-time code comparison, lockout, idle sign-out, masking with logged reveals. What's simulated is the back end: the code shows on screen instead of arriving by text, data lives in memory, and payments are off. See `SECURITY.md` for what a production build adds.
+The security logic is real code running in the browser: SHA-256 hash chaining, AES-GCM encryption through Web Crypto, constant-time code comparison, lockout, idle sign-out, masking with logged reveals. What's simulated is the back end: the code shows on screen instead of arriving by text, data lives in memory, and payments are simulated. To stand in for the clinic's server, a record that two people can open keeps its visits, messages, refill requests and payments after sign-out until the page is reloaded (`src/kept.ts`). See `SECURITY.md` for what a production build adds.
 
 This is a demo, not a HIPAA-compliant system. Compliance also needs a covered back end, a business associate agreement with the host, and administrative and physical safeguards.

@@ -41,7 +41,7 @@ function Choice<T extends string>({ name, legend, value, options, onPick, error 
  * clinic to review": they never rewrite the record, and they're never logged.
  */
 export function CheckIn({ visit }: { visit: Appointment }) {
-  const { data, who, persona, checkIns, setCheckIns, log, savedNeeds } = usePortal()
+  const { data, who, persona, checkIns, setCheckIns, setAppointments, log, savedNeeds } = usePortal()
   const { t, td } = useT()
   const pharmacy = pharmacyOf(useChoices(), data.patient.id)
   const x = t.checkIn, r = t.record, p = data.patient
@@ -99,6 +99,7 @@ export function CheckIn({ visit }: { visit: Appointment }) {
     if (a.step < 4) { set({ step: a.step + 1 }); return }
     log('CHECKIN_SENT', `appointment/${visit.id}`)
     set({ done: true })
+    setAppointments(list => list.map(v => (v.id === visit.id ? { ...v, checkedIn: persona.user.name } : v)))
   }
   const note = (key: 'contactNote' | 'planNote' | 'allergyNote' | 'otherMeds', label: string) => (
     <div>

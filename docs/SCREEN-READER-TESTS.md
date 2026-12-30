@@ -15,7 +15,7 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 ## Steps
 
 1. **Sign-in page.** Expect the page title "Sign in · Patient portal demo", one heading level 1, and the language picker announced as "Language, combo box, English". Choose Español: the page should switch to Spanish and the screen reader should read it with a Spanish voice (the page's `lang` changes to `es`).
-2. **Picking a person.** Under "Who do you want to be?" there should be a list of five people, each with a heading. Each button should name its person, such as "Continue as Jordan Rivera". The three steps under "How it works" should read as a list of three.
+2. **Picking a person.** Under "Who do you want to be?" there should be a list of six people, each with a heading. Each button should name its person, such as "Continue as Jordan Rivera". The three steps under "How it works" should read as a list of three.
 3. **Code step.** Press a Continue button. "Pick someone else" should return focus to that person's button. Focus should land in the "One-time code" field. Type a wrong code and submit: the error "That code didn't match. 4 tries left." should be announced without moving focus.
 4. **Skip link.** After sign-in, press Tab once. Expect "Skip to content, link". Activating it should move to the page heading.
 5. **Navigation.** Find the navigation landmark "Portal sections". The current page should be announced as current ("current page").
@@ -80,7 +80,8 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 56. **Add to calendar (Appointments, Home, after check-in).** The button should name the visit and say if it's expanded. The Google Calendar link should say that it opens in a new tab.
 57. **Forms that open.** Press Book a visit, Reschedule, New message and Report an accessibility problem. Focus should land on the first field, and the form's name should be read with it. New message should also read the 911 note. Cancel a booking: focus should return to Book a visit.
 58. **Error lists.** In check-in, a new message, and booking without a time, press the send button early. The list should be read. Press an entry: its question should be read with its error.
-59. **Teen's choices (Lucas, Your choices).** Three switches should be read in a group named "Share with Alicia Moreno", all off. Turning one on should announce that Alicia can see that part, without moving focus.
+59. **Teen's choices (Lucas, Your choices).** Three switches should be read in a group named "Share with Alicia Moreno", and three more in "Share with Daniel Moreno", all off. Turning one on should announce that Alicia can see that part, without moving focus.
+60. **Two parents (Alicia, then Daniel).** As Alicia, open Sofia's messages and move to the reply box: "Daniel Moreno can also read messages in Sofia's record" should be read with it. Book a visit for Sofia, sign out without reloading, and sign in as Daniel. The visit should read "Booked by Alicia Moreno". In Sofia's Billing, each bill should say which parent it goes to. On Health summary, "Who can open this record" should read as a list of two.
 
 ## Known limits to confirm
 

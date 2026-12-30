@@ -355,19 +355,19 @@ export const STOPS: Record<StopId, Stop> = {
   },
   accounts: {
     page: 'signin', account: 'single',
-    title: { en: 'Five kinds of access', es: 'Cinco tipos de acceso' },
+    title: { en: 'Six kinds of access', es: 'Seis tipos de acceso' },
     say: {
       en: {
-        what: 'The sign-in page offers five made-up people, each with a different kind of access.',
+        what: 'The sign-in page offers six made-up people, each with a different kind of access.',
         problem: 'A demo with a single patient hides the hard part. Real people care for parents and children, and not everyone should see everything.',
-        decision: 'So there is a patient, a caregiver, the patient who shares that access, a parent, and a teenager who decides what a parent can see. Each account opens its own set of records, and a banner always says whose record is open. After choosing one, a one-time code stands in for the second step a real sign-in needs.',
+        decision: 'So there is a patient, a caregiver, the patient who shares that access, two parents who share custody, and a teenager who decides what each of them can see. Each account opens its own set of records, and a banner always says whose record is open. After choosing one, a one-time code stands in for the second step a real sign-in needs.',
         checked: 'Tests sign in with every account, and run accessibility checks on every screen each one can open.',
         real: 'There is no password here, and the code is shown on the screen. A real portal would check who is asking on a server, for every request.',
       },
       es: {
-        what: 'La página de inicio de sesión ofrece cinco personas inventadas, cada una con un tipo de acceso distinto.',
+        what: 'La página de inicio de sesión ofrece seis personas inventadas, cada una con un tipo de acceso distinto.',
         problem: 'Una demostración con un solo paciente esconde lo difícil. La gente cuida a sus padres y a sus hijos, y no todos deberían ver todo.',
-        decision: 'Por eso hay un paciente, un cuidador, la paciente que le comparte su acceso, una madre y un adolescente que decide lo que puede ver su madre. Cada cuenta abre sus propios expedientes, y un aviso siempre dice de quién es el que está abierto. Después de elegir una, un código de un solo uso representa el segundo paso que necesita un inicio de sesión real.',
+        decision: 'Por eso hay un paciente, un cuidador, la paciente que le comparte su acceso, dos padres que comparten la custodia y un adolescente que decide lo que puede ver cada uno. Cada cuenta abre sus propios expedientes, y un aviso siempre dice de quién es el que está abierto. Después de elegir una, un código de un solo uso representa el segundo paso que necesita un inicio de sesión real.',
         checked: 'Las pruebas inician sesión con cada cuenta y revisan la accesibilidad de cada pantalla que puede abrir.',
         real: 'Aquí no hay contraseña, y el código se muestra en la pantalla. Un portal real comprobaría en un servidor quién hace cada solicitud.',
       },

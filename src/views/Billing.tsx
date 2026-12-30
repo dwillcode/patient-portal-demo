@@ -1,4 +1,4 @@
-import { grantsOn } from '../choices'
+import { coParents } from '../kept'
 import { ReachPractice } from '../components/Reach'
 import { Terms } from '../components/Terms'
 import { Badge, Card, Masked, PageHead } from '../components/ui'
@@ -8,7 +8,8 @@ import { usePortal } from '../store'
 import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { useState } from 'react'
-import { dueBills, planLeft, sum } from '../bills'
+import { personas } from '../data/households'
+import { owedBy, planLeft, sum } from '../bills'
 import { EstimateCost, PayBill, PayHelp, Receipt } from './PayBill'
 import { link, routeItem, useFocusItem } from '../nav'
 
@@ -24,23 +25,26 @@ export function Billing() {
 }
 
 function Bills() {
-  const { data, access, persona, who, statements, payments } = usePortal()
+  const { data, access, persona, who, statements, payments, otherPayments } = usePortal()
   const { t, td } = useT()
   const x = t.billing
   const { practice, features } = useConfig()
   const { patient } = data
+  const nameOf = (id?: string) => personas.find(p => p.user.id === id)?.user.name ?? ''
   /** For a teen: whoever the bills go to. */
-  const parent = access.relation === 'self' ? grantsOn(patient.id).find(g => g.access.relation === 'parent') : undefined
+  const payers = access.relation === 'self' ? [...new Set(statements.flatMap(s => nameOf(s.billTo) || []))] : []
+  /** Two parents: each bill says whose it is. */
+  const split = access.relation === 'parent' && coParents(patient.id, persona.user.id).length > 0
   const plans = payments.filter(p => p.plan)
-  const dueOn = statements.find(s => s.status === 'Due')
-  const due = sum(dueBills(statements))
+  const dueOn = owedBy(persona.user.id, statements)[0]
+  const due = sum(owedBy(persona.user.id, statements))
   const [linked] = useState(() => { const id = routeItem(); return statements.some(s => s.id === id) ? id : '' })
   useFocusItem(linked, !!linked)
   return (
     <>
       <PageHead title={x.title} lead={<NameIn text={x.lead(who, practice.name)} />} />
-      {access.relation === 'parent' && <p className="note">{x.parent(<PersonLink recordId={patient.id}>{patient.preferred}</PersonLink>, <PersonLink recordId={persona.access[0].recordId} />)}</p>}
-      {parent && <p className="note">{x.teen(parent.user.name)}</p>}
+      {split ? <p className="note">{x.split}</p> : access.relation === 'parent' && <p className="note">{x.parent(<PersonLink recordId={patient.id}>{patient.preferred}</PersonLink>, <PersonLink recordId={persona.access[0].recordId} />)}</p>}
+      {payers.length > 0 && <p className="note">{x.teen(payers.join(', '))}</p>}
       {access.relation === 'caregiver' && <p className="note">{x.caregiver(<PersonLink recordId={patient.id} />, <PersonLink recordId={patient.id}>{patient.preferred}</PersonLink>)}</p>}
       <div className="grid2">
         <Card className={due > 0 ? 'balance due' : 'balance'}>
@@ -67,7 +71,7 @@ function Bills() {
           <tbody>
             {statements.map(s => (
               <tr key={s.id} className={s.id === linked ? 'is-target' : undefined}>
-                <td><strong data-item={s.id} tabIndex={-1}><Terms text={td(s.service)} /></strong><br /><span className="muted">{fmtDate(s.date)}</span></td>
+                <td><strong data-item={s.id} tabIndex={-1}><Terms text={td(s.service)} /></strong><br /><span className="muted">{fmtDate(s.date)}</span>{split && <><br /><span className="small" data-bill-to>{s.billTo === persona.user.id ? x.billToYou : x.billTo(nameOf(s.billTo))}</span></>}</td>
                 <td>{money(s.charged)}</td>
                 <td>{money(s.insurancePaid)}</td>
                 <td>{money(s.adjustments)}</td>
@@ -82,6 +86,11 @@ function Bills() {
           <ul className="list">{payments.map(p => (
             <li key={p.id}><span><a href={link('billing', `receipt-${p.id}`)}>{p.plan ? t.pay.planReceipt : t.pay.receipt}<span className="sr">: {money(p.amount)}, {fmtDate(p.date)}</span></a><br /><span className="muted">{fmtDate(p.date)} · {t.pay.simulated}</span></span><strong>{money(p.amount)}</strong></li>
           ))}</ul>
+        </Card>
+      )}
+      {otherPayments.length > 0 && (
+        <Card title={x.othersPaid}>
+          <ul className="list">{otherPayments.map(p => <li key={p.id}><span>{p.plan ? x.planBy(p.by) : x.paidBy(p.by)}<br /><span className="muted">{fmtDate(p.date)} · {t.pay.simulated}</span></span><strong>{money(p.amount)}</strong></li>)}</ul>
         </Card>
       )}
       <PayHelp />

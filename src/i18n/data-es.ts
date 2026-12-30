@@ -23,12 +23,17 @@ export const dataEs: Record<string, string> = {
   'Parent or guardian': 'Padre, madre o tutor', 'Guardianship papers on file': 'Documentos de tutela registrados',
   "Lucas is 15. Under the clinic's teen privacy policy, parents can see visits, bills and immunizations. Messages, results and medications stay between Lucas and the care team, unless Lucas shares them.":
     'Lucas tiene 15 años. Según la política de privacidad de la clínica para adolescentes, los padres pueden ver las citas, las facturas y las vacunas. Los mensajes, los resultados y los medicamentos quedan entre Lucas y el equipo de atención, a menos que Lucas los comparta.',
+  // Daniel
+  'Parent with joint custody': 'Padre con custodia compartida',
+  "Daniel shares custody of Sofia (9), Mateo (6) and Lucas (15) with Alicia. Both see the children, but not each other's details.": 'Daniel comparte con Alicia la custodia de Sofia (9), Mateo (6) y Lucas (15). Ambos ven los expedientes de sus hijos, pero no los datos del otro.',
+  'Your annual physical is on February 23': 'Su examen físico anual es el 23 de febrero',
+  'Spacer and mask for an inhaler': 'Espaciador y mascarilla para el inhalador',
   // Lucas's own sign-in
   'Teen with private records': 'Adolescente con expediente privado',
-  'Lucas (15) decides if his mother Alicia can see his messages, results and medicines.': 'Lucas (15) decide si su madre, Alicia, puede ver sus mensajes, resultados y medicamentos.',
+  'Lucas (15) decides what each of his parents, Alicia and Daniel, can see of his messages, results and medicines.': 'Lucas (15) decide lo que cada uno de sus padres, Alicia y Daniel, puede ver de sus mensajes, resultados y medicamentos.',
   'Your sports physical is on January 13': 'Su examen físico deportivo es el 13 de enero',
   'Dr. Shah answered your private message.': 'La Dra. Shah respondió a su mensaje privado.', 'private message': 'mensaje privado',
-  'You choose if your mother Alicia can see your messages, results and medicines. Look under Your choices.': 'Usted decide si su madre, Alicia, puede ver sus mensajes, resultados y medicamentos. Busque en Sus preferencias.',
+  'You choose which parent can see your messages, results and medicines. Look under Your choices.': 'Usted decide cuál de sus padres puede ver sus mensajes, resultados y medicamentos. Busque en Sus preferencias.',
   'Adapalene gel': 'Adapaleno en gel', '0.3%': '0.3 %', 'Put a thin layer on clean, dry skin at bedtime': 'Aplique una capa fina sobre la piel limpia y seca al acostarse', 'Acne': 'Acné',
   'Normal. Being tired was from the virus, not from low iron.': 'Normal. El cansancio era por el virus, no por falta de hierro.',
   'A sore throat, and feeling tired for a week.': 'Dolor de garganta y cansancio durante una semana.',
