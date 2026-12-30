@@ -518,6 +518,8 @@ const en = {
       copy: 'You can print the record or download it, and choose which parts to include.', who: 'Your choices lists everyone who can open your record. You can change what they see, or stop sharing.', write: 'Choose who to write to and what it is about. For anything urgent, call instead.', interpreter: 'Save it once in Your choices, and every upcoming visit asks for one. You can also ask for captions, large print, or no phone calls.', text: 'Settings has text up to twice the size, and also line spacing, high contrast, dark colors and larger buttons.',
     },
   },
+  /** The steps from a "Try it yourself" link on the work page. */
+  tryIt: { title: (what: string) => `Try it: ${what}`, code: 'Type the code shown in the box, then choose Verify and sign in.', back: 'Back to my work', close: 'Close steps' },
   /** The guided tour, for people looking at how this was built. The stops' own words are in guide/stops.ts. */
   guide: {
     title: 'Guided tour', take: 'Take the guided tour', off: 'Turn the guide off', about: 'Short stops on how this portal was built and why, to read or to hear. Each tour takes about five minutes.',
@@ -527,7 +529,8 @@ const en = {
     afterSignIn: (name: string) => `The guide is on. For the next stop, sign in with ${name}'s account. The tour opens then, and no sound plays unless you press Play.`, isOn: 'The guide is on. Pink numbers mark the stops, and a plus marks one from another tour.',
     stop: (n: number, title: string) => `Tour stop ${n}: ${title}`, extra: (title: string) => `Extra stop: ${title}`, where: (n: number, of: number, page: string, tour: string) => `${tour}, stop ${n} of ${of} · ${page}`, extraWhere: (page: string) => `Extra stop · ${page}`, words: 'What this stop says',
     smaller: 'Make small', bigger: 'Make bigger', close: 'Close', play: 'Play', pause: 'Pause', resume: 'Keep playing', previous: 'Previous', next: 'Next', finish: 'Finish', speed: 'Speed', noVoice: "This browser can't read aloud. All the words are here.",
-    parts: { problem: 'The problem.', decision: 'The decision.', checked: 'How it was checked.', real: 'What a real portal needs.' },
+    moreWhy: 'Why it works this way', less: 'Show less', sticker: 'Tour stickers', stickersOn: (n: number) => n ? `Tour stickers are on. This page has ${n}. Choose a pink one to see what makes that part easier to use, and try it.` : 'Tour stickers are on. This page has none. Home, Test results and Settings do.', stickersOff: 'Tour stickers are off.',
+    parts: { try: 'Try it here.', problem: 'The problem.', decision: 'The decision.', checked: 'How it was checked.', real: 'What a real portal needs.' },
     proof: 'See the proof', proofs: { code: 'The code', test: 'The test', doc: 'The document' }, newTab: '(opens in a new tab)',
     missing: (name: string) => `This stop isn't on the page you have open. To see it, sign out and sign in with ${name}'s account.`, readOn: 'The tour keeps your place, or you can read about it here.', turnedOff: 'This part is turned off right now. You can still read about it here.',
   },

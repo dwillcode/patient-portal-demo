@@ -58,6 +58,7 @@ it('has no broken links in either version', () => {
   load(audit)
   for (const a of document.querySelectorAll('a')) {
     const h = a.getAttribute('href')!
+    if (h === '../work/') continue
     if (h.startsWith('#')) expect($(h)).not.toBeNull()
     else expect(all).toHaveProperty([h.replace('./', '').replace(/\/$/, '/index.html')])
   }

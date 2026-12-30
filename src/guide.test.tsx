@@ -45,7 +45,8 @@ describe('the script', () => {
     for (const id of ALL) {
       const s = STOPS[id]
       for (const lang of ['en', 'es'] as const) {
-        const words = PARTS.map(k => s.say[lang][k]).join(' ').split(/\s+/).length
+        expect(s.say[lang].try.split(/\s+/).length, `${id} ${lang}`).toBeLessThanOrEqual(20)
+        const words = PARTS.filter(k => k !== 'try').map(k => s.say[lang][k]).join(' ').split(/\s+/).length
         expect(words, `${id} ${lang}`).toBeGreaterThan(80); expect(words, `${id} ${lang}`).toBeLessThan(lang === 'en' ? 150 : 165)
         for (const k of PARTS) for (const line of sentences(s.say[lang][k])) expect(line, `${id} ${lang}`).toMatch(/^[A-ZÁÉÍÓÚ¿"0-9].{8,}[.?!]$/)
       }
@@ -59,7 +60,7 @@ describe('the script', () => {
 describe('the guide', () => {
   it('is not there until someone turns it on, and leaves nothing behind when turned off', async () => {
     await mount(); await signIn('single'); await go('results')
-    expect(panel()).toBeNull(); expect(q('.stop')).toBeNull(); expect(q('.with-stop')).toBeNull()
+    expect(panel()).toBeNull(); expect(q('.stop')).toBeNull(); expect(q('.stop-spot')).toBeNull()
     await go('about'); await click(byText('button', 'Take the guided tour')); await at('home')
     await click(byText('.guide button', 'Turn the guide off'))
     await until(() => !panel())
@@ -72,12 +73,37 @@ describe('the guide', () => {
     await press('Finish'); await until(() => !panel())
     expect(document.activeElement?.getAttribute('data-stop')).toBe('log')
   }, 30_000)
+  it('shows the stickers from the top of any page, without opening anything or leaving the page', async () => {
+    await mount(); await signIn('single'); await go('results')
+    const flip = q('.sticker-switch')!
+    expect(q('[data-stop]')).toBeNull(); expect(flip.getAttribute('aria-pressed')).toBe('false')
+    await click(flip)
+    expect(flip.getAttribute('aria-pressed')).toBe('true'); expect(q('.guide')).toBeNull(); expect(location.hash).toContain('results')
+    await until(() => /This page has [12]/.test(q('.toasts')?.textContent ?? ''))
+    await axeOk()
+    await click(q('[data-stop=results]')); await at('results')
+    expect(q('.guide-words')!.textContent).toContain('Try it here. Turn on Easy-read notes')
+    await click(flip); expect(q('[data-stop], .guide')).toBeNull()
+  })
   it('closes with Escape, back to the numbered button, which opens it again', async () => {
     await begin()
     await act(async () => { q('#guide-title')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })) })
     await until(() => !panel()); expect(document.activeElement).toBe(q('[data-stop=home]'))
     await click(q('[data-stop=home]')); await at('home')
-    await press('Make small'); expect(q('#guide-body')!.hidden).toBe(true); expect(byText('.guide button', 'Next')).toBeTruthy()
+    expect(q('#guide-rest')!.hidden).toBe(true); await press('Why it works this way'); expect(q('#guide-rest')!.hidden).toBe(false)
+  })
+  it('closes when the visitor goes to another page, and keeps the stickers on', async () => {
+    await begin(); await go('billing'); await until(() => !panel())
+    expect(q('.sticker-switch')!.getAttribute('aria-pressed')).toBe('true')
+  })
+  it('shows a short tip for a sticker that has keyboard focus or the mouse, and Escape hides only the tip', async () => {
+    await mount(); await signIn('single'); await go('results'); await click(q('.sticker-switch'))
+    const sticker = q('[data-stop=results]')!, tip = document.getElementById(sticker.getAttribute('aria-describedby')!)!
+    expect(tip.textContent).toContain(STOPS.results.say.en.what); expect(tip.hidden).toBe(true)
+    const over = new MouseEvent('pointerover', { bubbles: true }); Object.defineProperty(over, 'pointerType', { value: 'mouse' })
+    await act(async () => { sticker.dispatchEvent(over) }); expect(tip.hidden).toBe(false)
+    await act(async () => { sticker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })) })
+    expect(tip.hidden).toBe(true); expect(q('[data-stop=results]')).not.toBeNull()
   })
   it('says so when a stop is not on the open record, and still tells its story', async () => {
     await begin('caregiver'); await press('Next'); await press('Next')

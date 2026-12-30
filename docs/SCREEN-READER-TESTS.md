@@ -88,6 +88,11 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 63. **Audit demo, the menu (both versions).** Before: the button should be read as a link with no state, and Tab should leave the open menu. After: "Menu, button, collapsed" should open a dialog named "Menu", and Escape should return to the button.
 64. **Audit demo, filter and form (after version).** Choosing a town should announce how many clinics are showing. Send the empty form: the list of errors should be read, and each one should lead to its field, read with its error.
 
+65. **Work page (`/work/`), the first example.** "Before" and "After" should be read as two radio buttons in a group named "Which version?". Choose After, then read on: the picture, the heading and the list should be the new ones.
+66. **Work page, a clip.** The player should say which clip it is, and nothing should play until Play is pressed. Captions should be on. "Read the steps" should say if it's expanded.
+67. **Try it yourself (Work page, "Families share one password").** The portal should open on the code page with focus in the code box. The steps are a region named "Try it: Two parents, one child", read as a numbered list. "Make small" should say if it's expanded. After signing in, "Close steps" should move focus to the page's title.
+68. **Tour stickers (top of any page).** The button should say if it's pressed. Turning it on should announce how many stickers the page has, and focus should stay on the button. Tab to a sticker: its number, its name and one sentence about it should be read. Choose it: the popup's title should be read, then what the part is and "Try it here". Escape should return to the sticker.
+
 ## Known limits to confirm
 
 - Some screen readers read the "·" separator aloud; note where it gets in the way.

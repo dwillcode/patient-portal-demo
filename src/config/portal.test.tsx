@@ -91,7 +91,7 @@ describe('settings in the portal', () => {
     await chooseLanguage('es')
     await publish(make(allOff))
     expect(document.documentElement.lang).toBe('es')
-    await click($().querySelector('.topbar .btn.ghost')); await until(() => !!$().querySelector('.signin'))
+    await click($().querySelector('.bar-session .btn.ghost')); await until(() => !!$().querySelector('.signin'))
     expect(document.documentElement.lang).toBe('en')
     expect(byText('h1', 'Try a patient portal')).toBeTruthy()
   })

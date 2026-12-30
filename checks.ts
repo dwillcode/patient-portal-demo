@@ -1,5 +1,5 @@
 /**
- * Numbers for the features page, taken from the test run just before the
+ * Numbers for the page about my work (/work/), taken from the test run just before the
  * build. GitHub does both for every release, so the page never states an old
  * number, and it links to the run. No visitor's browser asks GitHub anything.
  * Locally there's no saved run unless you use `CHECKS=1 npm test`, and then
@@ -45,7 +45,7 @@ export const checksPlugin = (): Plugin => ({
     if (!html.includes('<!--checks-->')) return html
     const c = readChecks()
     // A release must have its numbers. Tests also build the site, before the run is saved.
-    if (!c && process.env.GITHUB_ACTIONS && !process.env.VITEST) throw new Error('No passing test run was saved, so the features page has no numbers. Run npm test first.')
+    if (!c && process.env.GITHUB_ACTIONS && !process.env.VITEST) throw new Error('No passing test run was saved, so the work page has no numbers. Run npm test first.')
     return html.replace('<!--checks-->', c ? checksHtml(c) : '')
   },
 })
