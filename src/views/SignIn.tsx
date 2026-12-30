@@ -1,4 +1,6 @@
 import { GuideSwitch, SignInGuide, WithStop } from '../guide/Guide'
+import { TryCard } from '../components/TryCard'
+import { personToTry } from '../tries'
 import { Avatar } from '../components/Avatar'
 import { Reveal } from '../components/Reveal'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
@@ -41,6 +43,9 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
     setCode(newCode()); setEntry(''); setAttempts(0); setError(''); setStep('code')
   }
 
+  // A "Try it yourself" link has already picked the person. The visitor still signs in.
+  useEffect(() => { const id = personToTry(); if (id) start(id) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   /** Things to try, without any that the practice turned off or that need a record this person can't open now. */
   const tries = ({ id, access }: Persona) => id === 'caregiver' && access.length < 2 ? [] : x.tries[id].filter((_, i) => !(id === 'single' && i === 0 && !features.checkIn) && !(id === 'caregiver' && i === 1 && !features.booking) && !(id === 'coparent' && !features.booking))
 
@@ -78,6 +83,7 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
           <LanguagePicker /><ThemePicker label={t.settings.theme} names={t.settings.themes} />
         </div>
         <SiteNotices />
+        <TryCard />
         {notice && <p className="notice" role="status">{notice}</p>}
 
         {step === 'start' ? (

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** The guided tour: off until asked for, silent until Play, and every stop still points at something real. */
+/** The guided tour: off until asked for, silent until Listen, and every stop still points at something real. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { existsSync } from 'node:fs'
@@ -35,6 +35,7 @@ let said: Said[], cancel: ReturnType<typeof vi.fn>
 beforeEach(() => {
   said = []; cancel = vi.fn()
   vi.stubGlobal('SpeechSynthesisUtterance', class { lang = ''; rate = 1; constructor(public text: string) {} })
+  for (const k of ['play', 'pause'] as const) vi.spyOn(HTMLMediaElement.prototype, k).mockImplementation(async () => {})
   Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak: (u: Said) => said.push(u), cancel } })
 })
 afterEach(async () => { await act(async () => endGuide()); vi.unstubAllGlobals(); Reflect.deleteProperty(window, 'speechSynthesis') })
@@ -45,7 +46,8 @@ describe('the script', () => {
     for (const id of ALL) {
       const s = STOPS[id]
       for (const lang of ['en', 'es'] as const) {
-        const words = PARTS.map(k => s.say[lang][k]).join(' ').split(/\s+/).length
+        expect(s.say[lang].try.split(/\s+/).length, `${id} ${lang}`).toBeLessThanOrEqual(20)
+        const words = PARTS.filter(k => k !== 'try').map(k => s.say[lang][k]).join(' ').split(/\s+/).length
         expect(words, `${id} ${lang}`).toBeGreaterThan(80); expect(words, `${id} ${lang}`).toBeLessThan(lang === 'en' ? 150 : 165)
         for (const k of PARTS) for (const line of sentences(s.say[lang][k])) expect(line, `${id} ${lang}`).toMatch(/^[A-ZÁÉÍÓÚ¿"0-9].{8,}[.?!]$/)
       }
@@ -59,7 +61,7 @@ describe('the script', () => {
 describe('the guide', () => {
   it('is not there until someone turns it on, and leaves nothing behind when turned off', async () => {
     await mount(); await signIn('single'); await go('results')
-    expect(panel()).toBeNull(); expect(q('.stop')).toBeNull(); expect(q('.with-stop')).toBeNull()
+    expect(panel()).toBeNull(); expect(q('.stop')).toBeNull(); expect(q('.stop-spot')).toBeNull()
     await go('about'); await click(byText('button', 'Take the guided tour')); await at('home')
     await click(byText('.guide button', 'Turn the guide off'))
     await until(() => !panel())
@@ -72,12 +74,49 @@ describe('the guide', () => {
     await press('Finish'); await until(() => !panel())
     expect(document.activeElement?.getAttribute('data-stop')).toBe('log')
   }, 30_000)
+  it('shows the stickers from the top of any page, without opening anything or leaving the page', async () => {
+    await mount(); await signIn('single'); await go('results')
+    const flip = q('.sticker-switch')!
+    expect(q('[data-stop]')).toBeNull(); expect(flip.getAttribute('aria-pressed')).toBe('false')
+    await click(flip)
+    expect(flip.getAttribute('aria-pressed')).toBe('true'); expect(q('.guide')).toBeNull(); expect(location.hash).toContain('results')
+    await until(() => /This page has [12]/.test(q('.toasts')?.textContent ?? ''))
+    await axeOk()
+    await click(q('[data-stop=results]')); await at('results')
+    expect(q('.guide-words')!.textContent).toContain('Try it here. Turn on Easy-read notes')
+    await click(flip); expect(q('[data-stop], .guide')).toBeNull()
+  })
   it('closes with Escape, back to the numbered button, which opens it again', async () => {
     await begin()
     await act(async () => { q('#guide-title')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })) })
     await until(() => !panel()); expect(document.activeElement).toBe(q('[data-stop=home]'))
     await click(q('[data-stop=home]')); await at('home')
-    await press('Make small'); expect(q('#guide-body')!.hidden).toBe(true); expect(byText('.guide button', 'Next')).toBeTruthy()
+    expect(q('#guide-rest')!.hidden).toBe(true); await press('Why it works this way'); expect(q('#guide-rest')!.hidden).toBe(false)
+  })
+  it('closes when the visitor goes to another page, and keeps the stickers on', async () => {
+    await begin(); await go('billing'); await until(() => !panel())
+    expect(q('.sticker-switch')!.getAttribute('aria-pressed')).toBe('true')
+  })
+  it('plays a silent clip of the thing to try, with a pause that sticks, and holds still when less motion is asked for', async () => {
+    const clip = () => q('.guide-clip video') as HTMLVideoElement
+    await begin()
+    expect(clip().getAttribute('src')).toBe('./stops/home.en.mp4'); expect(clip().muted).toBe(true); expect(clip().getAttribute('aria-hidden')).toBe('true')
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled()
+    await press('Pause clip'); await press('Next'); await at('results')
+    expect(byText('.guide button', 'Play clip')).toBeTruthy()
+    await press('Play clip'); expect(byText('.guide button', 'Pause clip')).toBeTruthy()
+    await act(async () => { document.documentElement.classList.add('reduce-motion'); await Promise.resolve() })
+    await until(() => !!byText('.guide button', 'Play clip'))
+    document.documentElement.classList.remove('reduce-motion')
+  })
+  it('shows a short tip for a sticker that has keyboard focus or the mouse, and Escape hides only the tip', async () => {
+    await mount(); await signIn('single'); await go('results'); await click(q('.sticker-switch'))
+    const sticker = q('[data-stop=results]')!, tip = document.getElementById(sticker.getAttribute('aria-describedby')!)!
+    expect(tip.textContent).toContain(STOPS.results.say.en.what); expect(tip.hidden).toBe(true)
+    const over = new MouseEvent('pointerover', { bubbles: true }); Object.defineProperty(over, 'pointerType', { value: 'mouse' })
+    await act(async () => { sticker.dispatchEvent(over) }); expect(tip.hidden).toBe(false)
+    await act(async () => { sticker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })) })
+    expect(tip.hidden).toBe(true); expect(q('[data-stop=results]')).not.toBeNull()
   })
   it('says so when a stop is not on the open record, and still tells its story', async () => {
     await begin('caregiver'); await press('Next'); await press('Next')
@@ -133,7 +172,7 @@ describe('the other tours', () => {
   it('has a stop on the sign-in page, which makes way for the tour', async () => {
     await start(); expect(panel()).toBeNull()
     await click(q('[data-stop=accounts]')); await until(() => title() === STOPS.accounts.title.en)
-    await axeOk(); await press('Play'); expect(said).toHaveLength(1)
+    await axeOk(); await press('Listen'); expect(said).toHaveLength(1)
     await press('Close'); await until(() => !panel()); expect(document.activeElement).toBe(q('[data-stop=accounts]'))
     await click(q('[data-stop=accounts]')); await until(() => !!panel())
     await signIn('single'); await at('home')
@@ -150,39 +189,39 @@ describe('the other tours', () => {
 describe('the voice', () => {
   it('reads one sentence at a time, highlights it, pauses where it was, and keeps going on Next', async () => {
     await begin()
-    await press('Play')
+    await press('Listen')
     const lines = PARTS.flatMap(k => sentences(STOPS.home.say.en[k]))
     expect(said[0].text).toBe(lines[0]); expect(q('.said-now')!.textContent).toBe(lines[0])
     await end(); expect(said[1].text).toBe(lines[1]); expect(q('.said-now')!.textContent).toBe(lines[1])
-    await press('Pause'); expect(cancel).toHaveBeenCalled(); expect(q('.said-now')).toBeNull()
+    await press('Pause voice'); expect(cancel).toHaveBeenCalled(); expect(q('.said-now')).toBeNull()
     await end(); expect(said).toHaveLength(2)
-    await press('Keep playing'); expect(said[2].text).toBe(lines[1])
+    await press('Keep listening'); expect(said[2].text).toBe(lines[1])
     await setValue(q('select[name=guide-speed]') as HTMLSelectElement, '1.5'); expect(said[3]).toMatchObject({ text: lines[1], rate: 1.5 })
     await press('Next'); await at('results'); await until(() => said.length > 4)
     expect(said[4].text).toBe(sentences(STOPS.results.say.en.what)[0])
   })
   it('stops for a new language and then reads in it', async () => {
-    await begin(); await press('Play'); await chooseLanguage('es')
+    await begin(); await press('Listen'); await chooseLanguage('es')
     expect(q('.said-now')).toBeNull()
-    await axeOk(); await press('Reproducir')
+    await axeOk(); await press('Escuchar')
     expect(said.at(-1)).toMatchObject({ text: sentences(STOPS.home.say.es.what)[0] }); expect(said.at(-1)!.lang).toMatch(/^es/)
   })
   it('stops when something else starts talking or the panel closes', async () => {
-    await begin(); await press('Play')
-    await act(async () => { said[0].onerror!() }); expect(byText('.guide button', 'Play')).toBeTruthy()
-    await press('Play'); cancel.mockClear(); await press('Close'); await until(() => !panel()); expect(cancel).toHaveBeenCalled()
+    await begin(); await press('Listen')
+    await act(async () => { said[0].onerror!() }); expect(byText('.guide button', 'Listen')).toBeTruthy()
+    await press('Listen'); cancel.mockClear(); await press('Close'); await until(() => !panel()); expect(cancel).toHaveBeenCalled()
   })
   it('leaves out the voice controls where the browser has no voice', async () => {
     Reflect.deleteProperty(window, 'speechSynthesis')
-    await begin(); expect(byText('.guide button', 'Play')).toBeFalsy(); expect(panel()!.textContent).toContain("can't read aloud")
+    await begin(); expect(byText('.guide button', 'Listen')).toBeFalsy(); expect(panel()!.textContent).toContain("can't read aloud")
   })
   it('counts listening as being here, and only listening', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
     try {
-      await begin(); await press('Play')
+      await begin(); await press('Listen')
       const pass = (min: number) => act(async () => { for (let s = 0; s < min * 60; s += 5) vi.advanceTimersByTime(5000) })
       await pass(12); expect(q('[role=alertdialog]')).toBeNull()
-      await press('Pause'); await pass(4.7)
+      await press('Pause voice'); await pass(4.7)
       await until(() => !!q('[role=alertdialog]')); expect(panel()!.hasAttribute('inert')).toBe(true)
     } finally { vi.useRealTimers() }
   })

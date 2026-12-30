@@ -1,6 +1,7 @@
 import { BackToTop } from './components/Jump'
 import { useStickyBars } from './sticky'
-import { GuidePanel } from './guide/Guide'
+import { GuidePanel, StickerSwitch } from './guide/Guide'
+import { TryCard } from './components/TryCard'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { getConfig, useConfig } from './config/live'
 import { SiteNotices } from './components/SiteNotices'
@@ -310,6 +311,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
             </span>
             <LanguagePicker onChange={() => { log('LANGUAGE_CHANGED', 'settings'); toast(tr().lang.changed) }} />
             <ThemePicker label={t.settings.theme} names={t.settings.themes} />
+            <StickerSwitch say={toast} />
           </div>
           {/* The part that stays when a narrow header scrolls: whose record is open, the time left, and the way out. */}
           <div className="bar-session">
@@ -323,6 +325,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
           </div>
         </header>
         <SiteNotices linked />
+        <TryCard signedIn />
         <WhoseRecord />
         <main id="main" className="content" key={recordId}>{pending ? null : canOpen(access, route) ? <View key={loc.item} /> : <Restricted label={label} />}</main>
         <ReachFooter route={route} item={loc.item} />

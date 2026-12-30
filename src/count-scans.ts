@@ -1,4 +1,4 @@
-/** Counts the axe-core scans each test file runs, for the features page. Used only when results are saved (see checks.ts). The audit demo's clinic pages don't count, because they aren't the portal. */
+/** Counts the axe-core scans each test file runs, for the work page. Used only when results are saved (see checks.ts). The audit demo's clinic pages don't count, because they aren't the portal. */
 import axe from 'axe-core'
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'

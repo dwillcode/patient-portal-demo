@@ -97,7 +97,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;font-size:0.8
 .otp{font-size:1.75rem;letter-spacing:.4em;text-align:center;padding:12px}
 
 /* Shell */
-.shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.shell{display:grid;grid-template-columns:max(260px,min(13.5rem,28vw)) minmax(0,1fr);min-height:100vh}
 .skip{position:absolute;left:-999px;top:8px;background:var(--accent-bg);color:#fff;padding:10px 16px;border-radius:8px;z-index:50}.skip:focus{left:8px}
 .side{background:var(--deep);color:var(--on-deep);padding:20px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:18px}
 .brand{display:flex;gap:10px;align-items:center;padding:0 8px;color:#fff}
@@ -111,6 +111,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;font-size:0.8
 .panel-h{margin:0;font-size:inherit;font-weight:inherit}
 .result h3{display:inline;margin:0;font-size:1rem}
 .nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--on-deep);text-decoration:none;font-weight:500;min-height:44px}
+.nav-label{min-width:0;overflow-wrap:anywhere}.nav-item .icon{flex:none}
 .nav-item:hover{background:var(--deep2);color:#fff}
 .nav-item.on{background:var(--nav-on);color:var(--deep);font-weight:700}
 .count{margin-left:auto;background:var(--accent-bg);color:#fff;font-size:0.75rem;font-weight:700;border-radius:999px;padding:1px 8px}
@@ -591,21 +592,29 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 /* ---------- Guided tour ----------
    Pink is used only here, so the guide never looks like part of the portal. */
 :root{--guide-c:light-dark(#a3155f,#ff9ccb);--on-guide:light-dark(#fff,#3a0420)}
-.as-is{display:contents}.with-stop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.stop{flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--on-guide);box-shadow:0 0 0 2px var(--guide-c);background:var(--guide-c);color:var(--on-guide);font:700 1rem var(--font);cursor:pointer;transition:box-shadow .15s ease-out}
-.stop:hover,.stop.on{box-shadow:0 0 0 5px var(--guide-c)}.stop:focus-visible{border-radius:50%;outline-offset:6px}
+.with-stop{position:relative;width:fit-content;max-width:calc(100% - 28px);min-width:0}.card-head>.with-stop{margin-inline-end:28px}.with-stop.is-open{outline:3px solid var(--guide-c);outline-offset:6px;border-radius:4px}
+/* Floats over the corner of its part and takes no room. The circle is smaller than the area that can be pressed. */
+.stop-spot{position:absolute;top:-18px;right:-42px;z-index:3;width:44px;height:44px}.stop-spot:has(.stop-tip:not([hidden])){z-index:4}.prep-notices{position:relative}.prep-notices>.stop-spot{right:-10px}
+.stop-tip{position:absolute;top:42px;left:0;width:min(18rem,calc(100vw - 24px));padding:10px 14px;border:2px solid var(--guide-c);border-radius:10px;background:var(--panel);color:var(--ink);font-size:.9375rem;font-weight:400;line-height:1.45;letter-spacing:normal;text-align:start;box-shadow:0 8px 24px rgb(0 0 0 /.22);animation:guide-in .15s ease-out}.stop-tip strong{display:block}.stop-tip[hidden]{display:none}
+.stop{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}.stop span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--on-guide);background:var(--guide-c);color:var(--on-guide);font:700 1rem/1 var(--font);box-shadow:0 0 0 2px var(--guide-c),0 4px 10px rgb(0 0 0 /.3);transition:box-shadow .15s ease-out}
+.stop:hover span,.stop.on span{box-shadow:0 0 0 5px var(--guide-c),0 4px 10px rgb(0 0 0 /.3)}.stop:focus-visible{border-radius:50%;outline-offset:2px}
+.guide.pop:not(.loose){position:absolute;inset:auto;width:min(27rem,calc(100vw - 24px));max-height:none;padding:16px 18px;border:2px solid var(--guide-c);border-radius:14px;box-shadow:0 14px 40px rgb(0 0 0 /.28)}.guide.pop:not(.loose)::before{content:'';position:absolute;top:-10px;left:var(--tip,24px);width:16px;height:16px;background:var(--panel);border:solid var(--guide-c);border-width:2px 0 0 2px;transform:rotate(45deg)}.guide.pop.beside:not(.loose)::before{top:20px;left:-10px;border-width:0 0 2px 2px}.guide.pop.beside.far:not(.loose)::before{display:none}
+.guide.pop .guide-top{flex-wrap:nowrap}.guide-clip{margin:0}.guide-clip .guide-more{justify-content:space-between;margin-top:4px}.guide-clip video{display:block;width:100%;height:auto;max-height:34vh;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.guide-try{padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--guide-c) 10%,transparent)}#guide-rest{padding-top:10px}#guide-rest:not([hidden]){animation:guide-in .2s ease-out}
+@keyframes guide-in{from{opacity:0;translate:0 -4px}}
 .hero .stop:focus-visible{outline-color:#fff}
 .guide-switch{margin-top:16px}.tour-pick{border:0;margin:12px 0;padding:0;display:grid;gap:4px}.tour-pick .choice p{margin:0 0 6px}.signin{padding-bottom:var(--guide,0px)}.guide-switch p{margin:8px 0 0}.card>.guide-switch{margin-top:0}
 .guide{position:fixed;inset:auto 0 0 0;z-index:40;background:var(--panel);color:var(--ink);border-top:5px solid var(--guide-c);box-shadow:0 -8px 28px rgb(0 0 0 /.22);padding:12px clamp(12px,3vw,32px);max-height:60vh;display:flex;flex-direction:column;gap:8px}
+.try-card ol{margin:0;padding-left:1.5em;display:grid;gap:4px;max-width:75ch;overflow-y:auto}.try-card ol[hidden]{display:none}.sticker-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--guide-c);flex:none}.sticker-switch[aria-pressed=true] .sticker-dot{background:var(--guide-c);box-shadow:0 0 0 3px color-mix(in srgb,var(--guide-c) 30%,transparent)}
 .guide-top{display:flex;justify-content:space-between;align-items:start;gap:8px 16px;flex-wrap:wrap}.guide-where{margin:0;color:var(--guide-c);font-weight:700;font-size:.875rem}.guide h2{font-size:1.25rem}
-#guide-body{min-height:0;display:flex}#guide-body[hidden]{display:none}.guide-words{overflow-y:auto;flex:1;padding:2px 4px;max-height:40vh}.guide-words p{max-width:75ch;margin:0 0 8px}
+#guide-body{min-height:0;display:flex}#guide-body[hidden]{display:none}.guide-words{overflow-y:auto;flex:1;padding:2px 4px;max-height:max(12rem,50vh)}.guide-words p{max-width:75ch;margin:0 0 8px}
 .said-now{background:color-mix(in srgb,var(--guide-c) 16%,transparent);text-decoration:underline;text-decoration-color:var(--guide-c);text-decoration-thickness:2px;text-underline-offset:4px}
 .guide-bar,.guide-more{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.guide-speed{display:inline-flex;align-items:center;gap:8px;margin:0}.guide-speed select{width:auto}
 .guide-proof{margin:4px 0 8px;padding-inline-start:1.3em}.guide-proof .small{overflow-wrap:anywhere}
 html{scroll-padding-bottom:calc(120px + var(--guide,0px))}.main-col{padding-bottom:var(--guide,0px)}.toasts{bottom:calc(16px + var(--guide,0px))}.to-top.on~.toasts{bottom:calc(32px + 2.75rem + var(--guide,0px))}@media(min-width:901px){.side{scroll-padding-bottom:var(--guide,0px)}.side::after{content:'';flex:none;display:block;height:var(--guide,0px)}}
 /* Little room, or large text: the whole panel scrolls, and only Play, Previous and Next stay put. */
-@media(max-width:600px),(max-height:600px){.guide{display:block;max-height:55vh;overflow-y:auto;padding-block:8px 0}.guide-words{max-height:none;overflow:visible}.guide-bar{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding-block:8px;margin-top:8px}.guide.small .guide-where{display:none}}
-:root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2']){& .guide{display:block;max-height:55vh;overflow-y:auto;padding-bottom:0}& .guide-words{max-height:none;overflow:visible}& .guide-bar{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding-block:8px;margin-top:8px}}
+@media(max-width:600px),(max-height:600px){.guide:not(.pop){display:block;max-height:45vh;overflow-y:auto;padding-block:8px}}
+:root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2']){& .guide:not(.pop){display:block;max-height:45vh;overflow-y:auto}}
 
 /* ---------- Contrast themes set on the device (Windows) ----------
    The theme replaces our colours and drops background shades, so anything
@@ -619,7 +628,7 @@ html{scroll-padding-bottom:calc(120px + var(--guide,0px))}.main-col{padding-bott
   .range{border:1px solid CanvasText}.range-ok{border:2px solid CanvasText}.range-pt{forced-color-adjust:none;background:Highlight;border-color:Canvas}
   .trend .line,.hero .trend .line{stroke:CanvasText}.trend .dot,.hero .trend .dot,.trend .dot.last,.hero .trend .dot.last{fill:CanvasText}
   .trend text,.hero .trend text,.trend .val,.hero .trend .val,.trend .goal text,.hero .trend .goal text{fill:CanvasText}.trend .val,.hero .trend .val{stroke:Canvas}.trend .goal line,.hero .trend .goal line{stroke:CanvasText}
-  .stop,.stop.on{border:2px solid ButtonText;outline:2px solid ButtonText;outline-offset:2px}.stop.on,.stop:focus-visible{outline:4px solid Highlight}.guide{border:2px solid CanvasText;border-top-width:5px}
+  .stop span,.stop-tip,.guide.pop:not(.loose){border:2px solid ButtonText}.stop.on span,.stop:focus-visible{outline:4px solid Highlight}.guide{border:2px solid CanvasText;border-top-width:5px}
   :focus-visible{outline-color:Highlight}
 }
 

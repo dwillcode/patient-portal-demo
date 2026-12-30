@@ -65,7 +65,7 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 45. **Plain text copy (Jordan, Print or download the record).** Download plain text and open it with a braille display or screen reader. Each part should have a blank line before it, and nothing should be read as decoration.
 46. **Windows contrast theme.** Turn one on in Windows and visit every page. The current menu item, chosen options, switches, chart and result ranges should all be visible.
 
-47. **Guided tour (sign-in page, then Jordan).** Press "Take the guided tour": the text saying the guide is on should be read. After signing in, focus should be on "One thing first" with no sound. Press Next: the new page should open with focus on the next title. Read the words, then press Play and check whether the two voices can be told apart, and that Pause is easy to reach. Escape should return to the numbered button.
+47. **Guided tour (sign-in page, then Jordan).** Press "Take the guided tour": the text saying the guide is on should be read. After signing in, focus should be on "One thing first" with no sound. Press Next: the new page should open with focus on the next title. Read the words, then press Listen and check whether the two voices can be told apart, and that Pause voice is easy to reach. Escape should return to the numbered button.
 
 48. **Long pages (Terms and definitions, then Security).** "On this page" should be announced as a navigation landmark with a list of sections. Choosing one should read that heading. Further down, "Back to top" should land on the page title. On a phone, open the menu and use the escape gesture: it should close and return to the Menu button.
 
@@ -87,6 +87,11 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 62. **Audit demo, photos and links (Providers page, both versions).** Before: file names should be read for four photos, and the list of links should repeat "Read bio". After: photos should be skipped, each name should be a heading, and each link should name its provider.
 63. **Audit demo, the menu (both versions).** Before: the button should be read as a link with no state, and Tab should leave the open menu. After: "Menu, button, collapsed" should open a dialog named "Menu", and Escape should return to the button.
 64. **Audit demo, filter and form (after version).** Choosing a town should announce how many clinics are showing. Send the empty form: the list of errors should be read, and each one should lead to its field, read with its error.
+
+65. **Work page (`/work/`), the first example.** "Before" and "After" should be read as two radio buttons in a group named "Which version?". Choose After, then read on: the picture, the heading and the list should be the new ones.
+66. **Work page, a clip.** The player should say which clip it is, and nothing should play until Play is pressed. Captions should be on. "Read the steps" should say if it's expanded.
+67. **Try it yourself (Work page, "Families share one password").** The portal should open on the code page with focus in the code box. The steps are a region named "Try it: Two parents, one child", read as a numbered list. "Make small" should say if it's expanded. After signing in, "Close steps" should move focus to the page's title.
+68. **Tour stickers (top of any page).** The button should say if it's pressed. Turning it on should announce how many stickers the page has, and focus should stay on the button. Tab to a sticker: its number, its name and one sentence about it should be read. Choose it: the popup's title should be read, then what the part is and "Try it here". The clip itself shouldn't be read, only its "Pause clip" button. Escape should return to the sticker.
 
 ## Known limits to confirm
 
