@@ -223,8 +223,9 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .done{color:var(--good);font-weight:600;margin:6px 0 0}
 .balance{display:grid;gap:6px;align-content:start;justify-items:start;border-width:2px}.balance.due{border-color:var(--accent)}
 .big{font-size:3rem;line-height:1.05;font-weight:700}.balance.due .big{color:var(--accent-ink)}
-.vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.375rem),1fr));gap:16px}
-.vitals strong{font-size:1.75rem}
+.vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:28px 32px;margin:18px 0 4px}
+.vitals dt{margin-bottom:8px;color:var(--muted);font-size:.9375rem;font-weight:600}
+.vitals dd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0}.vitals strong{font-size:1.75rem;line-height:1.2}
 
 /* Security */
 .cipher{display:block;background:var(--soft);border-radius:10px;padding:10px 12px;font-family:ui-monospace,Menlo,monospace;font-size:0.7812rem;overflow-wrap:anywhere;margin:6px 0 12px;color:var(--teal)}
@@ -627,3 +628,14 @@ html{scroll-padding-bottom:calc(120px + var(--guide,0px))}.main-col{padding-bott
 /* Reporting a barrier, at the end of every page. */
 .report{margin-top:8px}.report-box{display:grid;gap:12px;max-width:40rem;padding:18px 0 4px}.report-box>*{margin:0}.report-box h3{margin:0}.report-box .btn{justify-self:start}
 .signin-help{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}.signin-help h2{font-size:1rem;margin:0}.signin-help ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 20px}.signin-help a{display:inline-flex;align-items:center;min-height:44px}
+/* Very large text on a phone: long words and labels wrap, and table labels go above their value, so nothing slides sideways. */
+@media(max-width:600px){
+  :root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2']){
+    & .content{overflow-wrap:break-word}
+    & .content .badge{white-space:normal}
+    & .page-head h1{font-size:min(1.75rem,11vw)}
+    & .big{font-size:min(3rem,15vw)}
+    & .stack td{padding-inline-start:0}
+    & .stack td::before{display:block;position:static;float:none;width:auto;margin:0}
+  }
+}
