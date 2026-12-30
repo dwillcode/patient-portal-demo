@@ -14,6 +14,7 @@ Drafted with an AI pass screen by screen, then reviewed by the engineer. Each ke
 | Audit log | Covering tracks by editing the log | Repudiation / tampering | SHA-256 hash chain with verification | Write-once storage, separate audit service |
 | Appointments | A map service learning who visits which clinic | Information disclosure | Maps drawn in the page; links to map apps hold only the clinic's address and send no referrer | Same |
 | Online check-in | Someone types an emergency and waits for a reply | Patient safety | Fixed 911 notice on every step; the free-text question is checked for urgent words, with a demo word list no clinician has reviewed | Same, with a reviewed list and staff alerts |
+| Online check-in | Contact details and insurance show in full, so they can be confirmed | Information disclosure | Shown only on the contact and review steps, each time logged without the details; signs out when idle | Same |
 | Online check-in | Health answers left on a shared device or in the log | Information disclosure | Kept in memory until sign-out, never stored or logged; not offered on limited records | Sent over TLS to the clinic's server |
 | Calendar file | Others who see a calendar learn about care | Information disclosure | Plain title, time and street address only | Same |
 | Visit summaries | A parent opens a teen's private visit | Information disclosure | Not offered or opened on limited records, and the private text isn't in the site's files | The server never sends it |

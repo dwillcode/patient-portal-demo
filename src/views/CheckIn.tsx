@@ -6,7 +6,8 @@ import { Reveal } from '../components/Reveal'
 import { providerById } from '../components/Provider'
 import { Terms } from '../components/Terms'
 import { UrgentNotice } from '../components/UrgentNotice'
-import { Card, Masked, PageHead } from '../components/ui'
+import { pharmacyOf, useChoices } from '../choices'
+import { Card, PageHead } from '../components/ui'
 import type { Appointment } from '../data/patient'
 import { useT } from '../i18n'
 import { fmtDay, fmtTime } from '../lib'
@@ -41,6 +42,7 @@ function Choice<T extends string>({ name, legend, value, options, onPick, invali
 export function CheckIn({ visit }: { visit: Appointment }) {
   const { data, who, persona, checkIns, setCheckIns, log, savedNeeds } = usePortal()
   const { t, td } = useT()
+  const pharmacy = pharmacyOf(useChoices(), data.patient.id)
   const x = t.checkIn, r = t.record, p = data.patient
   const a = checkIns[visit.id] ?? newCheckIn()
   const [missing, setMissing] = useState<Gap[]>([])
@@ -56,10 +58,15 @@ export function CheckIn({ visit }: { visit: Appointment }) {
   useEffect(() => { if (!checkIns[visit.id]) { log('CHECKIN_STARTED', `appointment/${visit.id}`); set({}) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (shown.current !== a.step || a.done) { shown.current = a.step; head.current?.focus() } }, [a.step, a.done])
 
+  // Someone can't confirm what they can't see, so these show in full here, and the log says so.
+  const showsAll = !a.done && (a.step === 0 || a.step === 4)
+  useEffect(() => { if (showsAll) log('PHI_REVEAL', `appointment/${visit.id}/contact-and-insurance`) }, [showsAll, a.step]) // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => { if (missing.length) errors.current?.focus() }, [missing])
 
   const kind = urgent(a.topic)
-  const yesNo: ['yes' | 'no', string][] = [['yes', x.yes], ['no', x.no]]
+  // No comes first: it's the usual answer, and nothing is chosen ahead of time.
+  const yesNo: ['yes' | 'no', string][] = [['no', x.no], ['yes', x.yes]]
   const same: ['ok' | 'change', string][] = [['ok', x.right], ['change', x.changed]]
   const signed = plainName(a.sign) === plainName(persona.user.name)
 
@@ -102,8 +109,8 @@ export function CheckIn({ visit }: { visit: Appointment }) {
   const doc = td(providerById(visit.providerId)?.name)
   const needs = needsList(needsFor(visit, savedNeeds), t)
 
-  const row = (k: string, v: ReactNode, step: number) => (
-    <div key={k}><dt>{k}</dt><dd>{v} <button type="button" className="link-btn" aria-label={x.changeLabel(k)} onClick={() => set({ step })}>{x.change}</button></dd></div>
+  const row = (k: string, v: ReactNode, step: number, detail?: string[]) => (
+    <div key={k}><dt>{k}</dt><dd>{v}{detail && <ul className="confirmed">{detail.map(d => <li key={d}><Terms text={d} /></li>)}</ul>} <button type="button" className="link-btn" aria-label={x.changeLabel(k)} onClick={() => set({ step })}>{x.change}</button></dd></div>
   )
 
   return (
@@ -126,14 +133,15 @@ export function CheckIn({ visit }: { visit: Appointment }) {
             <div key={a.step} className="fade-in form">
               {a.step === 0 && <>
                 <dl className="facts">
-                  <div><dt>{r.phone}</dt><dd><Masked label={r.phoneLabel} value={p.phone} /></dd></div>
-                  <div><dt>{r.address}</dt><dd><Masked label={r.addressLabel} value={p.address} visible={8} /></dd></div>
+                  <div><dt>{r.phone}</dt><dd>{p.phone}</dd></div>
+                  <div><dt>{r.address}</dt><dd>{p.address}</dd></div>
+                  <div><dt>{x.email}</dt><dd>{p.email}</dd></div>
                 </dl>
                 <Choice name="contact" invalid={bad('contact')} legend={x.contactQ} value={a.contact} options={same} onPick={v => set({ contact: v })} />
                 <Reveal>{a.contact === 'change' && note('contactNote', x.whatChanged)}</Reveal>
                 <dl className="facts">
                   <div><dt>{t.billing.plan}</dt><dd><Terms text={p.plan} /></dd></div>
-                  <div><dt>{t.billing.memberId}</dt><dd><Masked label={t.billing.memberIdLabel} value={p.memberId} /></dd></div>
+                  <div><dt>{t.billing.memberId}</dt><dd>{p.memberId}</dd></div>
                 </dl>
                 <Choice name="plan" invalid={bad('plan')} legend={x.planQ} value={a.plan} options={same} onPick={v => set({ plan: v })} />
                 <Reveal>{a.plan === 'change' && note('planNote', x.whatChanged)}</Reveal>
@@ -149,6 +157,7 @@ export function CheckIn({ visit }: { visit: Appointment }) {
                 ))}
                 <p className="note">{x.dontStop}</p>
                 {note('otherMeds', x.otherMeds)}
+                <p>{t.meds.goTo(pharmacy.name)} <a href={link('choices', 'pharmacy')}>{t.meds.changePharmacy}</a></p>
                 <h3>{r.allergies}</h3>
                 {data.summary.allergies.length ? <ul>{data.summary.allergies.map(g => <li key={g.name}>{td(g.name)}: {td(g.reaction)}</li>)}</ul> : <p>{r.noAllergies}</p>}
                 <Choice name="allergies" invalid={bad('allergies')} legend={x.allergyQ} value={a.allergies} options={same} onPick={v => set({ allergies: v })} />
@@ -179,13 +188,13 @@ export function CheckIn({ visit }: { visit: Appointment }) {
               </>}
               {a.step === 4 && <>
                 <p>{x.reviewLead}</p>
-                <dl className="facts">
-                  {row(x.contactShort, said(a.contact, a.contactNote), 0)}
-                  {row(x.planShort, said(a.plan, a.planNote), 0)}
+                <dl className="facts review">
+                  {row(x.contactShort, said(a.contact, a.contactNote), 0, a.contact === 'ok' ? [p.phone, p.address, p.email] : undefined)}
+                  {row(x.planShort, said(a.plan, a.planNote), 0, a.plan === 'ok' ? [p.plan, `${t.billing.memberId}: ${p.memberId}`] : undefined)}
                   {data.medications.map(m => row(td(m.name), { yes: x.taking, no: x.notTaking, unsure: x.unsure }[a.meds[m.id] ?? 'unsure'], 1))}
                   <div><dt>{t.needs.title}</dt><dd>{needs.length ? <Terms text={needs.join(' · ')} /> : t.needs.none}</dd></div>
                   {a.otherMeds.trim() && row(x.otherShort, a.otherMeds, 1)}
-                  {row(r.allergies, said(a.allergies, a.allergyNote), 1)}
+                  {row(r.allergies, said(a.allergies, a.allergyNote), 1, a.allergies === 'ok' ? (data.summary.allergies.length ? data.summary.allergies.map(g => `${td(g.name)}: ${td(g.reaction)}`) : [r.noAllergies]) : undefined)}
                   {row(x.hospital, a.hospital === 'yes' ? x.yes : x.no, 2)}
                   {row(x.sick, a.sick === 'yes' ? x.yes : x.no, 2)}
                   {row(x.ride, a.ride === 'yes' ? x.yes : x.no, 2)}

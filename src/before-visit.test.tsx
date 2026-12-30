@@ -63,6 +63,8 @@ describe('checking in', () => {
     await mount(); await signIn('single')
     expect(q('.todo-item[data-todo=checkin]')!.getAttribute('href')).toBe('#appointments/checkin-a1')
     await go('appointments/checkin-a1')
+    const { phone, address, email, plan, memberId } = records.jordan.patient
+    for (const v of [phone, address, email, plan, memberId]) expect(q('.checkin')!.textContent).toContain(v)
     await next()
     expect(q('.error-box')!.textContent).toContain('Is the contact information right?')
     await pick('contact', 'change'); await next()
@@ -77,16 +79,23 @@ describe('checking in', () => {
     await pick('allergies', 'ok'); await next()
     expect(q('.error-box')!.textContent).toContain('Atorvastatin')
     await pick('med-rx3', 'no'); await next()
-    for (const n of ['hospital', 'sick', 'ride']) await pick(n, 'no')
+    for (const n of ['hospital', 'sick', 'ride']) {
+      const all = [...$().querySelectorAll<HTMLInputElement>(`input[name=${n}]`)]
+      expect(all.map(i => i.value)).toEqual(['no', 'yes']); expect(all.some(i => i.checked)).toBe(false)
+      await pick(n, 'no')
+    }
     await next()
     await click(q('input[name=agree]')); await setValue(q('input[name=sign]') as HTMLInputElement, 'Someone Else'); await next()
     expect(q('.error-box')!.textContent).toContain('Jordan Rivera')
     await setValue(q('input[name=sign]') as HTMLInputElement, ' jordan  rivera '); await next()
     expect(q('.checkin .facts')!.textContent).toContain('New phone SECRET-1')
     expect(q('.checkin .facts')!.textContent).toContain('Not taking it')
+    for (const v of [plan, memberId]) expect(q('.checkin .facts')!.textContent).toContain(v)
     await next()
     expect(q('.checkin h2')!.textContent).toBe("You're checked in")
     await logDone()
+    expect(actions()).toContain('PHI_REVEAL Patient/jordan/appointment/a1/contact-and-insurance')
+    for (const v of [phone, address, email, memberId]) expect(JSON.stringify(audit.list())).not.toContain(v)
     expect(actions()).toContain('CHECKIN_SENT Patient/jordan/appointment/a1')
     expect(JSON.stringify(audit.list())).not.toContain('SECRET-1')
     expect(JSON.stringify({ ...sessionStorage, ...localStorage })).not.toContain('SECRET-1')

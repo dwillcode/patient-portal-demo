@@ -654,3 +654,11 @@ html{scroll-padding-bottom:calc(120px + var(--guide,0px))}.main-col{padding-bott
     & .stack td::before{display:block;position:static;float:none;width:auto;margin:0}
   }
 }
+/* Pharmacies someone added, and the form for adding one. */
+.own-pharmacy>.row{margin:0 0 14px 34px}.pharmacy-form{display:grid;gap:14px;max-width:30rem;margin-top:16px;padding:18px 20px;border:1px solid var(--line);border-radius:14px}.pharmacy-form>*,.pharmacy-form .row{margin:0}.pharmacy-form{margin-bottom:16px}
+.choice-card [data-add]{margin-bottom:12px}
+/* What was confirmed at check-in, under each answer. */
+.checkin .review>div{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;justify-content:start;padding-block:14px;padding-inline-end:6.5rem}.checkin .review dd{text-align:start;margin:0;max-width:100%}.checkin .review .link-btn{position:absolute;top:8px;inset-inline-end:0;min-height:40px}
+@media (min-width:760px){.checkin .review>div{grid-template-columns:minmax(0,20rem) minmax(0,1fr);gap:24px}}
+@media (max-width:600px){:is([data-text-scale="1.5"],[data-text-scale="1.75"],[data-text-scale="2"]) .checkin .review>div{padding-inline-end:0}:is([data-text-scale="1.5"],[data-text-scale="1.75"],[data-text-scale="2"]) .checkin .review .link-btn{position:static;display:block;padding-inline:0}}
+.confirmed{list-style:none;margin:4px 0 0;padding:0;font-weight:400;font-size:.9375rem;color:var(--muted)}

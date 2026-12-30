@@ -142,8 +142,8 @@ For people looking at the work, not patients. "Take the guided tour" on the sign
 
 - **Who can see your record:** Evelyn can turn off visits, messages, results, medicines, health summary or bills for Marcus, or stop all sharing. Sign out and back in as Marcus to see the difference.
 - **When results show:** right away (the default), or after a doctor has reviewed them. A waiting result is always mentioned and can be opened early.
-- **Preferred pharmacy** (made up), used for refills.
-- **Reminders (simulated):** by text, by email or none, with a preview. They never name a condition, test or medicine.
+- **Preferred pharmacy**, used for refills: pick a made-up one, or add your own and edit or remove it later. Check-in links here too. Nothing is checked with a real pharmacy.
+- **Reminders (simulated):** by text, by email, both or none, with a preview of each. They never name a condition, test or medicine.
 - **Message topics:** a new message starts with the 911 notice, then can suggest who to write to.
 
 One rule in `src/choices.ts` and `canOpen` decides what a caregiver sees on Home, the family view, links, printing, downloads and share codes. Visit summaries, check-in and visit preparation mix several parts, so they need all of them shared. Choices stay in memory between sign-ins and reset when the page is reloaded.

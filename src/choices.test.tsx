@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { $, byText, click, go, mount, openRecord, setValue, signIn, until, logDone } from './test-helpers'
+import { $, byText, click, go, mount, openRecord, setValue, signIn, until, logDone, wait } from './test-helpers'
 import { PHARMACIES, SHAREABLE, setSharing, wholeCare, type Shareable } from './choices'
 import { canOpen, personaById, records } from './data/households'
 import { partsFor, fhirFile } from './portable'
@@ -172,12 +172,44 @@ describe('pharmacy, reminders and topics', () => {
     expect($().querySelector('.toasts')!.textContent).toContain(PHARMACIES[2].name)
   })
 
+  it('adds, checks, edits and removes a pharmacy, and keeps what was typed out of the log', async () => {
+    const f = (n: string) => $().querySelector(`input[name="pharmacy-${n}"]`) as HTMLInputElement
+    const on = () => ($().querySelector('input[name=pharmacy]:checked') as HTMLInputElement).value
+    await mount(); await signIn('sharing'); await go('choices/pharmacy')
+    await click(byText('button', 'Add a pharmacy'))
+    expect(document.activeElement!.textContent).toBe('Add a pharmacy')
+    await setValue(f('phone'), '12'); await click(byText('button', 'Save and use this pharmacy'))
+    expect($().querySelectorAll('.pharmacy-form [role=alert]').length).toBe(3)
+    expect(document.activeElement).toBe(f('name'))
+    await setValue(f('name'), 'Zebra Drugs'); await setValue(f('address'), '9 Hidden Way'); await setValue(f('phone'), '(555) 010-2222')
+    await click(byText('button', 'Save and use this pharmacy')); await wait(20)
+    expect(on()).toBe('own-1'); expect((document.activeElement as HTMLInputElement).value).toBe('own-1')
+    await click(byText('button', 'Edit: Zebra Drugs')); await setValue(f('name'), 'Zebra Two'); await click(byText('button', 'Save changes'))
+    await go('medications'); expect(main()).toContain('Refills go to Zebra Two')
+    await go('choices/pharmacy'); await click(byText('button', 'Remove: Zebra Two'))
+    expect(on()).toBe('corner'); expect(main()).not.toContain('Zebra')
+    await logDone()
+    const log = JSON.stringify(audit.list())
+    for (const w of ['own-1/added', 'own-1/edited', 'own-1/removed']) expect(log).toContain(w)
+    expect(log).not.toMatch(/Zebra|Hidden Way|010-2222/)
+  })
+
+  it('can remind by text and email together', async () => {
+    await mount(); await signIn('single'); await go('choices/reminders')
+    const shown = () => [...$().querySelectorAll('.phone')].map(e => e.getAttribute('data-by'))
+    expect(shown()).toEqual(['text'])
+    await click($().querySelector('input[name=remind][value=both]'))
+    expect(shown()).toEqual(['text', 'email'])
+    await logDone(); expect(JSON.stringify(audit.list())).toContain('reminders/both')
+  })
+
   it('never names a condition, test or medicine in a reminder', async () => {
     for (const p of ['single', 'caregiver', 'parent', 'sharing'] as const) {
       await mount()
       await signIn(p)
       await go('choices/reminders')
-      const text = $().querySelector('.phone')!.textContent!.toLowerCase()
+      await click($().querySelector('input[name=remind][value=both]'))
+      const text = [...$().querySelectorAll('.phone')].map(e => e.textContent).join(' ').toLowerCase()
       for (const a of personaById(p).access) {
         const r = records[a.recordId]
         for (const w of [...r.summary.conditions, ...r.medications.map(m => m.name), ...r.appointments.map(v => v.type), ...r.threads.map(t => t.subject), r.patient.preferred]) expect(text).not.toContain(w.toLowerCase())
