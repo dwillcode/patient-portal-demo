@@ -153,7 +153,7 @@ const alicia: RecordData = {
   appointments: [{ id: 'am1', providerId: 'okafor', type: 'Annual physical', start: '2026-08-19T13:00', minutes: 45, mode: 'In person', status: 'Completed', location: clinicAddr }],
   threads: [],
   medications: [],
-  summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-02' }, { name: 'Tdap', date: '2020-01-09' }] },
+  summary: { ...blank, immunizations: [{ name: 'Influenza', date: '2026-10-02' }, { name: 'Tdap', date: '2020-01-09' }], vitals: [{ label: 'Blood pressure', value: '116/74', unit: 'mmHg', date: '2026-08-19' }, { label: 'Pulse', value: '66', unit: 'bpm', date: '2026-08-19' }] },
   statements: [],
   bundle: bundleOf([]),
   highlight: { title: 'Nothing is due on your own record', points: [{ text: "Sofia's school asthma plan is due January 6.", about: 'sofia', go: { words: 'school asthma plan', href: '#messages/st1?for=sofia' } }], href: '#appointments', cta: 'See your visits' },
