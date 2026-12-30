@@ -93,7 +93,7 @@ describe('settings in the portal', () => {
     expect(document.documentElement.lang).toBe('es')
     await click($().querySelector('.topbar .btn.ghost')); await until(() => !!$().querySelector('.signin'))
     expect(document.documentElement.lang).toBe('en')
-    expect(byText('h1', 'Sign in')).toBeTruthy()
+    expect(byText('h1', 'Try a patient portal')).toBeTruthy()
   })
 
   it('shows a notice as plain text, in the reader\'s language, before and after sign-in', async () => {

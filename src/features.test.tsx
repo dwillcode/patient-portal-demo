@@ -36,7 +36,7 @@ describe('Spanish', () => {
     await mount()
     await chooseLanguage('es')
     await mount({ keepStorage: true })
-    expect($().querySelector('h1')?.textContent).toBe('Inicie sesión en su expediente de salud')
+    expect($().querySelector('h1')?.textContent).toBe('Pruebe un portal del paciente como una de cuatro personas ficticias')
     history.replaceState(null, '', '?lang=es')
     sessionStorage.clear()
     const { setLangForTests } = await import('./i18n')

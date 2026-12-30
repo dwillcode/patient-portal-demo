@@ -15,8 +15,8 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 ## Steps
 
 1. **Sign-in page.** Expect the page title "Sign in · Patient portal demo", one heading level 1, and the language picker announced as "Language, combo box, English". Choose Español: the page should switch to Spanish and the screen reader should read it with a Spanish voice (the page's `lang` changes to `es`).
-2. **Demo accounts.** Tab into the account list. Expect a group named "Choose a demo account" and four radio buttons, each read with the person's name, role and summary.
-3. **Code step.** Press Continue. Focus should land in the "One-time code" field. Type a wrong code and submit: the error "That code didn't match. 4 tries left." should be announced without moving focus.
+2. **Picking a person.** Under "Who do you want to be?" there should be a list of four people, each with a heading. Each button should name its person, such as "Continue as Jordan Rivera". The three steps under "How it works" should read as a list of three.
+3. **Code step.** Press a Continue button. "Pick someone else" should return focus to that person's button. Focus should land in the "One-time code" field. Type a wrong code and submit: the error "That code didn't match. 4 tries left." should be announced without moving focus.
 4. **Skip link.** After sign-in, press Tab once. Expect "Skip to content, link". Activating it should move to the page heading.
 5. **Navigation.** Find the navigation landmark "Portal sections". The current page should be announced as current ("current page").
 6. **Collapse the sidebar.** Find the button "Collapse sidebar, expanded". Press it: it should now read "Expand sidebar, collapsed", and each link in the navigation should still be read with its full name.
@@ -76,6 +76,7 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 52. **ASL videos (Help menu).** Each topic should be a heading, followed by "Video not made yet" and its words.
 53. **Add a pharmacy (Your choices, Preferred pharmacy).** "Add a pharmacy" should move focus to the form's heading. Save it empty: focus should land on the name and the error should be read. Save a good one: focus should land on it in the list, announced as selected. Its Edit and Remove buttons should say which pharmacy they're for.
 54. **Confirm details at check-in.** The phone, address, email, plan and member ID should be read before each "Is it right?" question, and again on the last step. "No" should come before "Yes" in the questions step.
+55. **Numbered to-dos (Marcus, Home).** Evelyn's list should read as seven items with their numbers. Marcus's own next visit should read as a separate line without a number.
 
 ## Known limits to confirm
 

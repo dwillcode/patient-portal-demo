@@ -67,7 +67,7 @@ export function useTodos(): (recordId: string) => { items: Todo[]; count: number
   }
 }
 
-/** One bulleted item: a single link whose spoken name is the action, the person, then the facts (WCAG 2.5.3). */
+/** One line: a single link whose spoken name is the action, the person, then the facts (WCAG 2.5.3). */
 function Item({ todo, person }: { todo: Todo; person?: string }) {
   const id = useId()
   return (
@@ -83,10 +83,13 @@ function Item({ todo, person }: { todo: Todo; person?: string }) {
 
 export function TodoList({ items, count, person }: { items: Todo[]; count: number; person?: string }) {
   const { t } = useT()
+  // A visit that's booked is good to know, not something to do, so it isn't numbered.
+  const steps = items.filter(i => i.kind !== 'visit'), visits = items.filter(i => i.kind === 'visit')
   return (
     <>
       {count === 0 && <p className="muted todo-none">{t.todo.nothing}</p>}
-      {items.length > 0 && <ul className="todo" role="list">{items.map(i => <Item key={i.id} todo={i} person={person} />)}</ul>}
+      {steps.length > 0 && <ol className="todo">{steps.map(i => <Item key={i.id} todo={i} person={person} />)}</ol>}
+      {visits.length > 0 && <ul className="todo later" role="list">{visits.map(i => <Item key={i.id} todo={i} person={person} />)}</ul>}
     </>
   )
 }

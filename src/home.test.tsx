@@ -101,3 +101,24 @@ describe('message buttons', () => {
     expect(bare()).toEqual([])
   })
 })
+
+describe('the first screen and the numbered list', () => {
+  it('says what the demo is, offers each person once, and comes back to the same one', async () => {
+    await mount()
+    expect($().querySelector('h1')!.textContent).toBe('Try a patient portal as one of four made-up people')
+    expect($().querySelectorAll('.how li').length).toBe(3)
+    const names = [...$().querySelectorAll('[data-persona]')].map(b => b.textContent)
+    expect(names).toEqual(['Jordan Rivera', 'Marcus Bell', 'Alicia Moreno', 'Evelyn Bell'].map(n => `Continue as ${n}`))
+    await click($().querySelector('[data-persona=parent]'))
+    expect($().querySelector('.code-card')!.textContent).toContain('Signing in as Alicia Moreno')
+    await click(byText('button', 'Pick someone else'))
+    expect(document.activeElement!.getAttribute('data-persona')).toBe('parent')
+  })
+  it('numbers what needs doing, and leaves a booked visit out of the count', async () => {
+    await mount(); await signIn('caregiver')
+    const lists = [...$().querySelectorAll('ol.todo')]
+    expect(lists.length).toBe(1)
+    expect(kinds(lists[0])).not.toContain('visit'); expect(lists[0].children.length).toBe(7)
+    expect(kinds($().querySelector('ul.todo.later')!)).toEqual(['visit'])
+  })
+})

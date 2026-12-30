@@ -1,11 +1,12 @@
 import { GuideSwitch, SignInGuide, WithStop } from '../guide/Guide'
+import { Avatar } from '../components/Avatar'
 import { Reveal } from '../components/Reveal'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useConfig } from '../config/live'
 import { SiteNotices } from '../components/SiteNotices'
 import { SignInHelp } from '../components/Reach'
 import { effective, useChoices } from '../choices'
-import { personaById, personas, records } from '../data/households'
+import { personaById, personas, records, type Persona } from '../data/households'
 import { audit } from '../security/audit'
 import { codesMatch, MAX_ATTEMPTS, newCode } from '../security/mfa'
 import { maskTail } from '../security/mask'
@@ -18,8 +19,9 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
   const { practice: clinic, features } = useConfig()
   // Spanish was turned off: anyone mid-visit keeps it, a new sign-in starts in English.
   useEffect(() => { if (!features.spanish && lang === 'es') setLang('en') }, [features.spanish, lang, setLang])
+  const x = t.signIn
   const choices = useChoices()
-  const [personaId, setPersonaId] = useState<string>(personas[0].id)
+  const [personaId, setPersonaId] = useState<Persona['id']>(personas[0].id)
   const user = personaById(personaId).user
   const [step, setStep] = useState<'start' | 'code'>('start')
   const [code, setCode] = useState('')
@@ -33,10 +35,17 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
   useEffect(() => { if (step === 'code') input.current?.focus() }, [step])
   useEffect(() => { document.title = `${step === 'code' ? t.meta.codeTitle : t.meta.signInTitle} · ${t.meta.appName}` }, [step, lang, t])
 
-  const start = () => {
-    audit.record(user.id, 'SIGN_IN_STARTED', 'session')
+  const start = (id: Persona['id']) => {
+    setPersonaId(id)
+    audit.record(personaById(id).user.id, 'SIGN_IN_STARTED', 'session')
     setCode(newCode()); setEntry(''); setAttempts(0); setError(''); setStep('code')
   }
+
+  /** Things to try, without any that the practice turned off or that need a record this person can't open now. */
+  const tries = ({ id, access }: Persona) => id === 'caregiver' && access.length < 2 ? [] : x.tries[id].filter((_, i) => !(id === 'single' && i === 0 && !features.checkIn) && !(id === 'caregiver' && i === 1 && !features.booking))
+
+  /** Back to the people, with focus on the one that was picked. */
+  const back = () => { setStep('start'); setTimeout(() => document.querySelector<HTMLElement>(`[data-persona="${personaId}"]`)?.focus(), 0) }
 
   const verify = async (e: FormEvent) => {
     e.preventDefault()
@@ -54,70 +63,72 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
     setEntry('')
     if (n >= MAX_ATTEMPTS) {
       audit.record(user.id, 'MFA_LOCKED', 'session')
-      setError(t.signIn.locked)
+      setError(x.locked)
     } else {
       audit.record(user.id, 'MFA_FAILED', 'session')
-      setError(t.signIn.noMatch(MAX_ATTEMPTS - n))
+      setError(x.noMatch(MAX_ATTEMPTS - n))
     }
   }
 
   return (
     <main className="signin">
-      <div className="signin-art" aria-hidden="true">
-        <svg viewBox="0 0 400 400" className="art">
-          <circle cx="200" cy="200" r="150" className="ring" />
-          <circle cx="200" cy="200" r="104" className="ring2" />
-          <rect x="170" y="112" width="60" height="176" rx="14" className="cross" />
-          <rect x="112" y="170" width="176" height="60" rx="14" className="cross" />
-          <path d="M150 200h28l12-26 20 52 12-26h28" className="pulse" />
-          <rect x="250" y="250" width="70" height="78" rx="12" className="lock" />
-          <path d="M265 252v-18a20 20 0 0 1 40 0v18" className="shackle" />
-          <circle cx="285" cy="286" r="8" className="keyhole" />
-        </svg>
-        <p className="art-cap">{clinic.name}<br /><span>{t.meta.portal}</span></p>
-      </div>
-
       <div className="signin-panel">
-        <SiteNotices />
-        <div className="signin-top"><LanguagePicker /><ThemePicker label={t.settings.theme} names={t.settings.themes} /></div>
-        <div className="demo-note" role="note">
-          <strong>{t.signIn.demoOnly}</strong> {t.signIn.demoNote}
+        <div className="signin-top">
+          <p className="signin-name"><strong>{x.demoName}</strong></p>
+          <LanguagePicker /><ThemePicker label={t.settings.theme} names={t.settings.themes} />
         </div>
+        <SiteNotices />
         {notice && <p className="notice" role="status">{notice}</p>}
 
         {step === 'start' ? (
           <>
-            <WithStop id="accounts"><h1>{t.signIn.title}</h1></WithStop>
-            <p className="lead">{t.signIn.lead}</p>
-            <fieldset className="personas">
-              <legend>{t.signIn.choose}</legend>
-              {personas.map(a => effective(a, choices)).map(p => (
-                <label key={p.id} className="persona">
-                  <input type="radio" name="persona" value={p.id} checked={personaId === p.id} onChange={() => setPersonaId(p.id)} />
-                  <span>
-                    <strong>{p.user.name}</strong> <span className="badge info">{td(p.title)}</span>
-                    <span className="persona-sum">{td(p.summary)}</span>
-                    <span className="persona-recs muted small">
-                      {p.access.length > 1 ? t.signIn.canOpen(p.access.length, p.access.map(a => records[a.recordId].patient.preferred).join(', ')) : t.signIn.ownOnly} · <span className="mono">{p.user.username}</span>
-                    </span>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-            <button className="btn primary wide" onClick={start}>{t.signIn.continueAs(user.name)}</button>
-            <p className="fine">{t.signIn.next}</p>
-            <GuideSwitch signIn />
+            <div className="signin-intro">
+              <WithStop id="accounts"><h1>{x.title}</h1></WithStop>
+              <p className="lead">{x.lead(clinic.name)}</p>
+              <p><strong>{x.demoOnly}</strong> {x.demoNote}</p>
+              <h2 id="how-h">{x.howH}</h2>
+              <ol className="how" aria-labelledby="how-h">
+                {x.how.map(([title, body]) => <li key={title}><strong>{title}</strong><span>{body}</span></li>)}
+              </ol>
+            </div>
+            <section aria-labelledby="who-h">
+              <h2 id="who-h">{x.choose}</h2>
+              <ul className="people" role="list">
+                {personas.map(a => effective(a, choices)).map(p => (
+                  <li key={p.id} className="card person-card">
+                    <div className="person-top">
+                      <Avatar recordId={p.access[0].recordId} size={64} decorative />
+                      <div><h3>{p.user.name}</h3><span className="badge info">{td(p.title)}</span></div>
+                    </div>
+                    <p>{td(p.summary)}</p>
+                    {tries(p).length > 0 && <>
+                      <p className="try-h">{x.tryH}</p>
+                      <ul className="try">{tries(p).map(i => <li key={i}>{i}</li>)}</ul>
+                    </>}
+                    <p className="muted small">{p.access.length > 1 ? x.canOpen(p.access.length, p.access.map(a => records[a.recordId].patient.preferred).join(', ')) : x.ownOnly}</p>
+                    <button type="button" className="btn primary wide" data-persona={p.id} onClick={() => start(p.id)}>{x.continueAs(p.user.name)}</button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="card signin-tour" aria-labelledby="tour-h">
+              <h2 id="tour-h">{x.tourH}</h2>
+              <GuideSwitch signIn />
+            </section>
             <SignInGuide />
           </>
         ) : (
-          <form onSubmit={verify} noValidate>
-            <h1>{t.signIn.codeTitle}</h1>
-            <p className="lead">{t.signIn.sentTo(maskTail(user.phone, 4).slice(-4))}</p>
+          <form className="card code-card" onSubmit={verify} noValidate>
+            <div className="person-top">
+              <Avatar recordId={personaById(personaId).access[0].recordId} size={64} decorative />
+              <div><p className="muted small">{x.signingIn(user.name)}</p><h1>{x.codeTitle}</h1></div>
+            </div>
+            <p className="lead">{x.sentTo(maskTail(user.phone, 4).slice(-4))}</p>
             <div className="code-demo" role="note">
-              <span>{t.signIn.demoText}</span>
+              <span>{x.demoText}</span>
               <strong className="mono">{code}</strong>
             </div>
-            <label htmlFor="otp">{t.signIn.codeLabel}</label>
+            <label htmlFor="otp">{x.codeLabel}</label>
             <input
               id="otp" ref={input} className="otp mono" inputMode="numeric" autoComplete="one-time-code"
               maxLength={6} pattern="[0-9]{6}" value={entry} disabled={locked}
@@ -126,11 +137,11 @@ export function SignIn({ onSignedIn, notice }: { onSignedIn: (personaId: string)
             />
             <Reveal>{error && <p id="otp-err" className="error" role="alert">{error}</p>}</Reveal>
             {locked ? (
-              <button type="button" className="btn primary wide" onClick={start}>{t.signIn.newCode}</button>
+              <button type="button" className="btn primary wide" onClick={() => start(personaId)}>{x.newCode}</button>
             ) : (
-              <button className="btn primary wide" disabled={entry.length !== 6 || busy}>{busy ? t.signIn.checking : t.signIn.verify}</button>
+              <button className="btn primary wide" disabled={entry.length !== 6 || busy}>{busy ? x.checking : x.verify}</button>
             )}
-            <button type="button" className="btn ghost wide" onClick={() => setStep('start')}>{t.signIn.back}</button>
+            <button type="button" className="btn ghost wide" onClick={back}>{x.back}</button>
           </form>
         )}
         <SignInHelp />

@@ -262,7 +262,7 @@ export const personas: Persona[] = [
     access: [{ recordId: 'jordan', relation: 'self', label: 'You', level: 'full' }],
   },
   {
-    id: 'caregiver', title: 'Caregiver with proxy access', summary: 'Marcus helps his mother Evelyn with appointments, results and medicines.',
+    id: 'caregiver', title: 'Caregiver for a parent', summary: 'Marcus helps his mother Evelyn with appointments, results and medicines.',
     user: { id: 'usr-marcus', name: 'Marcus Bell', username: 'mbell.demo', phone: marcus.patient.phone },
     access: [
       { recordId: 'marcus', relation: 'self', label: 'You', level: 'full' },

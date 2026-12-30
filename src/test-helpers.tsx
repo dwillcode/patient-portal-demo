@@ -74,8 +74,7 @@ export async function setValue(el: HTMLInputElement | HTMLSelectElement, v: stri
 export async function signIn(personaId: Persona['id']) {
   // After signing out, the sign-in page appears once the log has its last entry.
   await until(() => !!host.querySelector('.signin'))
-  await click(host.querySelector(`input[name="persona"][value="${personaId}"]`))
-  await click(host.querySelector('.signin-panel button.btn.primary.wide'))
+  await click(host.querySelector(`[data-persona="${personaId}"]`))
   const code = host.querySelector('.code-demo strong')!.textContent!
   await setValue(host.querySelector<HTMLInputElement>('#otp')!, code)
   await act(async () => { host.querySelector('form')!.requestSubmit() })

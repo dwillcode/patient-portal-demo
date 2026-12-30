@@ -59,7 +59,8 @@ describe('what a caregiver can see', () => {
     await click(byText('button', 'Yes, stop sharing'))
     expect(document.activeElement!.textContent).toBe('Who can see your record')
     await out()
-    expect(byText('.persona', 'Marcus Bell')!.textContent).toContain('Own record only')
+    expect(byText('.person-card', 'Marcus Bell')!.textContent).toContain('Own record only')
+    expect(byText('.person-card', 'Marcus Bell')!.textContent).not.toContain('Things to try')
     await signIn('caregiver')
     expect($().querySelector('.sw-toggle')).toBeNull()
     await go('results/ev-dr-cbc-tsh?for=evelyn')
@@ -69,7 +70,7 @@ describe('what a caregiver can see', () => {
     await go('choices')
     await click(byText('button', 'Share again'))
     await out()
-    expect(byText('.persona', 'Marcus Bell')!.textContent).toContain('Can open 2 records')
+    expect(byText('.person-card', 'Marcus Bell')!.textContent).toContain('Can open 2 records')
   })
 
   it('leaves each hidden part out of the page, the pages that mix parts, and the file', () => {
