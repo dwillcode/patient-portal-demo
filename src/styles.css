@@ -72,15 +72,20 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;font-size:0.8
 .badge.bad{background:var(--bad-bg);color:var(--bad)}.badge.info{background:var(--info-bg);color:var(--info)}
 
 /* Sign in */
-.signin{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-.signin-art{background:var(--deep);color:#fff;display:grid;place-items:center;align-content:center;padding:40px;gap:12px}
-.art{width:min(380px,70vw)}
-.art .ring{fill:var(--deep2)}.art .ring2{fill:var(--deep3)}.art .cross{fill:var(--nav-on)}
-.art .pulse{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.art .lock{fill:var(--accent)}.art .shackle{fill:none;stroke:var(--accent);stroke-width:9}.art .keyhole{fill:var(--deep)}
-.art-cap{font-size:1.375rem;font-weight:700;text-align:center;line-height:1.2}.art-cap span{font-weight:500;opacity:.75;font-size:1rem}
-.signin-panel{padding:clamp(24px,6vw,64px);display:flex;flex-direction:column;justify-content:center;max-width:560px;width:100%;margin:0 auto}
-.signin-panel h1{font-size:clamp(1.75rem,3.4vw,2.25rem);margin:18px 0 8px}
+.signin{min-height:100vh}
+.signin-panel{max-width:1080px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 48px}
+.signin-panel h1{font-size:clamp(1.75rem,3.6vw,2.5rem);line-height:1.15;margin:0 0 12px;max-width:24ch}.signin-panel h2{font-size:1.375rem;margin:0 0 14px}
+.signin-name{margin:0;margin-inline-end:auto;font-size:1.0625rem}
+.signin-intro{background:var(--soft);border-radius:22px;padding:clamp(20px,4vw,40px);margin:12px 0 36px}.signin-intro h2{margin-top:26px}.signin-intro .lead{color:var(--ink);margin:0 0 10px}.signin-intro p{margin:0}
+.how{list-style:none;counter-reset:how;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:18px 28px}.how li{counter-increment:how;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-content:start}
+.how li::before{content:counter(how);content:counter(how) / "";grid-row:span 2;display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;background:var(--teal);color:var(--on-teal);font-weight:700}
+.people{list-style:none;margin:0 0 36px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:18px}.person-card{display:flex;flex-direction:column;gap:12px;margin:0}.person-card p{margin:0}.person-card .btn{margin-top:auto}
+.person-top{display:flex;align-items:center;gap:16px}.person-top h3{font-size:1.25rem;margin:0 0 4px}.person-top p{margin:0}.person-top>div{min-width:0}
+.try-h{font-weight:700}.try{margin:-6px 0 0;padding-inline-start:1.25em;display:grid;gap:4px}.try li::marker{color:var(--teal)}
+.signin-tour h2{margin-bottom:0}.signin-tour .btn.wide{width:auto}
+.signin .btn{padding-block:8px;line-height:1.3}.signin .btn,.person-top .badge{white-space:normal;height:auto;overflow-wrap:anywhere}.people>*,.person-card>*{min-width:0;max-width:100%}
+@media (max-width:600px){.signin-top{justify-content:flex-start}.signin-name{flex:1 1 100%}}
+.code-card{max-width:520px;margin:28px auto 0}.code-card h1{font-size:clamp(1.5rem,3vw,1.875rem);margin:0}.code-card .lead{margin:16px 0}
 .lead{color:var(--muted);font-size:1.0625rem;max-width:62ch}
 .demo-note{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:0.875rem}
 .notice{background:var(--info-bg);color:var(--info);border-radius:10px;padding:10px 14px;margin-top:12px;font-weight:600}
@@ -264,8 +269,6 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
   .hero{grid-template-columns:minmax(0,1fr)}
   .inbox{grid-template-columns:minmax(0,1fr)}
   .appt{grid-template-columns:minmax(0,1fr)}
-  .signin{grid-template-columns:minmax(0,1fr)}
-  .signin-art{padding:28px 20px}.art{width:min(180px,40vw)}
 }
 @media(max-width:600px){table{font-size:0.8125rem}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-weight:600}.stack td:empty{display:none}
   .who-top{display:none}.bubble{max-width:100%}}
@@ -424,10 +427,9 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .family-grid{list-style:none;margin:12px 0;padding:0;display:grid;gap:14px}
 .family-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px;align-content:start}
 .family-who{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.family-who>div{flex:1 1 9rem}.family-who h3{margin:0;font-size:1.125rem}.family-who p{margin:2px 0 4px}
-/* The bucket's bulleted list: what's new on the left, what to do about it on the right. */
-.todo{list-style:none;margin:0 0 14px;padding:0}.todo li{border-bottom:1px solid var(--line)}
+/* The bucket's numbered list: what's new on the left, what to do about it on the right. */
+.todo{margin:0 0 14px;padding:0;padding-inline-start:1.75em}.todo li{border-bottom:1px solid var(--line)}.todo li::marker{color:var(--teal);font-weight:700}.todo.later{list-style:none;padding:0}
 .todo-item{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;min-height:44px;padding:8px 6px;color:var(--ink);text-decoration:none;border-radius:6px}
-.todo-item::before{content:"\2022";content:"\2022" / "";color:var(--teal);font-weight:700}.todo-item[data-todo=visit]::before{color:var(--muted)}
 .todo-text{flex:1 1 15rem}.todo-item .todo-cta{margin:0 0 0 auto;align-self:center}.todo-item:hover{background:var(--soft)}
 .todo-none{margin:0 0 6px}.glance-h{margin:0 0 10px}
 .family-badges{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto;justify-content:flex-end}
@@ -654,3 +656,13 @@ html{scroll-padding-bottom:calc(120px + var(--guide,0px))}.main-col{padding-bott
     & .stack td::before{display:block;position:static;float:none;width:auto;margin:0}
   }
 }
+/* Pharmacies someone added, and the form for adding one. */
+.own-pharmacy>.row{margin:0 0 14px 34px}.pharmacy-form{display:grid;gap:14px;max-width:30rem;margin-top:16px;padding:18px 20px;border:1px solid var(--line);border-radius:14px}.pharmacy-form>*,.pharmacy-form .row{margin:0}.pharmacy-form{margin-bottom:16px}
+.choice-card [data-add]{margin-bottom:12px}
+/* What was confirmed at check-in, under each answer. */
+.checkin .review>div{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;justify-content:start;padding-block:14px;padding-inline-end:6.5rem}.checkin .review dd{text-align:start;margin:0;max-width:100%}.checkin .review .link-btn{position:absolute;top:8px;inset-inline-end:0;min-height:40px}
+@media (min-width:760px){.checkin .review>div{grid-template-columns:minmax(0,20rem) minmax(0,1fr);gap:24px}}
+@media (max-width:600px){:is([data-text-scale="1.5"],[data-text-scale="1.75"],[data-text-scale="2"]) .checkin .review>div{padding-inline-end:0}:is([data-text-scale="1.5"],[data-text-scale="1.75"],[data-text-scale="2"]) .checkin .review .link-btn{position:static;display:block;padding-inline:0}}
+.confirmed{list-style:none;margin:4px 0 0;padding:0;font-weight:400;font-size:.9375rem;color:var(--muted)}
+/* Add to calendar: a button that opens its choices below it. In a row of buttons, the open one takes a line of its own. */
+.add-cal.open{flex:1 1 100%}.cal-panel{max-width:34rem;margin-top:10px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}.cal-panel p{margin:0}.cal-panel ul{list-style:none;margin:10px 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.checkin .add-cal{margin:0 0 16px}.add-cal .btn,.appt .btn{padding-block:7px;line-height:1.3}.add-cal .btn{white-space:normal;height:auto;text-align:start}.cal-panel .btn{background:var(--card,transparent)}

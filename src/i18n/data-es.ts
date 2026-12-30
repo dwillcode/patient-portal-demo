@@ -15,7 +15,7 @@ export const dataEs: Record<string, string> = {
   "You have new results that Dr. Okafor hasn't reviewed yet": 'Tiene resultados nuevos que la Dra. Okafor aún no ha revisado',
   'Your blood count and thyroid results came back on December 14.': 'Sus resultados de hemograma y tiroides llegaron el 14 de diciembre.',
   'You choose what your son Marcus can see. Look under Your choices.': 'Usted decide lo que puede ver su hijo Marcus. Busque en Sus preferencias.',
-  'Caregiver with proxy access': 'Cuidador con acceso de representante',
+  'Caregiver for a parent': 'Cuidador de su madre',
   'Marcus helps his mother Evelyn with appointments, results and medicines.': 'Marcus ayuda a su madre, Evelyn, con las citas, los resultados y los medicamentos.',
   'Parent of three': 'Madre de tres',
   'Alicia manages care for Sofia (9), Mateo (6) and Lucas (15), whose record is partly private, and for her niece, also named Sofia (4).': 'Alicia maneja la atención de Sofia (9), Mateo (6) y Lucas (15), cuyo expediente es en parte privado, y de su sobrina, que también se llama Sofia (4).',

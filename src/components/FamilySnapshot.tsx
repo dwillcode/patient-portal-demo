@@ -8,7 +8,7 @@ import { fmtDate } from '../lib'
 import { Avatar } from './Avatar'
 import { Badge } from './ui'
 import { NameIn, PersonLink } from './PersonLink'
-import { QuickActions, TodoList, useTodos } from './Todo'
+import { NextToCalendar, QuickActions, TodoList, useTodos } from './Todo'
 
 export type FamilyMode = 'me' | 'all'
 const KEY = 'ppd.family'
@@ -79,6 +79,7 @@ export function FamilySnapshot() {
               <div className="row">
                 <QuickActions recordId={a.recordId} />
                 {!self && <button className="btn ghost sm" onClick={() => chooseRecord(a.recordId)}>{f.open(pt.preferred)}<span className="sr">, {t.dob(fmtDate(pt.dob))}</span></button>}
+                <NextToCalendar recordId={a.recordId} />
               </div>
             </li>
           )

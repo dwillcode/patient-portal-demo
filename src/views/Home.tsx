@@ -16,7 +16,7 @@ import { NameIn } from '../components/PersonLink'
 import { Tile } from '../components/Tile'
 import { link } from '../nav'
 import { useEffect } from 'react'
-import { newReports, QuickActions, TodoList, useTodos } from '../components/Todo'
+import { newReports, NextToCalendar, QuickActions, TodoList, useTodos } from '../components/Todo'
 import type { HeroPoint } from '../data/households'
 import { pinAddress } from '../nav'
 
@@ -113,7 +113,7 @@ export function Home() {
       {family && mode === 'all' ? <FamilySnapshot /> : <>
       <Card title={<NameIn text={t.todo.title(who)} />} aside={todo.count > 0 ? <Badge tone="info">{t.todo.count(todo.count)}</Badge> : undefined}>
         <TodoList {...todo} person={multi ? data.patient.name : undefined} />
-        <div className="row"><QuickActions recordId={recordId} /></div>
+        <div className="row"><QuickActions recordId={recordId} /><NextToCalendar recordId={recordId} /></div>
       </Card>
       <h2 className="glance-h">{h.glance}</h2>
       <div className="grid4">

@@ -24,7 +24,8 @@ import { CheckIn } from './CheckIn'
 import { VideoVisit } from './VideoVisit'
 import { VisitSummary } from './VisitSummary'
 import { summaries } from '../data/summaries'
-import { CalendarButton, EarlierTime, focusVisit, MoveVisit, SlotPicker } from '../components/VisitActions'
+import { AddToCalendar } from '../components/AddToCalendar'
+import { EarlierTime, focusVisit, MoveVisit, SlotPicker } from '../components/VisitActions'
 import { canCheckIn, checkInOpens, takenTimes } from '../visits'
 
 const visitTypes: Record<string, string[]> = {
@@ -124,8 +125,8 @@ function Visits() {
                       <button className="btn ghost sm" onClick={() => { setMoveId(''); setConfirmId(a.id) }}>{x.cancel}<span className="sr">: {td(a.type)}, {fmtDay(a.start)}</span></button>
                     )}
                     {features.booking && <button className="btn ghost sm" aria-expanded={moveId === a.id} onClick={() => { setConfirmId(''); setMoveId(m => (m === a.id ? '' : a.id)) }}>{v.move}<span className="sr">: {td(a.type)}, {fmtDay(a.start)}</span></button>}
-                    <CalendarButton visit={a} />
                   </div>
+                  <div className="appt-wide"><AddToCalendar visit={a} /></div>
                   <Reveal className="appt-wide">{moveId === a.id && <MoveVisit visit={a} onDone={() => setMoveId('')} />}</Reveal>
                   {features.booking && features.waitlist && moveId !== a.id && <EarlierTime visit={a} />}
                   <div className="appt-wide"><InterpreterStatus visit={a} needs={need} /></div>

@@ -4,7 +4,7 @@
 
 A working front end for a secure patient portal, built with AI-driven development by an engineer with years of patient-engagement software experience. Every person, clinic and number in it is synthetic.
 
-**What a visitor can do:** pick one of four demo accounts (a single patient, a caregiver with proxy access to a parent, the parent who shares that access, or a parent of three children), sign in with a second-factor code, see upcoming visits, book or cancel one, read and send secure messages (with encrypted drafts and attachment checks), review lab results with a plain-language note on each one, book a follow-up straight from a result and track it until the visit is done, request refills, view statements, and open a Security page that shows the session's own tamper-evident access log.
+**What a visitor can do:** pick one of four demo accounts (a single patient, a caregiver for a parent, the parent who shares that access, or a parent of three children), sign in with a second-factor code, see upcoming visits, book or cancel one, read and send secure messages (with encrypted drafts and attachment checks), review lab results with a plain-language note on each one, book a follow-up straight from a result and track it until the visit is done, request refills, view statements, and open a Security page that shows the session's own tamper-evident access log.
 
 **Also:** English and Spanish (with room for more languages), a family view on Home for caregivers and parents, display settings (text up to 200%, line and letter spacing, a narrow page, high contrast, reduced motion, larger buttons), a longer inactivity timeout if needed, read-aloud and easy-read result notes, interpreter and caption requests at booking, and text and relay options beside every clinic phone number. Add `?lang=es` to the address to open the demo in Spanish.
 
@@ -85,7 +85,7 @@ Appointments has four things to do before a visit:
 - **Check in online:** contact details, insurance, medicines, allergies, a few questions and a sample form to sign. Answers are marked for the clinic to review and never change the record. A 911 notice is always on screen, and the "what matters most" box is checked for urgent words.
 - **Reschedule:** the old time is kept until the new one is set, and the reason and any interpreter request move with the visit.
 - **Ask for an earlier time (simulated):** a "Demo" button plays the clinic's offer.
-- **Add to calendar:** the file says only "Appointment", the time and any street address, because other people can often see a calendar.
+- **Add to calendar:** on each upcoming visit, on Home for each person's next visit, and after check-in. It opens Google Calendar with the visit filled in, or saves a file for Apple Calendar, Outlook and others. Both say only "Appointment", the time and any street address, because other people can often see a calendar.
 
 Check-in opens 30 days ahead so the demo has something to show; portals often use about 7 (`CHECK_IN_DAYS` in `src/visits.ts`). It isn't offered on a limited record, such as a teen's, because some answers are private. The practice can turn check-in and earlier-time requests off in the admin app.
 
@@ -142,8 +142,8 @@ For people looking at the work, not patients. "Take the guided tour" on the sign
 
 - **Who can see your record:** Evelyn can turn off visits, messages, results, medicines, health summary or bills for Marcus, or stop all sharing. Sign out and back in as Marcus to see the difference.
 - **When results show:** right away (the default), or after a doctor has reviewed them. A waiting result is always mentioned and can be opened early.
-- **Preferred pharmacy** (made up), used for refills.
-- **Reminders (simulated):** by text, by email or none, with a preview. They never name a condition, test or medicine.
+- **Preferred pharmacy**, used for refills: pick a made-up one, or add your own and edit or remove it later. Check-in links here too. Nothing is checked with a real pharmacy.
+- **Reminders (simulated):** by text, by email, both or none, with a preview of each. They never name a condition, test or medicine.
 - **Message topics:** a new message starts with the 911 notice, then can suggest who to write to.
 
 One rule in `src/choices.ts` and `canOpen` decides what a caregiver sees on Home, the family view, links, printing, downloads and share codes. Visit summaries, check-in and visit preparation mix several parts, so they need all of them shared. Choices stay in memory between sign-ins and reset when the page is reloaded.

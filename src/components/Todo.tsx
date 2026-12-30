@@ -10,6 +10,7 @@ import { DEMO_NOW, fmtDate, fmtDay, fmtTime, money } from '../lib'
 import { link } from '../nav'
 import { usePortal } from '../store'
 import { canCheckIn } from '../visits'
+import { AddToCalendar } from './AddToCalendar'
 import { providerById } from './Provider'
 
 /** How long an unopened result counts as new. */
@@ -67,7 +68,7 @@ export function useTodos(): (recordId: string) => { items: Todo[]; count: number
   }
 }
 
-/** One bulleted item: a single link whose spoken name is the action, the person, then the facts (WCAG 2.5.3). */
+/** One line: a single link whose spoken name is the action, the person, then the facts (WCAG 2.5.3). */
 function Item({ todo, person }: { todo: Todo; person?: string }) {
   const id = useId()
   return (
@@ -83,10 +84,13 @@ function Item({ todo, person }: { todo: Todo; person?: string }) {
 
 export function TodoList({ items, count, person }: { items: Todo[]; count: number; person?: string }) {
   const { t } = useT()
+  // A visit that's booked is good to know, not something to do, so it isn't numbered.
+  const steps = items.filter(i => i.kind !== 'visit'), visits = items.filter(i => i.kind === 'visit')
   return (
     <>
       {count === 0 && <p className="muted todo-none">{t.todo.nothing}</p>}
-      {items.length > 0 && <ul className="todo" role="list">{items.map(i => <Item key={i.id} todo={i} person={person} />)}</ul>}
+      {steps.length > 0 && <ol className="todo">{steps.map(i => <Item key={i.id} todo={i} person={person} />)}</ol>}
+      {visits.length > 0 && <ul className="todo later" role="list">{visits.map(i => <Item key={i.id} todo={i} person={person} />)}</ul>}
     </>
   )
 }
@@ -108,4 +112,13 @@ export function QuickActions({ recordId }: { recordId: string }) {
       {features.booking && canOpen(a, 'appointments') && <a className="btn ghost sm" data-quick="book" href={link('appointments', 'new', rec)}>{t.cta.bookFor(about)}{which}</a>}
     </>
   )
+}
+
+/** The next visit, for the person's own calendar. It goes last in a row, because its choices open below it. */
+export function NextToCalendar({ recordId }: { recordId: string }) {
+  const { persona, allAppointments } = usePortal()
+  const { t } = useT()
+  const a = persona.access.find(p => p.recordId === recordId)!
+  const next = canOpen(a, 'appointments') ? allAppointments[recordId].filter(v => v.status === 'Upcoming').sort((p, q) => p.start.localeCompare(q.start))[0] : undefined
+  return next ? <AddToCalendar key={next.id} visit={next} recordId={recordId} label={t.cta.nextToCalendar(a.relation === 'self' ? undefined : records[recordId].patient.preferred)} /> : null
 }

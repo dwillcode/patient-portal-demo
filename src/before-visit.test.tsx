@@ -7,7 +7,7 @@ import { $, byText, chooseLanguage, click, go, mount, openRecord, setValue, sign
 import { audit } from './security/audit'
 import { appointments } from './data/patient'
 import { records } from './data/households'
-import { calendarFile, canCheckIn, CHECK_IN_DAYS, earlierTime, otherTimes } from './visits'
+import { calendarFile, googleCalendarLink, canCheckIn, CHECK_IN_DAYS, earlierTime, otherTimes } from './visits'
 import { DEFAULT_CONFIG, parseConfig } from './config/schema'
 import { PUBLISHED_KEY } from './config/live'
 
@@ -42,6 +42,14 @@ describe('rules', () => {
     expect(earlierTime(a1, [])).toBe('2027-01-05T08:30')
     expect(earlierTime({ ...a1, start: '2027-01-05T08:30' }, [])).toBeUndefined()
   })
+  it('fills in Google Calendar with the same private details', () => {
+    const u = new URL(googleCalendarLink(a1, 'Appointment')), p = u.searchParams
+    expect(u.host).toBe('calendar.google.com')
+    expect(p.get('dates')).toBe('20270108T093000/20270108T100000'); expect(p.get('ctz')).toBe('America/New_York')
+    expect(p.get('location')).toBe('100 Sample Parkway, Suite 210, Springfield, OH 45000')
+    expect(decodeURIComponent(u.href)).not.toMatch(/okafor|diabetes|jordan|oakridge|fast|lab|a1/i)
+    expect(new URL(googleCalendarLink(a2, 'Appointment')).searchParams.has('location')).toBe(false)
+  })
   it('writes a calendar file that gives away nothing about the patient, doctor, clinic or reason', () => {
     const file = calendarFile(a1, 'Appointment', new Date('2026-12-17T10:00:00Z'))
     expect(file).toContain('SUMMARY:Appointment\r\n')
@@ -63,6 +71,8 @@ describe('checking in', () => {
     await mount(); await signIn('single')
     expect(q('.todo-item[data-todo=checkin]')!.getAttribute('href')).toBe('#appointments/checkin-a1')
     await go('appointments/checkin-a1')
+    const { phone, address, email, plan, memberId } = records.jordan.patient
+    for (const v of [phone, address, email, plan, memberId]) expect(q('.checkin')!.textContent).toContain(v)
     await next()
     expect(q('.error-box')!.textContent).toContain('Is the contact information right?')
     await pick('contact', 'change'); await next()
@@ -77,16 +87,23 @@ describe('checking in', () => {
     await pick('allergies', 'ok'); await next()
     expect(q('.error-box')!.textContent).toContain('Atorvastatin')
     await pick('med-rx3', 'no'); await next()
-    for (const n of ['hospital', 'sick', 'ride']) await pick(n, 'no')
+    for (const n of ['hospital', 'sick', 'ride']) {
+      const all = [...$().querySelectorAll<HTMLInputElement>(`input[name=${n}]`)]
+      expect(all.map(i => i.value)).toEqual(['no', 'yes']); expect(all.some(i => i.checked)).toBe(false)
+      await pick(n, 'no')
+    }
     await next()
     await click(q('input[name=agree]')); await setValue(q('input[name=sign]') as HTMLInputElement, 'Someone Else'); await next()
     expect(q('.error-box')!.textContent).toContain('Jordan Rivera')
     await setValue(q('input[name=sign]') as HTMLInputElement, ' jordan  rivera '); await next()
     expect(q('.checkin .facts')!.textContent).toContain('New phone SECRET-1')
     expect(q('.checkin .facts')!.textContent).toContain('Not taking it')
+    for (const v of [plan, memberId]) expect(q('.checkin .facts')!.textContent).toContain(v)
     await next()
     expect(q('.checkin h2')!.textContent).toBe("You're checked in")
     await logDone()
+    expect(actions()).toContain('PHI_REVEAL Patient/jordan/appointment/a1/contact-and-insurance')
+    for (const v of [phone, address, email, memberId]) expect(JSON.stringify(audit.list())).not.toContain(v)
     expect(actions()).toContain('CHECKIN_SENT Patient/jordan/appointment/a1')
     expect(JSON.stringify(audit.list())).not.toContain('SECRET-1')
     expect(JSON.stringify({ ...sessionStorage, ...localStorage })).not.toContain('SECRET-1')
@@ -171,11 +188,21 @@ describe('changing the time', () => {
     await go('home')
     expect(q('h1')!.textContent).toBe("Lucas's next visit is on Wednesday, January 6") // Sofia already has January 4
   })
+  it("adds someone else's next visit from Home, logged on their record", async () => {
+    await mount(); await signIn('caregiver')
+    await click(byText('button', "Add Evelyn's next visit to a calendar"))
+    const a = q('.family-card[data-record=evelyn] a[href*="calendar.google"]') as HTMLAnchorElement
+    expect(a.rel).toContain('noreferrer'); expect(a.textContent).toContain('opens in a new tab')
+    a.addEventListener('click', e => e.preventDefault()); await click(a); await logDone()
+    expect(actions()).toContain('CALENDAR_OPENED Patient/evelyn/appointment/eb1/google')
+  })
   it('saves the calendar file and logs it', async () => {
     const made: Blob[] = []
     Object.assign(URL, { createObjectURL: (b: Blob) => { made.push(b); return 'blob:x' }, revokeObjectURL: () => {} })
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     await mount(); await signIn('single'); await go('appointments'); await click(inCard('a2', 'Add to calendar'))
+    expect(inCard('a2', 'Add to calendar')!.getAttribute('aria-expanded')).toBe('true')
+    await click(inCard('a2', 'Apple, Outlook'))
     expect(made[0].type).toBe('text/calendar')
     await logDone()
     expect(actions()).toContain('CALENDAR_SAVED Patient/jordan/appointment/a2')

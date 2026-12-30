@@ -4,10 +4,12 @@ import { OnThisPage } from '../components/Jump'
 import { useRef, useState, type ReactNode } from 'react'
 import { PageHead } from '../components/ui'
 import { NameIn } from '../components/PersonLink'
+import { PharmacyPicker } from '../components/PharmacyPicker'
+import { Radio } from '../components/Radio'
 import { NeedsFields } from '../components/Needs'
 import { Reveal } from '../components/Reveal'
 import { Terms, TermScope } from '../components/Terms'
-import { grantsOn, needsOf, setNeeds, setWritten, writtenOf, PHARMACIES, pharmacyOf, remindOf, setPharmacy, setRemind, setSharing, setTiming, SHAREABLE, sharingOf, timingOf, useChoices, type RemindBy, type Shareable, type Timing } from '../choices'
+import { grantsOn, needsOf, setNeeds, setWritten, writtenOf, remindOf, setRemind, setSharing, setTiming, SHAREABLE, sharingOf, timingOf, useChoices, type RemindBy, type Shareable, type Timing } from '../choices'
 import { useConfig } from '../config/live'
 import { useT } from '../i18n'
 import { fmtDate, fmtDay, fmtTime } from '../lib'
@@ -20,15 +22,6 @@ function Part({ id, title, children, stop }: { stop?: StopId; id: string; title:
   return <TermScope><section className="card choice-card"><div className="card-head"><WithStop id={stop}><h2 data-item={id} tabIndex={-1}><Terms text={title} /></h2></WithStop></div>{children}</section></TermScope>
 }
 const focusPart = (id: string) => setTimeout(() => document.querySelector<HTMLElement>(`[data-item="${id}"]`)?.focus(), 0)
-
-function Radio({ name, value, checked, label, hint, onChange }: { name: string; value: string; checked: boolean; label: string; hint?: string; onChange: () => void }) {
-  return (
-    <div className="choice">
-      <label><input type="radio" name={name} value={value} checked={checked} aria-describedby={hint ? `${name}-${value}` : undefined} onChange={onChange} /><span>{label}</span></label>
-      {hint && <p id={`${name}-${value}`} className="muted small"><Terms text={hint} /></p>}
-    </div>
-  )
-}
 
 /** #choices: who can see the record, communication needs, when results show, the pharmacy and reminders. */
 export function Choices() {
@@ -172,18 +165,13 @@ function TimingPart() {
 }
 
 function PharmacyPart() {
-  const { recordId, who, log, toast } = usePortal()
+  const { who } = usePortal()
   const { t } = useT()
   const x = t.choices
-  const v = pharmacyOf(useChoices(), recordId)
   return (
     <Part id="pharmacy" title={x.pharmacy}>
       <p><NameIn text={x.pharmacyLead(who)} /></p>
-      <fieldset className="setting">
-        <legend>{x.pharmacyQ}</legend>
-        {PHARMACIES.map(p => <Radio key={p.id} name="pharmacy" value={p.id} checked={v.id === p.id} label={p.name} hint={p.address || x.byMail}
-          onChange={() => { setPharmacy(recordId, p.id); log('PHARMACY_CHANGED', `pharmacy/${p.id}`); toast(x.savedAs(p.name)) }} />)}
-      </fieldset>
+      <PharmacyPicker />
       <p className="muted small">{x.pharmacyNote}</p>
     </Part>
   )
@@ -206,15 +194,18 @@ function RemindPart() {
       <fieldset className="setting">
         <legend>{x.remindQ}</legend>
         <div className="seg">
-          {(['text', 'email', 'none'] as const).map(k => <label key={k} className="seg-opt"><input type="radio" name="remind" value={k} checked={v === k} onChange={() => pick(k)} /><span>{x.remind[k]}</span></label>)}
+          {(['text', 'email', 'both', 'none'] as const).map(k => <label key={k} className="seg-opt"><input type="radio" name="remind" value={k} checked={v === k} onChange={() => pick(k)} /><span>{x.remind[k]}</span></label>)}
         </div>
       </fieldset>
-      <Reveal>{v !== 'none' && (
-        <figure className="phone">
-          <figcaption><strong>{x.simulated}</strong> {v === 'text' ? x.phoneText(maskTail(persona.user.phone, 4).slice(-4)) : x.phoneEmail(maskEmail(email))}</figcaption>
-          <ul>{lines.map(l => <li key={l}><strong>{practice.name}</strong><span>{l}</span></li>)}</ul>
-        </figure>
-      )}</Reveal>
+      {/* One preview for each way they'll get it. */}
+      {(['text', 'email'] as const).map(k => (
+        <Reveal key={k}>{(v === k || v === 'both') && (
+          <figure className="phone" data-by={k}>
+            <figcaption><strong>{x.simulated}</strong> {k === 'text' ? x.phoneText(maskTail(persona.user.phone, 4).slice(-4)) : x.phoneEmail(maskEmail(email))}</figcaption>
+            <ul>{lines.map(l => <li key={l}><strong>{practice.name}</strong><span>{l}</span></li>)}</ul>
+          </figure>
+        )}</Reveal>
+      ))}
       <p className="muted small">{v === 'none' ? x.noneNote : x.remindNote}</p>
     </Part>
   )

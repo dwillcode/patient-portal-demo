@@ -113,7 +113,7 @@ describe('family view rows', () => {
     await signIn('parent')
     const card = $().querySelector('.family-card[data-record="lucas"]')!
     expect(card.querySelector('[data-quick=message]')).toBeNull()
-    const links = [...card.querySelectorAll<HTMLAnchorElement>('.todo-item, [data-quick]')]
+    const links = [...card.querySelectorAll<HTMLAnchorElement>('.todo-item, a[data-quick]')]
     expect(links.length).toBeGreaterThan(0)
     for (const a of links) expect(a.getAttribute('href')).not.toMatch(/messages|results|medications/)
     for (const a of links) expect(a.getAttribute('href')).toMatch(/for=lucas$/)
