@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { act } from 'react'
-import { $, byText, click, go, mount, openRecord, signIn, until } from './test-helpers'
+import { $, byText, click, go, mount, openRecord, signIn, until, logDone } from './test-helpers'
 import { audit } from './security/audit'
 import { AuditLog } from './security/audit'
 import { photos } from './data/photos'
@@ -51,6 +51,7 @@ describe('caregiver with proxy access (Marcus for Evelyn)', () => {
     expect($().querySelector('h1')?.textContent).toContain("Evelyn has new results")
     expect(document.title).toContain('Evelyn Bell')
 
+    await logDone()
     const last = audit.list().filter(e => e.action === 'RECORD_SWITCHED').at(-1)!
     expect(last.actor).toBe('usr-marcus')
     expect(last.resource).toBe('Patient/evelyn')
@@ -119,6 +120,7 @@ describe('parent with several children (Alicia)', () => {
     expect(navLabels()).toContain('Appointments')
     await go('messages')
     expect($().textContent).toContain("This part of Lucas's record is private")
+    await logDone()
     expect(audit.list().at(-1)?.resource).not.toBe('Patient/lucas/messages')
     await go('record')
     expect($().textContent).toContain('Immunizations')

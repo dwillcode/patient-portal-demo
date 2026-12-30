@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { $, byText, click, go, mount, openRecord, setValue, signIn, until } from './test-helpers'
+import { $, byText, click, go, mount, openRecord, setValue, signIn, until, logDone } from './test-helpers'
 import { PHARMACIES, SHAREABLE, setSharing, wholeCare, type Shareable } from './choices'
 import { canOpen, personaById, records } from './data/households'
 import { partsFor, fhirFile } from './portable'
@@ -8,7 +8,7 @@ import { audit } from './security/audit'
 
 const main = () => $().querySelector('main')!.textContent!
 const flip = (s: Shareable) => click($().querySelector(`input[name="share-${s}"]`))
-const out = () => click(byText('.topbar button', 'Sign out'))
+const out = async () => { await click(byText('.topbar button', 'Sign out')); await until(() => !!$().querySelector('.signin')) }
 const evelynFor = (hidden: Shareable[]) => ({ ...personaById('caregiver').access[1], hidden })
 
 describe('what a caregiver can see', () => {
@@ -21,6 +21,7 @@ describe('what a caregiver can see', () => {
     await flip('results')
     await flip('messages')
     await until(() => audit.list().filter(e => e.action === 'SHARING_CHANGED' && e.actor === 'usr-evelyn').length >= 2)
+    await logDone()
     expect(audit.list().some(e => e.resource === 'Patient/evelyn/sharing/usr-marcus/results-off')).toBe(true)
     await out()
 

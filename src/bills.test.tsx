@@ -2,7 +2,7 @@
 /** Estimates, payment plans and simulated payments. */
 import { describe, expect, it } from 'vitest'
 import axe from 'axe-core'
-import { $, byText, chooseLanguage, click, go, mount, openRecord, setValue, signIn, until } from './test-helpers'
+import { $, byText, chooseLanguage, click, go, mount, openRecord, setValue, signIn, until, logDone } from './test-helpers'
 import { audit } from './security/audit'
 import { canPlan, ESTIMATE_TYPES, estimatesFor, planMonths, schedule, settle } from './bills'
 import { personaById, records } from './data/households'
@@ -49,6 +49,7 @@ describe('paying', () => {
     await axeOk()
     await click(byText('button', 'Review payment'))
     expect(document.activeElement?.textContent).toBe('Check before you pay')
+    await logDone()
     expect(audit.list().some(e => e.action === 'PAYMENT_MADE')).toBe(false)
     await click(byText('button', 'Go back and change')); expect(document.activeElement?.textContent).toBe('Choose how to pay')
     await click(byText('button', 'Review payment')); await axeOk()
@@ -56,6 +57,7 @@ describe('paying', () => {
     await until(() => q('h1')?.textContent === 'Payment receipt')
     expect(document.activeElement).toBe(q('h1')); expect($().textContent).toContain('No money moved'); await axeOk()
     await until(() => audit.list().some(e => e.action === 'PAYMENT_MADE'))
+    await logDone()
     expect(audit.list().find(e => e.action === 'PAYMENT_MADE')!.resource).toBe('Patient/jordan/billing/s1')
     await go('billing')
     expect(q('.balance')!.textContent).toContain('$0.00'); expect(q('.balance')!.classList.contains('due')).toBe(false)

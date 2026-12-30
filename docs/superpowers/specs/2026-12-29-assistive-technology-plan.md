@@ -1,6 +1,6 @@
 # Plan: fixing what deaf, hard-of-hearing, blind and low-vision patients complain about
 
-**Status:** parts 1 and 2 are live. Part 3 is built, except the ASL videos themselves, which need a fluent Deaf signer.
+**Status:** all three parts are live, except the ASL videos themselves, which need a fluent Deaf signer.
 
 ## In short
 - The most reported problem is getting at their own information. In an American Foundation for the Blind survey, [78% of people who read results and records online had trouble at least some of the time](https://www.afb.org/research-and-initiatives/research/fact-sheets/healthcare).

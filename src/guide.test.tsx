@@ -7,7 +7,7 @@ import axe from 'axe-core'
 import { endGuide } from './guide/guide'
 import { PARTS, sentences, STOPS, TOURS, type StopId, type TourId } from './guide/stops'
 import { audit } from './security/audit'
-import { $, byText, chooseLanguage, click, go, mount, setValue, signIn, until } from './test-helpers'
+import { $, byText, chooseLanguage, click, go, mount, setValue, signIn, until, logDone } from './test-helpers'
 
 const q = (s: string) => $().querySelector<HTMLElement>(s)
 const panel = () => q('.guide')
@@ -87,6 +87,7 @@ describe('the guide', () => {
   })
   it('starts again after signing out, and records nothing about itself', async () => {
     await begin(); await press('Next'); await at('results')
+    await logDone()
     expect(JSON.stringify(audit.list())).not.toMatch(/guide|tour/i)
     await click(byText('button', 'Sign out')); await until(() => !!q('.signin'))
     expect(byText('button', 'Turn the guide off')).toBeTruthy()

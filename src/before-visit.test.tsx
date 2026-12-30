@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import axe from 'axe-core'
-import { $, byText, chooseLanguage, click, go, mount, openRecord, setValue, signIn, until, wait } from './test-helpers'
+import { $, byText, chooseLanguage, click, go, mount, openRecord, setValue, signIn, until, wait, logDone } from './test-helpers'
 import { audit } from './security/audit'
 import { appointments } from './data/patient'
 import { records } from './data/households'
@@ -86,6 +86,7 @@ describe('checking in', () => {
     expect(q('.checkin .facts')!.textContent).toContain('Not taking it')
     await next()
     expect(q('.checkin h2')!.textContent).toBe("You're checked in")
+    await logDone()
     expect(actions()).toContain('CHECKIN_SENT Patient/jordan/appointment/a1')
     expect(JSON.stringify(audit.list())).not.toContain('SECRET-1')
     expect(JSON.stringify({ ...sessionStorage, ...localStorage })).not.toContain('SECRET-1')
@@ -148,6 +149,7 @@ describe('changing the time', () => {
     expect(document.activeElement).toBe(q('[data-item=a1]'))
     // Entries are fingerprinted in the background, so wait for this one.
     await until(() => actions().includes('APPOINTMENT_MOVED Patient/jordan/appointment/a1'))
+    await logDone()
     expect(actions()).toContain('APPOINTMENT_MOVED Patient/jordan/appointment/a1')
     await click(inCard('a1', 'Reschedule'))
     expect(q('input[name=move-a1][value="2027-01-12T15:30"]')).toBeNull()
@@ -175,6 +177,7 @@ describe('changing the time', () => {
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     await mount(); await signIn('single'); await go('appointments'); await click(inCard('a2', 'Add to calendar'))
     expect(made[0].type).toBe('text/calendar')
+    await logDone()
     expect(actions()).toContain('CALENDAR_SAVED Patient/jordan/appointment/a2')
   })
 })

@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { act } from 'react'
-import { $, byText, chooseLanguage, click, go, mount, openRecord, setValue, signIn, until } from './test-helpers'
+import { $, byText, chooseLanguage, click, go, mount, openRecord, setValue, signIn, until, logDone } from './test-helpers'
 import { audit } from './security/audit'
 import { personas, records } from './data/households'
 import { providers } from './data/patient'
@@ -28,6 +28,7 @@ describe('Spanish', () => {
     expect($().textContent).toContain('El resultado de Evelyn es 5.8 mIU/L, que está por encima del rango normal')
     expect($().textContent).toContain('14 dic 2026')
     expect(document.title).toContain('Resultados de pruebas · Evelyn Bell')
+    await logDone()
     expect(audit.list().some(e => e.action === 'LANGUAGE_CHANGED' && e.actor === 'usr-marcus')).toBe(true)
   })
 
@@ -82,7 +83,7 @@ describe('display settings', () => {
     expect(html().classList.contains('big-targets')).toBe(true)
     expect(html().classList.contains('reduce-motion')).toBe(true)
     // Sign out: the sign-in page starts plain. Sign back in: the account's settings return.
-    await click(byText('button', 'Sign out'))
+    await click(byText('button', 'Sign out')); await until(() => !!$().querySelector('.signin'))
     expect(html().classList.contains('hc')).toBe(false)
     await mount({ keepStorage: true })
     await signIn('single')
@@ -219,6 +220,7 @@ describe('family snapshot', () => {
     const sofia = cards.find(c => c.dataset.record === 'sofia')!
     expect(sofia.textContent).toContain('New message from Dr. Nina Shah')
     await until(() => audit.list().some(e => e.action === 'FAMILY_VIEW' && e.resource === 'Patient/sofia-c/snapshot'))
+    await logDone()
     expect(audit.list().filter(e => e.action === 'FAMILY_VIEW' && e.actor === 'usr-alicia').map(e => e.resource))
       .toEqual(expect.arrayContaining(['Patient/alicia/snapshot', 'Patient/lucas/snapshot', 'Patient/sofia-c/snapshot']))
     // Opening a record from its card switches to it.

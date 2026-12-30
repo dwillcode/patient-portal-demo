@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
-import { $, byText, click, go, mount, openRecord, setValue, signIn, until } from './test-helpers'
+import { $, byText, click, go, mount, openRecord, setValue, signIn, until, logDone } from './test-helpers'
 import { setSharing } from './choices'
 import { PUBLISHED_KEY } from './config/live'
 import { DEFAULT_CONFIG } from './config/schema'
@@ -141,6 +141,7 @@ describe('home readings', () => {
     await click(byText('button', 'Take a blood pressure'))
     expect($().querySelector('.urgent')).toBeNull()
     await until(() => audit.list().filter(e => e.action === 'READING_ADDED').length >= 3)
+    await logDone()
     expect(audit.list().some(e => /191|110/.test(e.resource))).toBe(false)
   })
 })

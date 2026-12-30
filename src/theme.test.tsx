@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { act } from 'react'
 import { readFileSync } from 'node:fs'
-import { $, byText, click, go, mount, signIn } from './test-helpers'
+import { $, byText, click, go, mount, signIn, until } from './test-helpers'
 import { loadTheme, setTheme, THEME_KEY } from './theme'
 
 const html = () => document.documentElement
@@ -33,7 +33,7 @@ describe('theme', () => {
     await click(radio('light'))
     expect(html().dataset.theme).toBe('light')
     expect($().querySelector<HTMLSelectElement>('.topbar select[name=theme]')!.value).toBe('light')
-    await click(byText('button', 'Sign out'))
+    await click(byText('button', 'Sign out')); await until(() => !!$().querySelector('.signin'))
     expect(html().dataset.theme).toBe('light')
   })
 

@@ -2,7 +2,7 @@
 /** After a visit: summaries, next steps, the doctor's note, and printing. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import axe from 'axe-core'
-import { $, byText, chooseLanguage, click, go, mount, openRecord, signIn, until } from './test-helpers'
+import { $, byText, chooseLanguage, click, go, mount, openRecord, signIn, until, logDone } from './test-helpers'
 import { audit } from './security/audit'
 import { records } from './data/households'
 import { summaries, type Summary } from './data/summaries'
@@ -52,6 +52,7 @@ describe('visit summary page', () => {
     expect($().textContent).toContain('goal of 7%')
     for (const l of $().querySelectorAll('.summary li a.btn')) expect(document.getElementById(l.getAttribute('aria-describedby')!)?.textContent).toBeTruthy()
     await until(() => audit.list().some(e => e.action === 'VISIT_SUMMARY_OPENED'))
+    await logDone()
     expect(audit.list().map(e => `${e.action} ${e.resource}`)).toContain('VISIT_SUMMARY_OPENED Patient/jordan/appointment/a3')
     await axeOk()
   })
@@ -81,6 +82,7 @@ describe('visit summary page', () => {
     expect(q('.print-only')!.textContent).toContain('Jordan Rivera')
     await until(() => audit.list().some(e => e.action === 'VISIT_SUMMARY_PRINTED'))
     expect(note().querySelector('.print-only')!.textContent).toContain('Hypoglycemia: Low blood sugar.')
+    await logDone()
     expect(audit.list().map(e => e.action)).toContain('VISIT_SUMMARY_PRINTED')
   })
 

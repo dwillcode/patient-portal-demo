@@ -8,7 +8,7 @@ const names = (within = '') => [...$().querySelectorAll<HTMLAnchorElement>(`${wi
 const hrefs = (within = '') => names(within).map(a => a.getAttribute('href'))
 const banner = () => $().querySelector('.whose')?.textContent ?? ''
 const switches = () => audit.list().filter(e => e.action === 'RECORD_SWITCHED').map(e => e.resource)
-const settle = () => act(async () => { await wait(50) })
+const settle = () => act(async () => { await wait(50); await audit.settled() })
 
 describe('patient names link to their Home page', () => {
   beforeEach(async () => { await mount() })
