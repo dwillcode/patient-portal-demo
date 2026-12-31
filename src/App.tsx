@@ -208,7 +208,7 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
   const [collapsed, toggleCollapsed] = useNavCollapsed()
   const modalRef = useRef<HTMLDivElement>(null)
   const sideRef = useRef<HTMLElement>(null), menuRef = useRef<HTMLButtonElement>(null)
-  useStickyBars('.topbar', '.bar-session', '.side-top')
+  useStickyBars('.topbar', '.bar-session', '.side-top', '.util')
   // The menu can be taller than the screen: scroll it, not the page, so the current page's link is in view.
   useEffect(() => {
     const side = sideRef.current, on = side?.querySelector<HTMLElement>('.nav-item.on')
@@ -287,6 +287,12 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
   return (
     <div className={cx('shell', collapsed && 'nav-collapsed')}>
       <a href="#main" className="skip" onClick={e => { e.preventDefault(); document.getElementById('page-title')?.focus() }}>{t.shell.skip}</a>
+      {/* Above everything else on every page and every screen size, and it stays there. */}
+      <section className="util" aria-label={t.shell.utilities} inert={idle.warning || undefined}>
+        <LanguagePicker onChange={() => { log('LANGUAGE_CHANGED', 'settings'); toast(tr().lang.changed) }} />
+        <ThemePicker label={t.settings.theme} names={t.settings.themes} />
+        <StickerSwitch say={toast} />
+      </section>
       <aside className="side" ref={sideRef} onKeyDown={closeMenu} inert={idle.warning || undefined}>
         <div className="side-top">
           <div className="brand">
@@ -309,9 +315,6 @@ function Portal({ onSignOut }: { onSignOut: (reason: 'user' | 'timeout') => void
               <Avatar recordId={persona.access[0].recordId} size={32} decorative />
               <span>{t.shell.signedInAs} <strong><PersonLink recordId={persona.access[0].recordId} /></strong></span>
             </span>
-            <LanguagePicker onChange={() => { log('LANGUAGE_CHANGED', 'settings'); toast(tr().lang.changed) }} />
-            <ThemePicker label={t.settings.theme} names={t.settings.themes} />
-            <StickerSwitch say={toast} />
           </div>
           {/* The part that stays when a narrow header scrolls: whose record is open, the time left, and the way out. */}
           <div className="bar-session">

@@ -19,7 +19,7 @@ const en = {
   lang: { label: 'Language', changed: 'Language changed to English.' },
   routes: { home: 'Home', appointments: 'Appointments', messages: 'Messages', 'care-team': 'Care Team', results: 'Test results', medications: 'Medications', billing: 'Billing', record: 'Health summary', choices: 'Your choices', settings: 'Settings', security: 'Security & privacy', helper: 'Portal helper', asl: 'ASL videos', glossary: 'Glossary', about: 'How it was built' },
   shell: {
-    skip: 'Skip to content', navLabel: 'Portal sections', menu: 'Menu', closeMenu: 'Close menu', onThisPage: 'On this page', toTop: 'Back to top',
+    skip: 'Skip to content', navLabel: 'Portal sections', utilities: 'Language, theme and tour', menu: 'Menu', closeMenu: 'Close menu', onThisPage: 'On this page', toTop: 'Back to top',
     collapse: 'Collapse sidebar', expand: 'Expand sidebar',
     unread: (n: number) => `, ${n} unread`,
     sideNote: 'Demo with synthetic data. No real patient information.',
@@ -529,7 +529,7 @@ const en = {
     afterSignIn: (name: string) => `The guide is on. For the next stop, sign in with ${name}'s account. The tour opens then, and no sound plays unless you press Listen.`, isOn: 'The guide is on. Pink numbers mark the stops, and a plus marks one from another tour.',
     stop: (n: number, title: string) => `Tour stop ${n}: ${title}`, extra: (title: string) => `Extra stop: ${title}`, where: (n: number, of: number, page: string, tour: string) => `${tour}, stop ${n} of ${of} · ${page}`, extraWhere: (page: string) => `Extra stop · ${page}`, words: 'What this stop says',
     smaller: 'Make small', bigger: 'Make bigger', close: 'Close', play: 'Listen', pause: 'Pause voice', resume: 'Keep listening', previous: 'Previous', next: 'Next', finish: 'Finish', speed: 'Speed', noVoice: "This browser can't read aloud. All the words are here.",
-    clipPlay: 'Play clip', clipPause: 'Pause clip', moreWhy: 'Why it works this way', less: 'Show less', sticker: 'Tour stickers', stickersOn: (n: number) => n ? `Tour stickers are on. This page has ${n}. Choose a pink one to see what makes that part easier to use, and try it.` : 'Tour stickers are on. This page has none. Home, Test results and Settings do.', stickersOff: 'Tour stickers are off.',
+    clipPlay: 'Play clip', clipPause: 'Pause clip', moreWhy: 'Why it works this way', less: 'Show less', sticker: 'Tour stickers', stickerName: 'Tour stickers', stickersOn: (n: number) => n ? `Tour stickers are on. This page has ${n}. Choose a pink one to see what makes that part easier to use, and try it.` : 'Tour stickers are on. This page has none. Home, Test results and Settings do.', stickersOff: 'Tour stickers are off.',
     parts: { try: 'Try it here.', problem: 'The problem.', decision: 'The decision.', checked: 'How it was checked.', real: 'What a real portal needs.' },
     proof: 'See the proof', proofs: { code: 'The code', test: 'The test', doc: 'The document' }, newTab: '(opens in a new tab)',
     missing: (name: string) => `This stop isn't on the page you have open. To see it, sign out and sign in with ${name}'s account.`, readOn: 'The tour keeps your place, or you can read about it here.', turnedOff: 'This part is turned off right now. You can still read about it here.',

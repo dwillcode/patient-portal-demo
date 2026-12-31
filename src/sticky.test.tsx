@@ -7,14 +7,25 @@ import { $, byText, chooseLanguage, click, go, mount, signIn, until } from './te
 
 describe('how the bars stick', () => {
   it('keeps the whole header where it fits on one line', () => {
-    expect(stick({ menu: 0, header: 71, keepFrom: 0, screen: 800 })).toEqual({ header: true, top: 0, bars: 71 })
+    expect(stick({ menu: 0, header: 71, keepFrom: 0, screen: 800 })).toEqual({ util: 0, header: true, top: 0, bars: 71 })
   })
   it('lets the upper lines scroll away on a phone and keeps the last group under the menu bar', () => {
-    expect(stick({ menu: 63, header: 130, keepFrom: 60, screen: 844 })).toEqual({ header: true, top: 3, bars: 133 })
+    expect(stick({ menu: 63, header: 130, keepFrom: 60, screen: 844 })).toEqual({ util: 0, header: true, top: 3, bars: 133 })
   })
   it('lets the header go when it would crowd out the page: a phone on its side, or very large text', () => {
     expect(stick({ menu: 63, header: 71, keepFrom: 0, screen: 390 })).toMatchObject({ header: false, bars: 63 })
     expect(stick({ menu: 120, header: 290, keepFrom: 130, screen: 844 })).toMatchObject({ header: false, bars: 120 })
+  })
+  it('keeps the row of settings above the logo, and lets go of the header first when room is short', () => {
+    expect(stick({ util: 51, menu: 50, header: 60, keepFrom: 0, screen: 660 })).toEqual({ util: 51, header: true, top: 101, bars: 161 })
+    expect(stick({ util: 51, menu: 50, header: 60, keepFrom: 0, screen: 390 })).toEqual({ util: 51, header: false, top: 101, bars: 101 })
+    expect(stick({ util: 90, menu: 60, header: 60, keepFrom: 0, screen: 390 })).toMatchObject({ util: 0, bars: 60 })
+  })
+  it('puts language, theme and tour stickers before the logo', async () => {
+    await mount(); await signIn('single')
+    const row = $().querySelector('.util')!
+    expect(row.querySelectorAll('select')).toHaveLength(2); expect(row.querySelector('.sticker-switch')).not.toBeNull()
+    expect(row.compareDocumentPosition($().querySelector('.brand')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })
 

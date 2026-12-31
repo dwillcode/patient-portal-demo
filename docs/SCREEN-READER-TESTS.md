@@ -92,6 +92,7 @@ Open https://dwillcode.github.io/patient-portal-demo/ for each run, once in Engl
 66. **Work page, a clip.** The player should say which clip it is, and nothing should play until Play is pressed. Captions should be on. "Read the steps" should say if it's expanded.
 67. **Try it yourself (Work page, "Families share one password").** The portal should open on the code page with focus in the code box. The steps are a region named "Try it: Two parents, one child", read as a numbered list. "Make small" should say if it's expanded. After signing in, "Close steps" should move focus to the page's title.
 68. **Tour stickers (top of any page).** The button should say if it's pressed. Turning it on should announce how many stickers the page has, and focus should stay on the button. Tab to a sticker: its number, its name and one sentence about it should be read. Choose it: the popup's title should be read, then what the part is and "Try it here". The clip itself shouldn't be read, only its "Pause clip" button. Escape should return to the sticker.
+69. **Settings row above the logo (any page, phone and computer).** The first stop after the skip link should be the language picker, then the theme picker, then "Tour stickers". Browsing by landmark, the row should read as "Language, theme and tour". On a phone the clinic's name should still be followed by "Patient portal", which is no longer visible there.
 
 ## Known limits to confirm
 

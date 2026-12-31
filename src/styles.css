@@ -97,9 +97,9 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;font-size:0.8
 .otp{font-size:1.75rem;letter-spacing:.4em;text-align:center;padding:12px}
 
 /* Shell */
-.shell{display:grid;grid-template-columns:max(260px,min(13.5rem,28vw)) minmax(0,1fr);min-height:100vh}
+.shell{grid-template-rows:auto 1fr;display:grid;grid-template-columns:max(260px,min(13.5rem,28vw)) minmax(0,1fr);min-height:100vh}
 .skip{position:absolute;left:-999px;top:8px;background:var(--accent-bg);color:#fff;padding:10px 16px;border-radius:8px;z-index:50}.skip:focus{left:8px}
-.side{background:var(--deep);color:var(--on-deep);padding:20px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:18px}
+.side{background:var(--deep);color:var(--on-deep);padding:20px 14px;position:sticky;top:var(--util-h,0px);height:calc(100vh - var(--util-h,0px));overflow-y:auto;display:flex;flex-direction:column;gap:18px}
 .brand{display:flex;gap:10px;align-items:center;padding:0 8px;color:#fff}
 .brand-mark{width:34px;height:34px;fill:var(--accent);flex:none}
 .brand strong{display:block;font-size:0.9375rem;line-height:1.2}.brand span{font-size:0.8125rem;opacity:.75}
@@ -256,8 +256,8 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 
 /* Narrow screens */
 @media(max-width:900px){
-  .shell{grid-template-columns:minmax(0,1fr)}
-  .side{position:sticky;height:auto;max-height:100vh;padding:10px 12px;gap:8px;z-index:6}
+  .shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}
+  .side{position:sticky;height:auto;max-height:calc(100vh - var(--util-h,0px));padding:10px 12px;gap:8px;z-index:6}
   .brand{padding:0}.side-note{display:none}
   .side-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
   .menu-btn{display:inline-flex;background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
@@ -333,7 +333,7 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 
 /* ---------- Language picker ---------- */
 .lang-pick,.theme-pick{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
-.topbar :is(.lang-pick,.theme-pick),.signin-top label{margin:0}
+.util :is(.lang-pick,.theme-pick),.signin-top label{margin:0}
 .lang-pick select,.theme-pick select{width:auto;min-height:40px;padding:6px 10px;font-size:0.875rem}
 .lang-pick.wide select{width:100%;min-height:44px;font-size:1rem}
 .signin-top{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:flex-end;margin-bottom:12px}
@@ -573,15 +573,25 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 :root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2'],.narrow) .family-badges{margin-inline-start:0;justify-content:flex-start}
 
 /* ---------- Staying within reach on long pages ---------- */
+/* Language, theme and tour, on one line above the logo. */
+.util{grid-column:1/-1;position:sticky;top:0;z-index:7;display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:5px clamp(16px,3vw,36px);background:var(--panel);border-bottom:1px solid var(--line)}
+[data-util=loose] .util{position:static}
+.util .btn{min-height:40px;white-space:nowrap;flex:none}
+@media(max-width:600px){.util{justify-content:space-between;gap:8px;padding-inline:12px;& .icon{display:none}& :is(.lang-pick,.theme-pick){min-width:0;flex:0 1 auto}& .lang-pick{flex-shrink:0}& select{min-width:0;padding-inline:8px;text-overflow:ellipsis}& .btn{padding-inline:12px}}}
+@media(max-width:360px){.util{gap:6px;padding-inline:8px;& select{font-size:.8125rem;padding-inline:5px}& .btn{font-size:.8125rem;padding-inline:9px;gap:6px}& .sticker-dot{width:12px;height:12px}}}
+:root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2']) .util{flex-wrap:wrap}
+/* One slim line for the logo where it sits above the page. Screen readers still get "Patient portal". */
+@media(max-width:900px){.side{padding-block:5px}.brand-mark{width:26px;height:26px}.brand-text{position:relative}.brand-text span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.menu-btn{min-height:40px}}
 .topbar{top:var(--header-top,0px)}[data-header=loose] .topbar{position:static}
 /* The lines that scrolled away come back while the keyboard is in them. */
 .topbar:has(.bar-prefs :focus-visible){top:var(--menu-h,0px)}
-.bar-prefs,.bar-session{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.bar-prefs{flex:1 1 28rem;min-width:0}.bar-prefs .who-top{flex-basis:7rem}.bar-session{flex:0 1 auto}
+.bar-prefs,.bar-session{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.bar-prefs{flex:1 1 12rem;min-width:0}@media(max-width:600px){.bar-prefs{display:none}}.bar-prefs .who-top{flex-basis:7rem}.bar-session{flex:0 1 auto}
 .sw-panel{max-height:calc(100dvh - var(--bars,72px) - 24px);overflow-y:auto}
 @media(max-width:900px){.brand{min-width:0}.menu-btn{flex:none}:root:is([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2']) .brand{& span{display:none}& strong{font-size:min(1em,1.25rem,5.5vw)}}.reach-foot{padding-bottom:84px}}
 @media(max-width:600px){.bar-session{flex:1 1 100%;gap:8px}.bar-session .timer{margin-inline-start:auto}.bar-session>.btn{flex:none}}
 /* The date of birth is also in the banner just below. */
 @media(max-width:380px){:root:not([data-text-scale='1.5'],[data-text-scale='1.75'],[data-text-scale='2']) .bar-session{flex-wrap:nowrap;& .switcher{flex:0 1 auto;min-width:0}}.bar-session .sw-cur .small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.bar-session .timer .icon{display:none}}
+@media(max-width:340px){.bar-session .switcher>button .avatar{display:none}}
 .jump details{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:4px 16px}
 .jump summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding-block:10px}
 .jump ul{list-style:none;margin:0;padding:0 0 8px;display:flex;flex-wrap:wrap;gap:0 20px}.jump a{display:inline-flex;align-items:center;min-height:44px}
@@ -635,7 +645,7 @@ html{scroll-padding-bottom:calc(120px + var(--guide,0px))}.main-col{padding-bott
 /* Paper: black on white, only the page itself, and nothing you can press. */
 @media print{
   :root,:root[data-theme]{color-scheme:light!important;--bg:#fff;--panel:#fff;--ink:#000;--muted:#333}
-  .no-print,.reach-foot,.whose,.side,.topbar,.toasts,.skip,.site-notice,.preview-bar,.modal-back,.term-def{display:none!important}
+  .no-print,.reach-foot,.whose,.util,.side,.topbar,.toasts,.skip,.site-notice,.preview-bar,.modal-back,.term-def{display:none!important}
   .print-only{display:block}
   .shell,.main-col,.content{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
   .card{border:0;border-top:1px solid #999;border-radius:0;box-shadow:none;padding:12px 0}
