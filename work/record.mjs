@@ -61,7 +61,7 @@ const record = async p => {
   await page.goto(base)
   if (p.persona) await signIn(p.persona, p.hash)
   if (p.close) {
-    await page.addStyleTag({ content: `.side,.topbar${p.id.startsWith('way') ? '' : ',.to-top'}{display:none!important}.shell{display:block!important}.content{padding-top:16px!important}html{--bars:0px!important}` })
+    await page.addStyleTag({ content: `.util,.side,.topbar${p.id.startsWith('way') ? '' : ',.to-top'}{display:none!important}.shell{display:block!important}.content{padding-top:16px!important}html{--bars:0px!important}` })
     // The part the popup is about, near the top of the picture.
     await page.evaluate(id => { document.documentElement.style.setProperty('--bars', '0px'); const at = { home: '.hero', results: 'main label.switch', log: 'main .card:has(.log) .card-head', chart: '[aria-controls=a1c-table]', settings: 'input[name=text-size]', needs: 'input[name=written]', sharing: 'input[name^=share-]', take: '[aria-describedby=text-hint]', billing: 'form.pay .btn.primary', family: '.family-toggle', messages: 'select[name=topic]', accounts: '[data-persona=single]' }[id]; document.querySelector(at)?.scrollIntoView({ block: id === 'home' ? 'start' : 'center' }) }, p.id.split(' ')[0])
     await rest(900)

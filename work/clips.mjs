@@ -17,7 +17,7 @@ export const CLIPS = {
     say('The same portal in Spanish.')
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'smooth' }))
     await rest(700)
-    await page.locator('.topbar select').first().selectOption('es')
+    await page.locator('.util select').first().selectOption('es')
     await rest(2600)
   },
   async next({ page, tap, say, rest, show, poster }) {

@@ -32,7 +32,7 @@ describe('theme', () => {
     expect(radio('dark').checked).toBe(true)
     await click(radio('light'))
     expect(html().dataset.theme).toBe('light')
-    expect($().querySelector<HTMLSelectElement>('.topbar select[name=theme]')!.value).toBe('light')
+    expect($().querySelector<HTMLSelectElement>('.util select[name=theme]')!.value).toBe('light')
     await click(byText('button', 'Sign out')); await until(() => !!$().querySelector('.signin'))
     expect(html().dataset.theme).toBe('light')
   })

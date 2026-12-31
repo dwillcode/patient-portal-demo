@@ -93,7 +93,7 @@ export function StickerSwitch({ say }: { say: (text: string) => void }) {
     showStickers()
     window.setTimeout(() => say(t.guide.stickersOn(document.querySelectorAll('[data-stop]').length)), 0)
   }
-  return <button type="button" className="btn ghost sm sticker-switch" aria-pressed={on} onClick={flip}><span className="sticker-dot" aria-hidden="true" />{t.guide.sticker}</button>
+  return <button type="button" className="btn ghost sm sticker-switch" aria-label={t.guide.stickerName} aria-pressed={on} onClick={flip}><span className="sticker-dot" aria-hidden="true" />{t.guide.sticker}</button>
 }
 /** Room at the bottom of the page, and for pop-up messages, as tall as the panel is now. */
 export function useRoom(box: RefObject<HTMLElement | null>, open = true) {
@@ -158,7 +158,7 @@ function Panel({ id, warning, onListening, account }: { id: StopId; warning: boo
       // Only scrolls when the part or its popup isn't in view, so choosing a sticker doesn't move the page for nothing.
       const part = el && about(el), pop = box.current?.getBoundingClientRect()
       const bars = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bars')) || 72
-      if (part && pop && (part.getBoundingClientRect().top < bars || pop.bottom > window.innerHeight)) part.scrollIntoView?.({ block: 'start' })
+      if (part && pop && (part.getBoundingClientRect().top < bars || pop.bottom > window.innerHeight - 12)) part.scrollIntoView?.({ block: 'start' })
       put()
       title.current?.focus({ preventScroll: true })
       if (listening.current) voice.play(0)
