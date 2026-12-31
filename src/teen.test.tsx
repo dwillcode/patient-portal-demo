@@ -28,7 +28,7 @@ const alicias = (shared: readonly string[]) => sharingOf({ timing: {}, remind: {
 describe("a teen's own account", () => {
   it('sits next to his mother on the sign-in page, as Evelyn does next to Marcus', async () => {
     await mount()
-    expect([...$().querySelectorAll('[data-persona]')].map(b => (b as HTMLElement).dataset.persona)).toEqual(['single', 'caregiver', 'sharing', 'parent', 'coparent', 'teen'])
+    expect([...$().querySelectorAll('[data-persona]')].map(b => (b as HTMLElement).dataset.persona)).toEqual(['parent', 'teen', 'coparent', 'caregiver', 'sharing', 'single'])
   })
 
   it('opens everything of his own, and says who gets the bills', async () => {

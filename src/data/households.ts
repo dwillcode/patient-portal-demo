@@ -301,9 +301,30 @@ const teenNote = 'Lucas is 15. Under the clinic\'s teen privacy policy, parents 
 /** In the order the sign-in page shows them, with each family together. */
 export const personas: Persona[] = [
   {
-    id: 'single', title: 'Single patient', summary: 'Jordan manages their own care: diabetes follow-ups, results and refills.',
-    user: { id: 'usr-jordan', name: 'Jordan Rivera', username: 'jrivera.demo', phone: jordan.patient.phone },
-    access: [{ recordId: 'jordan', relation: 'self', label: 'You', level: 'full' }],
+    id: 'parent', title: 'Parent of three', summary: 'Alicia manages care for Sofia (9), Mateo (6) and Lucas (15), whose record is partly private, and for her niece, also named Sofia (4).',
+    user: { id: 'usr-alicia', name: 'Alicia Moreno', username: 'amoreno.demo', phone: alicia.patient.phone },
+    access: [
+      { recordId: 'alicia', relation: 'self', label: 'You', level: 'full' },
+      { recordId: 'sofia', relation: 'parent', label: 'Daughter, 9', level: 'full', grantedBy: 'Parent or guardian', grantedOn: '2017-06-03', expires: '2030-06-03' },
+      { recordId: 'mateo', relation: 'parent', label: 'Son, 6', level: 'full', grantedBy: 'Parent or guardian', grantedOn: '2020-09-12', expires: '2033-09-12' },
+      { recordId: 'lucas', relation: 'parent', label: 'Son, 15', level: 'limited', grantedBy: 'Parent or guardian', grantedOn: '2011-04-28', expires: '2029-04-28', limitNote: teenNote },
+      { recordId: 'sofia-c', relation: 'parent', label: 'Niece, 4, legal guardian', level: 'full', grantedBy: 'Guardianship papers on file', grantedOn: '2025-11-14', expires: '2040-02-10' },
+    ],
+  },
+  {
+    id: 'teen', title: 'Teen with private records', summary: 'Lucas (15) decides what each of his parents, Alicia and Daniel, can see of his messages, results and medicines.',
+    user: { id: 'usr-lucas', name: 'Lucas Moreno', username: 'lmoreno.demo', phone: lucas.patient.phone },
+    access: [{ recordId: 'lucas', relation: 'self', label: 'You', level: 'full' }],
+  },
+  {
+    id: 'coparent', title: 'Parent with joint custody', summary: 'Daniel shares custody of Sofia (9), Mateo (6) and Lucas (15) with Alicia. Both see the children, but not each other\'s details.',
+    user: { id: 'usr-daniel', name: 'Daniel Moreno', username: 'dmoreno.demo', phone: daniel.patient.phone },
+    access: [
+      { recordId: 'daniel', relation: 'self', label: 'You', level: 'full' },
+      { recordId: 'sofia', relation: 'parent', label: 'Daughter, 9', level: 'full', grantedBy: 'Parent or guardian', grantedOn: '2017-06-03', expires: '2030-06-03' },
+      { recordId: 'mateo', relation: 'parent', label: 'Son, 6', level: 'full', grantedBy: 'Parent or guardian', grantedOn: '2020-09-12', expires: '2033-09-12' },
+      { recordId: 'lucas', relation: 'parent', label: 'Son, 15', level: 'limited', grantedBy: 'Parent or guardian', grantedOn: '2011-04-28', expires: '2029-04-28', limitNote: teenNote },
+    ],
   },
   {
     id: 'caregiver', title: 'Caregiver for a parent', summary: 'Marcus helps his mother Evelyn with appointments, results and medicines.',
@@ -319,30 +340,9 @@ export const personas: Persona[] = [
     access: [{ recordId: 'evelyn', relation: 'self', label: 'You', level: 'full' }],
   },
   {
-    id: 'parent', title: 'Parent of three', summary: 'Alicia manages care for Sofia (9), Mateo (6) and Lucas (15), whose record is partly private, and for her niece, also named Sofia (4).',
-    user: { id: 'usr-alicia', name: 'Alicia Moreno', username: 'amoreno.demo', phone: alicia.patient.phone },
-    access: [
-      { recordId: 'alicia', relation: 'self', label: 'You', level: 'full' },
-      { recordId: 'sofia', relation: 'parent', label: 'Daughter, 9', level: 'full', grantedBy: 'Parent or guardian', grantedOn: '2017-06-03', expires: '2030-06-03' },
-      { recordId: 'mateo', relation: 'parent', label: 'Son, 6', level: 'full', grantedBy: 'Parent or guardian', grantedOn: '2020-09-12', expires: '2033-09-12' },
-      { recordId: 'lucas', relation: 'parent', label: 'Son, 15', level: 'limited', grantedBy: 'Parent or guardian', grantedOn: '2011-04-28', expires: '2029-04-28', limitNote: teenNote },
-      { recordId: 'sofia-c', relation: 'parent', label: 'Niece, 4, legal guardian', level: 'full', grantedBy: 'Guardianship papers on file', grantedOn: '2025-11-14', expires: '2040-02-10' },
-    ],
-  },
-  {
-    id: 'coparent', title: 'Parent with joint custody', summary: 'Daniel shares custody of Sofia (9), Mateo (6) and Lucas (15) with Alicia. Both see the children, but not each other\'s details.',
-    user: { id: 'usr-daniel', name: 'Daniel Moreno', username: 'dmoreno.demo', phone: daniel.patient.phone },
-    access: [
-      { recordId: 'daniel', relation: 'self', label: 'You', level: 'full' },
-      { recordId: 'sofia', relation: 'parent', label: 'Daughter, 9', level: 'full', grantedBy: 'Parent or guardian', grantedOn: '2017-06-03', expires: '2030-06-03' },
-      { recordId: 'mateo', relation: 'parent', label: 'Son, 6', level: 'full', grantedBy: 'Parent or guardian', grantedOn: '2020-09-12', expires: '2033-09-12' },
-      { recordId: 'lucas', relation: 'parent', label: 'Son, 15', level: 'limited', grantedBy: 'Parent or guardian', grantedOn: '2011-04-28', expires: '2029-04-28', limitNote: teenNote },
-    ],
-  },
-  {
-    id: 'teen', title: 'Teen with private records', summary: 'Lucas (15) decides what each of his parents, Alicia and Daniel, can see of his messages, results and medicines.',
-    user: { id: 'usr-lucas', name: 'Lucas Moreno', username: 'lmoreno.demo', phone: lucas.patient.phone },
-    access: [{ recordId: 'lucas', relation: 'self', label: 'You', level: 'full' }],
+    id: 'single', title: 'Single patient', summary: 'Jordan manages their own care: diabetes follow-ups, results and refills.',
+    user: { id: 'usr-jordan', name: 'Jordan Rivera', username: 'jrivera.demo', phone: jordan.patient.phone },
+    access: [{ recordId: 'jordan', relation: 'self', label: 'You', level: 'full' }],
   },
 ]
 
