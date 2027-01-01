@@ -77,6 +77,7 @@ describe('checking in', () => {
     expect(q('.error-box')!.textContent).toContain('Is the contact information right?')
     await pick('contact', 'change'); await next()
     expect(q('.error-box')!.textContent).toContain('Contact information: what changed?')
+    expect(q('input[name=contactNote]')!.getAttribute('aria-invalid')).toBe('true')
     await click(byText('.error-box a', 'what changed')); expect(document.activeElement).toBe(q('input[name=contactNote]'))
     await setValue(q('input[name=contactNote]') as HTMLInputElement, 'New phone SECRET-1'); await pick('plan', 'ok'); await next()
     expect(q('h2')!.textContent).toContain('Step 2 of 5')
@@ -92,7 +93,8 @@ describe('checking in', () => {
       expect(all.map(i => i.value)).toEqual(['no', 'yes']); expect(all.some(i => i.checked)).toBe(false)
       await pick(n, 'no')
     }
-    await next()
+    await next(); await next()
+    for (const n of ['agree', 'sign']) { const f = q(`input[name=${n}]`)!; expect(f.getAttribute('aria-invalid'), n).toBe('true'); expect($().querySelector(`#${f.getAttribute('aria-describedby')}`), n).not.toBeNull() }
     await click(q('input[name=agree]')); await setValue(q('input[name=sign]') as HTMLInputElement, 'Someone Else'); await next()
     expect(q('.error-box')!.textContent).toContain('Jordan Rivera')
     await setValue(q('input[name=sign]') as HTMLInputElement, ' jordan  rivera '); await next()

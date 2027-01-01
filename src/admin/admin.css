@@ -14,8 +14,8 @@ html:has(.admin){scroll-padding-bottom:88px}
 .admin-bar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;padding:10px clamp(16px,3vw,36px);background:var(--panel);border-top:1px solid var(--line)}
 .admin-bar p{margin:0}
 .admin-signin{max-width:560px;margin:0 auto;padding:clamp(24px,6vw,64px) 20px}.admin-signin h1{margin:18px 0 8px}
-.field{margin-bottom:16px}.field label{margin-bottom:6px}.field .small{margin-bottom:6px}.field .error{margin:6px 0 0}
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:0 16px}
+.field{margin-bottom:24px}.field label{margin-bottom:6px}.field .small{margin-bottom:6px}.field .error{margin:6px 0 0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:0 20px}
 [aria-invalid=true]{border-color:var(--bad)}
 .hours{list-style:none;margin:0;padding:0}.hours li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 0;border-top:1px solid var(--line);min-height:62px}
 .hours .checkline{flex:0 0 9.5rem;margin:0}.hours .times{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.hours .times input{width:auto}.hours .error{flex-basis:100%;margin:0}
@@ -37,3 +37,4 @@ html:has(.admin){scroll-padding-bottom:88px}
 .admin-top .theme-pick{color:var(--on-deep);margin:0}.admin-signin>.theme-pick{display:flex;justify-content:flex-end}
 [data-header=stuck] .admin-top{position:sticky;top:0;z-index:5}
 @media(min-width:761px){.admin-nav{position:sticky;top:var(--bars,0px);align-self:start;max-height:calc(100vh - var(--bars,0px));overflow-y:auto;border:0}.admin-body{background:linear-gradient(to right,var(--soft) 229px,var(--line) 229px 230px,transparent 230px)}}
+.card .field>label+p.muted{margin-bottom:8px}.admin-main .card:has(.field,fieldset,.hours) h2{font-size:1.25rem;margin-bottom:16px}

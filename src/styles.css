@@ -51,11 +51,15 @@ h1:focus{outline:none}
 .link-btn{background:none;border:0;color:var(--teal);font:600 0.875rem var(--font);cursor:pointer;padding:6px 8px;min-height:32px}
 
 /* Forms */
-label{display:grid;gap:6px;font-weight:600;font-size:0.875rem;margin-bottom:14px}
+/* A question is the boldest thing in its field, its hint and answers are quieter, and the space
+   between two fields is always much more than the space inside one. */
+label{display:grid;gap:8px;font-weight:700;font-size:1rem;line-height:1.35;margin-bottom:24px}
+label>.muted,legend>.muted{font-weight:400;font-size:0.875rem}
 input,select,textarea{font:1rem var(--font);color:var(--ink);background:var(--bg);border:1.5px solid var(--field);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
 textarea{resize:vertical;line-height:1.5}
 input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 25%,transparent)}
-fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;font-size:0.875rem;margin-bottom:8px}
+fieldset{border:0;padding:0;margin:0 0 24px;min-width:0}legend{font-weight:700;font-size:1rem;line-height:1.35;padding:0;margin-bottom:10px}
+form [aria-invalid=true]:is(input,select,textarea){border-color:var(--bad);border-width:2px}
 .error{color:var(--bad);font-weight:600;font-size:0.875rem}
 .error-box{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:12px 16px;margin-bottom:14px}.error-box ul{margin:6px 0 0;padding-left:18px}
 
@@ -192,15 +196,20 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .what{display:grid;gap:4px}
 .tip{background:var(--info-bg);color:var(--info);border-radius:8px;padding:6px 10px;font-size:0.875rem;justify-self:start}
 .confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.form .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16.25rem),1fr));gap:0 16px}
+.form .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16.25rem),1fr));gap:0 20px}
+.form>*{max-width:46rem}.form>.card-head{max-width:none;padding-bottom:14px;margin-bottom:20px;border-bottom:1px solid var(--line)}.form>.note{margin-bottom:24px}.form>.card-head h2,.form-head h2,.pay>h2{font-size:1.375rem}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11.875rem),1fr));gap:10px}
 .slot,.seg-opt{display:block;margin:0;font-weight:500;cursor:pointer}
 .slot input,.seg-opt input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
-.slot span{display:grid;padding:10px 14px;border:1.5px solid var(--field);border-radius:12px;min-height:44px}
-.slot input:checked+span,.seg-opt input:checked+span{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent)}
+.slot span{display:grid;align-content:center;position:relative;padding:10px 14px;padding-inline-start:calc(24px + 1.25rem);border:1.5px solid var(--field);border-radius:10px;min-height:44px}
+.slot input:checked+span,.seg-opt input:checked+span{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent);box-shadow:inset 0 0 0 1px var(--teal)}
 .slot input:focus-visible+span,.seg-opt input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
 .seg{display:inline-flex;flex-wrap:wrap;gap:8px}
-.seg-opt span{display:inline-flex;align-items:center;padding:0 18px;min-height:44px;border:1.5px solid var(--field);border-radius:999px}
+/* Answers are boxes with a radio mark, so they don't look like the round buttons that do something. */
+.seg-opt span{display:inline-flex;align-items:center;gap:10px;padding:6px 16px 6px 12px;min-height:44px;border:1.5px solid var(--field);border-radius:10px}
+:is(.slot,.seg-opt)>span::before{content:'';box-sizing:border-box;width:1.25rem;height:1.25rem;flex:none;border:2px solid var(--field);border-radius:50%}
+.slot>span::before{position:absolute;inset-inline-start:12px;top:calc(50% - .625rem)}
+:is(.slot,.seg-opt) input:checked+span::before{border:.375rem solid var(--teal)}
 
 /* Messages */
 .inbox{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
@@ -378,17 +387,22 @@ td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .switch input:checked{background:var(--teal);border-color:var(--teal)}
 .switch input:checked::after{transform:translateX(20px);background:var(--on-teal)}
 .switch input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.setting{border:0;padding:0;margin:0 0 16px}.setting legend{font-weight:600;margin-bottom:8px}.setting p{margin:4px 0 0}
+.setting{border:0;padding:0;margin:0 0 28px}.setting p{margin:8px 0 0}
+/* A hint sits right under what it explains, and a card's heading stands above its questions. */
+label:has(+:is(input,select,textarea)){margin-bottom:8px}label:has(+p.muted){margin-bottom:6px}
+.grid-2 label+p.muted,.card div:not(.choice)>label+p.muted{margin-bottom:22px}.switch:has(+p.muted){margin-bottom:0}.switch+p.muted{margin-inline-start:58px}
+.card:has(fieldset,label)>.card-head h2{font-size:1.25rem}.card:has(fieldset,label)>.card-head{margin-bottom:18px}
 .reach-foot{border-top:1px solid var(--line);margin:32px 36px 0;padding:16px 0 28px}.reach-foot h2{font-size:1rem;margin:0 0 4px}.reach-foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 22px}.reach-foot a{display:inline-flex;align-items:center;min-height:44px}.reach .btn,.interpreter .btn{white-space:normal;height:auto;text-align:start;padding-block:7px}.interpreter{display:grid;gap:12px}.interpreter .reach{margin-top:0}.note .reach,.balance .reach{margin-top:10px}.prep-note.good{background:var(--good-bg);color:var(--good)}.interpreter{margin-top:12px}
 .contact{margin-top:8px}.contact-h{margin:0 0 8px}
 .contact-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}
 .contact-k{display:inline-block;min-width:9em;color:var(--muted);font-weight:600}
 .contact a{display:inline-flex;align-items:center;min-height:32px}
-.accommodations{border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:grid;gap:8px}
+.accommodations{border:1px solid var(--line);border-radius:12px;padding:12px 16px 18px;display:grid;gap:4px}.accommodations>label{margin:0}.accommodations>label:not(.checkline){margin-top:12px}
 .accommodations legend{font-weight:700;padding:0 4px}
-.checkline{display:flex;gap:10px;align-items:center;font-weight:500;cursor:pointer;min-height:44px}
-.checkline input{width:22px;height:22px;min-height:22px;padding:0;flex:none;accent-color:var(--teal)}
-.sub{margin-left:32px}
+.checkline{margin-bottom:4px;display:flex;gap:12px;align-items:center;font-weight:500;cursor:pointer;min-height:44px}
+.checkline input{margin:0;width:22px;height:22px;min-height:22px;padding:0;flex:none;accent-color:var(--teal)}
+/* A question that follows from the answer above it */
+.sub{margin-inline-start:10px;padding-inline-start:20px;border-inline-start:3px solid color-mix(in srgb,var(--teal) 45%,transparent)}
 .acc{font-size:0.875rem;background:var(--soft);border-radius:8px;padding:6px 10px;justify-self:start}
 .read-aloud{margin-top:8px}
 .explain.easy p{font-size:1.0625rem}
@@ -511,7 +525,17 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 /* Before a visit: moving it, an earlier time, checking in. */
 .appt .act{display:flex;flex-direction:column;align-items:stretch;gap:8px}.appt-wide,.appt .earlier{grid-column:1/-1}.earlier:empty{display:none}
 .move{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:16px}
-.checkin{display:grid;gap:16px}.checkin>p{margin:0}.checkin h3{margin:8px 0 0}.checkin form,.checkin form>.fade-in{display:grid;gap:16px}.checkin form h2,.checkin form p,.checkin form .facts{margin:0}.checkin section>h2{margin:0 0 8px}.earlier .prep-note p.small{margin-top:10px}.choice legend{font-weight:600}.choice[aria-invalid] .seg-opt span{border-color:var(--bad)}.checkin .facts dd{overflow-wrap:anywhere}
+.checkin{display:grid;gap:16px}.checkin>p{margin:0}.checkin form{display:grid;gap:28px}.checkin form>*{min-width:0}.checkin form :is(h2,h3,p,ul,fieldset,label,.facts){margin:0}
+.form-head{display:grid;gap:12px}.step-of{font-size:.9375rem;font-weight:600;color:var(--muted)}.step-bar{display:flex;gap:6px}.step-bar span{flex:1;height:6px;border-radius:3px;background:var(--line)}.step-bar .on{background:var(--teal)}
+.form-body,.form-body .part{display:grid;gap:28px}.form-body>*,.part>*{min-width:0}
+.form-body .part+.part{border-top:1px solid var(--line);padding-top:28px}.checkin .part>h3{font-size:1.1875rem;margin-bottom:-12px}
+.part>h3+p:not(.note),.part>p+.note,.part>p+p{margin-top:-12px!important}
+.on-record{background:var(--soft);border-radius:10px;padding:14px 16px}ul.on-record{list-style:none;display:grid;gap:6px}
+.facts.on-record{gap:10px;& div{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:2px 12px;border:0;padding:0}& dd{text-align:start;font-weight:500}}
+.ask .seg{display:flex}
+@media(max-width:600px){.ask .seg{display:grid;&.pair{grid-template-columns:1fr 1fr}& .seg-opt span{display:flex}}.facts.on-record div{grid-template-columns:minmax(0,1fr)}.facts.on-record dt{font-size:.875rem}}.part .ask:has(>legend)+.reveal{margin-top:-12px}
+.ask[aria-invalid]{border-inline-start:3px solid var(--bad);padding-inline-start:14px}
+.form-end{border-top:1px solid var(--line);padding-top:20px}.checkin section>h2{margin:0 0 8px}.earlier .prep-note p.small{margin-top:10px}.ask[aria-invalid] .seg-opt span{border-color:var(--bad)}.checkin .facts dd{overflow-wrap:anywhere}
 .checkin-link{justify-self:start}
 @media(max-width:900px){.appt .act{flex-direction:row;flex-wrap:wrap}}
 
@@ -544,13 +568,13 @@ tr.is-target td:first-child{box-shadow:inset 4px 0 0 var(--teal)}
 .shares{list-style:none;margin:0;padding:0;display:grid;gap:20px}.shares>li+li{border-top:1px solid var(--line);padding-top:16px}.shares h3{margin:0;overflow-wrap:anywhere}.shares p{margin:6px 0}
 .share-code .mono{font-size:1.5rem;font-weight:700;letter-spacing:.06em}.share-view{margin-top:14px;padding:14px;border:1.5px solid var(--field);border-radius:10px}
 .pay h2,.pay h3,.pay .on-file,.pay fieldset{margin:0}.pay{display:grid;gap:16px}.pay h3{margin-bottom:6px}.pay fieldset+[aria-live]{margin-top:16px}.pay .plain-list+p{margin:8px 0 0}.pay .btn{justify-self:start}.on-file{padding:12px 14px;background:var(--soft);border-radius:10px}.estimate .big{font-size:2rem}
-.choice-card fieldset{margin:0 0 12px}.choice-card legend{font-weight:600;margin-bottom:8px}.choice-card>p:last-child{margin-bottom:0}.choice{margin:0 0 10px}.choice p{margin:0 0 0 34px}
-.choice label{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;font-weight:600;cursor:pointer}.choice input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--teal)}
+.choice-card fieldset{margin:0 0 20px}.choice-card>p:last-child{margin-bottom:0}.choice{margin:0 0 10px}.choice p{margin:0 0 0 34px}
+.choice label{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;font-weight:500;cursor:pointer}.choice input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--teal)}
 .grant h3,.grant .switch{margin:0}.grant .setting .setting{margin-bottom:14px}.grant .setting .setting p{margin:0 0 0 58px}.grant>p{margin:4px 0 16px}.grant .confirm{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .phone{margin:0 0 12px;padding:14px;max-width:420px;border:1.5px solid var(--field);border-radius:22px}.phone figcaption{font-size:.875rem;margin-bottom:10px}.phone ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.phone li{display:grid;gap:2px;padding:10px 14px;border-radius:14px;background:var(--soft)}
 .stage{position:relative;display:grid;place-items:center;padding:24px;border-radius:14px;background:var(--deep)}.self-view{position:absolute;right:14px;bottom:14px}.video .card>*,.reading-form{margin-bottom:14px}.video h3{margin:18px 0 8px}
 .said{margin:0;padding:0;list-style:none;display:grid;gap:8px}.said li{padding:10px 14px;border-radius:12px;background:var(--soft)}.said .mine{border-inline-start:4px solid var(--teal)}.say{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-top:14px}.say label{flex:1 1 240px;margin:0}
-.reading-form .row{align-items:end}.reading-form label{flex:1 1 140px;max-width:220px;margin:0}.reading-form h3{margin:14px 0 8px}.reading-saved{margin:12px 0;font-weight:600}.reading-saved:empty{display:none}
+.reading-form .row{align-items:end}.reading-form label{flex:1 1 140px;max-width:220px;margin:0}.reading-form h3{margin:20px 0 14px;font-size:1.125rem}.reading-form .row{gap:14px 16px}.reading-saved{margin:12px 0;font-weight:600}.reading-saved:empty{display:none}
 .ask-list{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:8px}.ask-list .btn{white-space:normal;text-align:start;height:auto;padding-block:6px}.helper h2,.helper .answer h3{margin:0 0 12px}.helper section>.answer+.answer{margin-top:16px}.answer h2:focus{outline-offset:3px}.helper .card>:last-child{margin-bottom:0}.helper .prep-notices>p{margin:0}.helper .say+p{margin-top:8px}.answer .link-btn{padding-inline:0}
 .suggest p{margin:0 0 8px}
 .print-title{font-size:1.75rem;font-weight:700}
@@ -663,7 +687,7 @@ html{scroll-padding-bottom:calc(120px + var(--guide,0px))}.main-col{padding-bott
 .who-pic{border-radius:50%;background:#fff;fill:#0d3d40;overflow:hidden}
 .said.large{font-size:1.6rem;line-height:1.45}
 /* Reporting a barrier, at the end of every page. */
-.report{margin-top:8px}.report-box{display:grid;gap:12px;max-width:40rem;padding:18px 0 4px}.report-box>*{margin:0}.report-box h3{margin:0}.report-box .btn{justify-self:start}
+.report{margin-top:8px}.report-box{display:grid;gap:10px;max-width:40rem;padding:18px 0 4px}.report-box>*{margin:0}.report-box h3{margin:0}.report-box .btn{justify-self:start}.report-box>*+:is(label,fieldset,.btn.primary){margin-top:18px}
 .signin-help{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}.signin-help h2{font-size:1rem;margin:0}.signin-help ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 20px}.signin-help a{display:inline-flex;align-items:center;min-height:44px}
 /* Very large text on a phone: long words and labels wrap, and table labels go above their value, so nothing slides sideways. */
 @media(max-width:600px){
@@ -677,7 +701,7 @@ html{scroll-padding-bottom:calc(120px + var(--guide,0px))}.main-col{padding-bott
   }
 }
 /* Pharmacies someone added, and the form for adding one. */
-.own-pharmacy>.row{margin:0 0 14px 34px}.pharmacy-form{display:grid;gap:14px;max-width:30rem;margin-top:16px;padding:18px 20px;border:1px solid var(--line);border-radius:14px}.pharmacy-form>*,.pharmacy-form .row{margin:0}.pharmacy-form{margin-bottom:16px}
+.own-pharmacy>.row{margin:0 0 14px 34px}.pharmacy-form{display:grid;gap:22px;max-width:30rem;margin-top:16px;padding:18px 20px;border:1px solid var(--line);border-radius:14px}.pharmacy-form h3{font-size:1.125rem}.pharmacy-form>*,.pharmacy-form .row{margin:0}.pharmacy-form{margin-bottom:16px}
 .choice-card [data-add]{margin-bottom:12px}
 /* What was confirmed at check-in, under each answer. */
 .checkin .review>div{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;justify-content:start;padding-block:14px;padding-inline-end:6.5rem}.checkin .review dd{text-align:start;margin:0;max-width:100%}.checkin .review .link-btn{position:absolute;top:8px;inset-inline-end:0;min-height:40px}
